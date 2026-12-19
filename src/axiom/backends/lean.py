@@ -182,6 +182,9 @@ def verify_lean_project(
         Path(project_path), config_file, lake_executable
     )
     before_digest = _manifest_digest(before_manifest)
+    source_hashes = {item["path"]: item["sha256"] for item in before_manifest}
+    challenge_source_path = "/".join(config["challenge_module"].split(".")) + ".lean"
+    solution_source_path = "/".join(config["solution_module"].split(".")) + ".lean"
     command = [lake_path, "comparator", "--paranoid", "--json"]
     if config_file != "comparator.json":
         command.append(f"--config={config_file}")
@@ -259,10 +262,16 @@ def verify_lean_project(
         "project_source_manifest_sha256": before_digest,
         "project_source_manifest": before_manifest,
         "toolchain": toolchain,
+        "lake_executable_path": lake_path,
+        "lake_manifest_sha256": source_hashes.get("lake-manifest.json"),
         "comparator_config": {
             "path": config_file,
-            "sha256": next((item["sha256"] for item in before_manifest if item["path"] == config_file), None),
+            "sha256": source_hashes.get(config_file),
             "challenge_module": config["challenge_module"],
+            "challenge_source_path": challenge_source_path,
+            "challenge_source_sha256": source_hashes.get(challenge_source_path),
+            "solution_source_path": solution_source_path,
+            "solution_source_sha256": source_hashes.get(solution_source_path),
             "solution_module": config["solution_module"],
             "theorem_names": config["theorem_names"],
             "permitted_axioms": config["permitted_axioms"],
