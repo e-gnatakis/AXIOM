@@ -120,6 +120,32 @@ class ValidateBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(BundleValidationError, "schema validation failed"):
             validate_bundle(self.root)
 
+    def test_duplicate_evidence_ids_are_rejected(self):
+        self.bundle["evidence"].append(dict(self.bundle["evidence"][0]))
+        self.write_manifest()
+        with self.assertRaisesRegex(BundleValidationError, "duplicate evidence identifiers"):
+            validate_bundle(self.root)
 
-if __name__ == "__main__":
+    def test_duplicate_verification_ids_are_rejected(self):
+        self.bundle["verifications"].append(dict(self.bundle["verifications"][0]))
+        self.write_manifest()
+        with self.assertRaisesRegex(BundleValidationError, "duplicate verification identifiers"):
+            validate_bundle(self.root)
+
+    def test_symlink_evidence_is_rejected(self):
+        link = self.root / "evidence" / "linked-result.txt"
+        link.symlink_to(self.root / "evidence" / "result.txt")
+        self.bundle["evidence"][0]["path"] = "evidence/linked-result.txt"
+        self.write_manifest()
+        with self.assertRaisesRegex(BundleValidationError, "symlink evidence paths are not allowed"):
+            validate_bundle(self.root)
+
+    def test_invalid_datetime_format_is_rejected(self):
+        self.bundle["verifications"][0]["started_at"] = "2026-99-99T25:61:61Z"
+        self.write_manifest()
+        with self.assertRaisesRegex(BundleValidationError, "schema validation failed"):
+            validate_bundle(self.root)
+
+
+if __name__ == "__main":
     unittest.main()
