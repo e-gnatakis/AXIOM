@@ -19,7 +19,7 @@
     {
       "evidence_id": "evidence-example-001",
       "path": "evidence/example.txt",
-      "sha256": "REPLACE_WITH_SHA256",
+      "sha256": "670c54665aec4e175acd29d987510b82fdc4cfdc3d6db0f6dae350bbf0129939",
       "media_type": "text/plain",
       "description": "Minimal demonstration artifact."
     }
