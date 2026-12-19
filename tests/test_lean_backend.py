@@ -89,6 +89,9 @@ class LeanAdapterTests(unittest.TestCase):
         self.assertIsNone(result["claim_outcome"])
         self.assertIsNone(result["axiom_outcome"])
         self.assertEqual(result["comparator_config"]["theorem_names"], ["t"])
+        self.assertEqual(result["comparator_config"]["challenge_source_path"], "Challenge.lean")
+        self.assertEqual(len(result["comparator_config"]["challenge_source_sha256"]), 64)
+        self.assertEqual(len(result["lake_manifest_sha256"]), 64)
         self.assertEqual(result["comparator_report"]["judgement"], "accepted")
         self.assertEqual(result["exit_code"], 0)
         self.assertEqual(
