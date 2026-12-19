@@ -7,16 +7,16 @@
 
 AXIOM is intended to remain free, open, independently usable, and provider-neutral. Prefer linking to mature tools through narrow adapters over copying or reimplementing them. A public repository is not automatically open source: check the exact upstream license and retain required notices before redistribution.
 
-The default branch now includes the versioned [Claim Bundle 0.1 contract](CLAIM_BUNDLE_0.1.md), a Python reference validator, a minimal example, adversarial tests, and CI checks for both source validation and the built wheel. The validator checks structure, references, safe evidence paths, timestamps, and SHA-256 integrity; it does not execute proofs or establish truth. The backend decisions below do not claim that Z3 or Lean is installed or operational.
+The default branch includes the versioned [Claim Bundle 0.1 contract](CLAIM_BUNDLE_0.1.md), a Python reference validator, a minimal example, adversarial tests, and CI checks for source validation and built-wheel packaging. It also includes an optional [Z3 SMT-LIB adapter](Z3_ADAPTER_0.1.md), installed through the `z3` extra and exercised in CI. The adapter reports SAT/UNSAT/UNKNOWN with provenance; it does not automatically produce AXIOM claim outcomes. Lean remains a selected future proof backend, not an implemented or operational integration.
 
 ## Adopt as first-class backend candidates
 
 | Component | Upstream license checked | Intended role | Decision |
 |---|---|---|---|
-| [Z3](https://github.com/Z3Prover/z3) | MIT ([LICENSE.txt](https://github.com/Z3Prover/z3/blob/master/LICENSE.txt)) | SMT solving and constraint checks | Adopt as the first solver backend, behind an AXIOM adapter. |
+| [Z3](https://github.com/Z3Prover/z3) | MIT ([LICENSE.txt](https://github.com/Z3Prover/z3/blob/master/LICENSE.txt)) | SMT solving and constraint checks | Implemented as the optional first solver adapter (`axiom.backends.z3`); SAT/UNSAT/UNKNOWN remain formula-scoped results, not automatic claim verdicts. |
 | [Lean 4](https://github.com/leanprover/lean4) | Apache-2.0 ([LICENSE](https://github.com/leanprover/lean4/blob/master/LICENSE)) | Kernel-checked formal proof backend | Adopt as the first proof backend, invoked as a pinned external toolchain. |
 | [Anthropic formal-math](https://github.com/anthropics/formal-math) | Apache-2.0 ([LICENSE](https://github.com/anthropics/formal-math/blob/main/LICENSE)) | Reference corpus and integration test material | Study selectively; do not treat its corpus as an AXIOM dependency or copy individual projects without checking their local instructions and provenance. |
-| [python-jsonschema](https://github.com/python-jsonschema/jsonschema) | MIT ([COPYING](https://github.com/python-jsonschema/jsonschema/blob/main/COPYING)) | Reference implementation for JSON Schema validation | It is used by the merged Python reference validator. Keep the bundle contract language-neutral; do not add a second Rust validator until a concrete interoperability or performance need justifies it. Keep the bundle contract language-neutral; do not add a second Rust validator until a concrete interoperability or performance need justifies it. |
+| [python-jsonschema](https://github.com/python-jsonschema/jsonschema) | MIT ([COPYING](https://github.com/python-jsonschema/jsonschema/blob/main/COPYING)) | Reference implementation for JSON Schema validation | It is used by the Python reference validator. Keep the bundle contract language-neutral; do not add a second Rust validator until a concrete interoperability or performance need justifies it. |
 
 ## Adopt as development / assurance tooling
 
@@ -51,7 +51,7 @@ Rattle is not a drop-in generic solver: it is a Rust-like verified programming l
 
 1. Completed: define the typed claim/evidence/result contract and JSON Schema.
 2. Completed baseline: establish the Python reference validator, adversarial bundle tests, and wheel packaging smoke check before adding proof backends.
-3. Add a Z3 adapter with satisfiable, unsatisfiable, unknown, timeout, malformed-input, and counterexample tests.
+3. Completed first adapter: optional Z3 SMT-LIB integration with SAT/UNSAT/UNKNOWN, input hashing, version/timeout provenance, input bounds, and focused tests. Reviewed formula-to-claim encodings and isolated execution remain future work.
 4. Add a Lean adapter with a pinned toolchain and a deliberately failing proof test.
 5. Add CI security scanning with Trivy and dependency/license inventory once the dependency surface stabilizes.
 6. Only then consider broader proof backends such as Rocq, AnTT, or Rattle.
