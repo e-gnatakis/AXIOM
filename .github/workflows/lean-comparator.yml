@@ -72,5 +72,7 @@ jobs:
           axiom-lean-verify examples/lean-comparator --config comparator-bad.json --timeout-seconds 300 > "$RUNNER_TEMP/lean-rejected.json"
           status=$?
           set -e
+          echo "Adapter exit code: $status"
+          cat "$RUNNER_TEMP/lean-rejected.json"
           test "$status" -eq 1
           python -c "import json, pathlib; r=json.loads(pathlib.Path('$RUNNER_TEMP/lean-rejected.json').read_text()); assert r['status']=='REJECTED', r"
