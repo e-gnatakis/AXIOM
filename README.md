@@ -58,4 +58,4 @@ AXIOM aims to integrate existing verification systems rather than reimplement th
 
 Early prototype. The project is not yet a mature or deployed verification service.
 
-See the specification and experiment documentation as they are added.
+See the [open-source adoption register](docs/OPEN_SOURCE_ADOPTION.md) for backend choices, license checks, and integration order. Specification and experiment documentation will be added as implementation proceeds.
