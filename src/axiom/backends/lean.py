@@ -247,7 +247,7 @@ def verify_lean_project(
         status = "INCONCLUSIVE"
     elif exit_code == 0 and judgement == "accepted":
         status = "ACCEPTED"
-    elif exit_code == 1 and judgement == "rejected":
+    elif exit_code == 1 and judgement in {"rejected", "failure"}:
         status = "REJECTED"
     else:
         status = "INCONCLUSIVE"
