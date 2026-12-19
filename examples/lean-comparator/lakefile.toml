@@ -1,0 +1,12 @@
+name = "AxiomLeanComparatorFixture"
+version = "0.1.0"
+defaultTargets = ["Challenge", "Solution", "SolutionBad"]
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "SolutionBad"

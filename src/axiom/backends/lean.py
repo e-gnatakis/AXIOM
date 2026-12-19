@@ -1,0 +1,340 @@
+"""Sandboxed Lean proof comparison through Lake's built-in comparator.
+
+This adapter never invokes a shell and never disables Lake's sandbox. It requires
+Linux + bubblewrap, a clean Lake workspace, a pinned Lean 4.37.0 toolchain, and
+a trusted challenge/configuration. It reports comparator acceptance separately
+from any AXIOM claim outcome.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import time
+from datetime import datetime, timezone
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+PINNED_LEAN_TOOLCHAIN = "leanprover/lean4:v4.37.0"
+MAX_TIMEOUT_SECONDS = 86_400
+MAX_OUTPUT_BYTES = 16 * 1024 * 1024
+MODULE_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
+
+
+class LeanAdapterError(ValueError):
+    """Raised when a Lean project does not meet the adapter's safety contract."""
+
+
+def _sha256_file(path: Path) -> tuple[str, int]:
+    digest = hashlib.sha256()
+    size = 0
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+            size += len(chunk)
+    return digest.hexdigest(), size
+
+
+def _source_manifest(root: Path) -> list[dict[str, Any]]:
+    """Hash local Lean sources and project/lock/config files deterministically."""
+    records: list[dict[str, Any]] = []
+    included_names = {
+        "lean-toolchain",
+        "lake-manifest.json",
+        "comparator.json",
+        "lakefile.toml",
+        "lakefile.lean",
+    }
+    for path in sorted(root.rglob("*")):
+        relative = path.relative_to(root)
+        if any(part in {".git", ".lake"} for part in relative.parts):
+            continue
+        if path.is_symlink():
+            raise LeanAdapterError(f"symlink in Lean project is not allowed: {relative.as_posix()}")
+        if not path.is_file():
+            continue
+        if path.suffix != ".lean" and path.suffix not in {".json", ".toml"} and path.name not in included_names:
+            continue
+        digest, size = _sha256_file(path)
+        records.append({"path": relative.as_posix(), "sha256": digest, "bytes": size})
+    if not records:
+        raise LeanAdapterError("Lean project contains no source or configuration files")
+    return records
+
+
+def _manifest_digest(records: list[dict[str, Any]]) -> str:
+    payload = json.dumps(records, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _module_file(root: Path, module: str) -> Path:
+    if not isinstance(module, str) or not MODULE_PATTERN.fullmatch(module):
+        raise LeanAdapterError(f"invalid Lean module name: {module!r}")
+    path = root.joinpath(*module.split(".")).with_suffix(".lean")
+    if path.is_symlink() or not path.is_file():
+        raise LeanAdapterError(f"Lean module source is missing or not a regular file: {path.relative_to(root)}")
+    return path
+
+
+def _load_comparator_config(root: Path, config_file: str) -> dict[str, Any]:
+    relative = PurePosixPath(config_file)
+    if relative.is_absolute() or not relative.parts or any(part in {"", ".", ".."} for part in relative.parts):
+        raise LeanAdapterError("config_file must be a safe relative path inside the project")
+    path = root.joinpath(*relative.parts)
+    if path.is_symlink() or not path.is_file():
+        raise LeanAdapterError(f"comparator config is missing or unsafe: {config_file}")
+    try:
+        config = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise LeanAdapterError(f"cannot read comparator config {config_file}: {exc}") from exc
+    if not isinstance(config, dict):
+        raise LeanAdapterError("comparator config must be a JSON object")
+    required = ("challenge_module", "solution_module", "theorem_names", "permitted_axioms")
+    missing = [key for key in required if key not in config]
+    if missing:
+        raise LeanAdapterError(f"comparator config is missing required fields: {', '.join(missing)}")
+    _module_file(root, config["challenge_module"])
+    _module_file(root, config["solution_module"])
+    if not isinstance(config["theorem_names"], list) or not config["theorem_names"] or not all(
+        isinstance(name, str) and name.strip() for name in config["theorem_names"]
+    ):
+        raise LeanAdapterError("theorem_names must be a non-empty array of non-empty strings")
+    if not isinstance(config["permitted_axioms"], list) or not all(
+        isinstance(name, str) and name.strip() for name in config["permitted_axioms"]
+    ):
+        raise LeanAdapterError("permitted_axioms must be an array of non-empty strings")
+    if "sorryAx" in config["permitted_axioms"]:
+        raise LeanAdapterError("sorryAx is never permitted for a submitted Lean solution")
+    return config
+
+
+def _preflight(
+    project_path: Path, config_file: str, lake_executable: str
+) -> tuple[Path, str, dict[str, Any], list[dict[str, Any]], str]:
+    if platform.system() != "Linux":
+        raise LeanAdapterError("Lean comparator v0.1 requires Linux for Lake's bubblewrap sandbox")
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        raise LeanAdapterError("refusing to run Lean comparator as root or another privileged user")
+    if project_path.is_symlink():
+        raise LeanAdapterError("Lean project root must not be a symlink")
+    try:
+        root = project_path.resolve(strict=True)
+    except OSError as exc:
+        raise LeanAdapterError(f"Lean project directory cannot be resolved: {exc}") from exc
+    if not root.is_dir():
+        raise LeanAdapterError("Lean project path must be a directory")
+    if (root / ".lake").exists() or (root / ".lake").is_symlink():
+        raise LeanAdapterError("Lake workspace must be clean: remove the existing .lake directory before verification")
+    if not (root / "lean-toolchain").is_file() or (root / "lean-toolchain").is_symlink():
+        raise LeanAdapterError("Lean project must contain a regular lean-toolchain file")
+    toolchain = (root / "lean-toolchain").read_text(encoding="utf-8").strip()
+    if toolchain != PINNED_LEAN_TOOLCHAIN:
+        raise LeanAdapterError(
+            f"unsupported Lean toolchain {toolchain!r}; AXIOM v0.1 requires {PINNED_LEAN_TOOLCHAIN!r}"
+        )
+    if not ((root / "lakefile.toml").is_file() or (root / "lakefile.lean").is_file()):
+        raise LeanAdapterError("Lean project must contain lakefile.toml or lakefile.lean")
+    if not (root / "lake-manifest.json").is_file() or (root / "lake-manifest.json").is_symlink():
+        raise LeanAdapterError("Lean project must contain a generated lake-manifest.json")
+    try:
+        json.loads((root / "lake-manifest.json").read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise LeanAdapterError(f"lake-manifest.json is not valid JSON: {exc}") from exc
+    if shutil.which("bwrap") is None:
+        raise LeanAdapterError("bubblewrap (bwrap) is required; the adapter never disables Lake's sandbox")
+    lake_path = shutil.which(lake_executable)
+    if lake_path is None:
+        raise LeanAdapterError(f"Lake executable not found on PATH: {lake_executable}")
+    config = _load_comparator_config(root, config_file)
+    records = _source_manifest(root)
+    return root, lake_path, config, records, toolchain
+
+
+def _read_output(handle: Any) -> tuple[str, bool]:
+    handle.seek(0)
+    raw = handle.read(MAX_OUTPUT_BYTES + 1)
+    truncated = len(raw) > MAX_OUTPUT_BYTES
+    return raw[:MAX_OUTPUT_BYTES].decode("utf-8", errors="replace"), truncated
+
+
+def verify_lean_project(
+    project_path: Path | str,
+    *,
+    config_file: str = "comparator.json",
+    timeout_seconds: int = 3_600,
+    lake_executable: str = "lake",
+) -> dict[str, Any]:
+    """Run Lake comparator with paranoid external checkers inside its sandbox.
+
+    The project must have a pinned Lean 4.37.0 toolchain, a generated
+    lake-manifest.json, and no pre-existing .lake directory. The trusted
+    challenge and its transitive imports must be reviewed separately.
+    """
+    if not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool) or not 1 <= timeout_seconds <= MAX_TIMEOUT_SECONDS:
+        raise LeanAdapterError(f"timeout_seconds must be an integer from 1 to {MAX_TIMEOUT_SECONDS}")
+    root, lake_path, config, before_manifest, toolchain = _preflight(
+        Path(project_path), config_file, lake_executable
+    )
+    before_digest = _manifest_digest(before_manifest)
+    source_hashes = {item["path"]: item["sha256"] for item in before_manifest}
+    challenge_source_path = "/".join(config["challenge_module"].split(".")) + ".lean"
+    solution_source_path = "/".join(config["solution_module"].split(".")) + ".lean"
+    command = [lake_path, "comparator", "--paranoid", "--json"]
+    if config_file != "comparator.json":
+        command.append(f"--config={config_file}")
+
+    started_at = datetime.now(timezone.utc).isoformat()
+    started_clock = time.monotonic()
+    timed_out = False
+    process_error: str | None = None
+    exit_code = 2
+
+    with tempfile.TemporaryFile() as stdout_file, tempfile.TemporaryFile() as stderr_file:
+        try:
+            process = subprocess.Popen(
+                command,
+                cwd=root,
+                stdout=stdout_file,
+                stderr=stderr_file,
+                start_new_session=True,
+            )
+            try:
+                exit_code = process.wait(timeout=timeout_seconds)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                try:
+                    os.killpg(process.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                exit_code = process.wait()
+        except OSError as exc:
+            process_error = f"could not start Lake comparator: {exc}"
+
+        stdout, stdout_truncated = _read_output(stdout_file)
+        stderr, stderr_truncated = _read_output(stderr_file)
+
+    elapsed = round(time.monotonic() - started_clock, 3)
+    completed_at = datetime.now(timezone.utc).isoformat()
+    try:
+        after_manifest = _source_manifest(root)
+        after_digest = _manifest_digest(after_manifest)
+    except LeanAdapterError as exc:
+        after_digest = None
+        process_error = process_error or str(exc)
+
+    if after_digest != before_digest:
+        process_error = process_error or "Lean project source/configuration files changed during verification"
+
+    comparator_report: dict[str, Any] | None = None
+    if not timed_out and not stdout_truncated:
+        try:
+            parsed = json.loads(stdout)
+            if isinstance(parsed, dict):
+                comparator_report = parsed
+        except json.JSONDecodeError:
+            pass
+
+    judgement = comparator_report.get("judgement") if comparator_report else None
+    if process_error or timed_out or stdout_truncated or comparator_report is None or after_digest != before_digest:
+        status = "INCONCLUSIVE"
+    elif exit_code == 0 and judgement == "accepted":
+        status = "ACCEPTED"
+    elif exit_code == 1 and judgement in {"rejected", "failure"}:
+        status = "REJECTED"
+    else:
+        status = "INCONCLUSIVE"
+
+    return {
+        "format": "AXIOM-LEAN-COMPARATOR-RESULT/0.1",
+        "backend": "Lean Lake comparator",
+        "backend_version": toolchain,
+        "mode": "paranoid",
+        "status": status,
+        "claim_outcome": None,
+        "axiom_outcome": None,
+        "scope": "The named solution theorems are compared with the trusted challenge statements, checked against the declared permitted-axiom list, and replayed by Lean's kernel and the paranoid external checkers bundled with this toolchain.",
+        "project_source_manifest_sha256": before_digest,
+        "project_source_manifest": before_manifest,
+        "toolchain": toolchain,
+        "lake_executable_path": lake_path,
+        "lake_manifest_sha256": source_hashes.get("lake-manifest.json"),
+        "comparator_config": {
+            "path": config_file,
+            "sha256": source_hashes.get(config_file),
+            "challenge_module": config["challenge_module"],
+            "challenge_source_path": challenge_source_path,
+            "challenge_source_sha256": source_hashes.get(challenge_source_path),
+            "solution_source_path": solution_source_path,
+            "solution_source_sha256": source_hashes.get(solution_source_path),
+            "solution_module": config["solution_module"],
+            "theorem_names": config["theorem_names"],
+            "permitted_axioms": config["permitted_axioms"],
+        },
+        "sandbox": {"required": True, "available": True, "mechanism": "Lake comparator bubblewrap sandbox"},
+        "command": ["lake", "comparator", "--paranoid", "--json"] + (
+            [f"--config={config_file}"] if config_file != "comparator.json" else []
+        ),
+        "exit_code": exit_code,
+        "timeout_seconds": timeout_seconds,
+        "elapsed_seconds": elapsed,
+        "started_at": started_at,
+        "completed_at": completed_at,
+        "comparator_report": comparator_report,
+        "stderr": stderr[-16_384:],
+        "stdout_truncated": stdout_truncated,
+        "stderr_truncated": stderr_truncated,
+        "error": (
+            "verification timed out"
+            if timed_out
+            else process_error
+            or ("comparator output was truncated" if stdout_truncated else None)
+            or ("comparator did not return a valid JSON report" if comparator_report is None else None)
+        ),
+        "limitations": [
+            "ACCEPTED means the named Lean statements match the trusted challenge and pass the declared axiom policy and configured kernels; it is not an AXIOM claim verdict.",
+            "The challenge statements, lakefile, manifest, and all transitive challenge imports must be trusted and reviewed for intended meaning.",
+            "The result does not establish that a formal theorem statement captures the intended informal or scientific claim.",
+            "The adapter requires Linux, bubblewrap, a non-privileged user, a clean Lake workspace, and the pinned Lean toolchain.",
+            "The timeout is a wall-clock bound; deployments handling hostile submissions should also enforce OS-level CPU and memory quotas.",
+            "The local source manifest hashes Lean sources and project/lock/config files; dependency revisions are pinned by lake-manifest.json.",
+        ],
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run sandboxed Lean proof comparison through AXIOM.")
+    parser.add_argument("project", type=Path, help="Lake project containing challenge, solution, and comparator config")
+    parser.add_argument("--config", default="comparator.json", help="trusted comparator JSON config path within project")
+    parser.add_argument("--timeout-seconds", type=int, default=3_600, help="wall-clock timeout (1–86400 seconds)")
+    args = parser.parse_args(argv)
+    try:
+        report = verify_lean_project(
+            args.project,
+            config_file=args.config,
+            timeout_seconds=args.timeout_seconds,
+        )
+    except (LeanAdapterError, OSError, ValueError) as exc:
+        print(json.dumps({
+            "format": "AXIOM-LEAN-COMPARATOR-RESULT/0.1",
+            "backend": "Lean Lake comparator",
+            "backend_version": PINNED_LEAN_TOOLCHAIN,
+            "status": "INCONCLUSIVE",
+            "error": str(exc),
+            "claim_outcome": None,
+            "axiom_outcome": None,
+        }, indent=2))
+        return 2
+    print(json.dumps(report, indent=2))
+    return {"ACCEPTED": 0, "REJECTED": 1, "INCONCLUSIVE": 2}[report["status"]]
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
