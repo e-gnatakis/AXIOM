@@ -8,7 +8,7 @@ A claim bundle packages claims, scope, assumptions, evidence references, verific
 
 ## Layout
 
-- `bundle.json`: manifest conforming to `schemas/claim-bundle-0.1.schema.json`.
+- `bundle.json`: manifest conforming to `src/axiom/schemas/claim-bundle-0.1.schema.json`.
 - Evidence files: paths relative to the bundle directory, each with a SHA-256 digest.
 - Verification records: typed method/outcome, backend identity/version, declared scope and assumptions, evidence references, and timestamps.
 
