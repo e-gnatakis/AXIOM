@@ -1,0 +1,61 @@
+# AXIOM
+
+**Universal Verification Infrastructure**
+
+AXIOM is an open, independent verification layer for software, AI agents, and scientific systems.
+
+Its central principle is that **verification must be independent of the claimant**.
+
+## What AXIOM does
+
+AXIOM provides a common interface for expressing claims, assumptions, evidence, and verification results, then routes them to appropriate verification backends.
+
+It is designed to distinguish formal proof from testing, empirical evidence, and reproducibility.
+
+## Verification outcomes
+
+- `PROVED` — accepted by a formal proof backend within an explicit scope.
+- `DISPROVED` — a counterexample or failing formal check was established.
+- `TESTED` — specified tests were executed and passed.
+- `REPRODUCED` — an independent reproduction completed successfully.
+- `PARTIALLY_VERIFIED` — only a declared portion of the claim was verified.
+- `INCONCLUSIVE` — available checks did not settle the claim.
+- `UNSUPPORTED` — no suitable verifier or evidence is available.
+
+These outcomes are not interchangeable. In particular, passing tests is not a mathematical proof.
+
+## Initial scope
+
+The first prototype focuses on:
+1. A machine-readable claim and evidence package.
+2. Strict structural and consistency validation.
+3. Explicit evidence references and SHA-256 artifact integrity checks.
+4. Clear limits on what a validation result does and does not establish.
+
+The prototype validator does **not** prove theorem statements, execute arbitrary tests, authenticate backend identities, or establish scientific truth.
+
+## Architecture direction
+
+- Agent and tool interfaces
+- Typed specification and intermediate representation
+- Verification orchestration
+- Pluggable proof backends (e.g. Lean, AnTT, Rocq, SMT solvers)
+- Evidence and reproducibility backends
+- A provenance-aware verification registry
+
+AXIOM aims to integrate existing verification systems rather than reimplement them.
+
+## Principles
+
+- Independent verification
+- Explicit assumptions and scope
+- Reproducible evidence
+- Honest, typed outcomes
+- Open interfaces and voluntary interoperability
+- No unsupported claims of universal verification
+
+## Status
+
+Early prototype. The project is not yet a mature or deployed verification service.
+
+See the specification and experiment documentation as they are added.
