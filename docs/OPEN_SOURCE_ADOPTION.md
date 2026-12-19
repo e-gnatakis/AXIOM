@@ -1,0 +1,53 @@
+# Open-source adoption register
+
+**Reviewed:** 2026-12-19  
+**Status:** architecture decisions and license checks; no third-party source code vendored.
+
+## Policy
+
+AXIOM is intended to remain free, open, independently usable, and provider-neutral. Prefer linking to mature tools through narrow adapters over copying or reimplementing them. A public repository is not automatically open source: check the exact upstream license and retain required notices before redistribution.
+
+The AXIOM repository currently contains its project README but no implementation package, dependency manifest, or CI workflow. Therefore this register records adoption decisions; it does not claim that any backend is already installed or operational.
+
+## Adopt as first-class backend candidates
+
+| Component | Upstream license checked | Intended role | Decision |
+|---|---|---|---|
+| [Z3](https://github.com/Z3Prover/z3) | MIT ([LICENSE.txt](https://github.com/Z3Prover/z3/blob/master/LICENSE.txt)) | SMT solving and constraint checks | Adopt as the first solver backend, behind an AXIOM adapter. |
+| [Lean 4](https://github.com/leanprover/lean4) | Apache-2.0 ([LICENSE](https://github.com/leanprover/lean4/blob/master/LICENSE)) | Kernel-checked formal proof backend | Adopt as the first proof backend, invoked as a pinned external toolchain. |
+| [Anthropic formal-math](https://github.com/anthropics/formal-math) | Apache-2.0 ([LICENSE](https://github.com/anthropics/formal-math/blob/main/LICENSE)) | Reference corpus and integration test material | Study selectively; do not treat its corpus as an AXIOM dependency or copy individual projects without checking their local instructions and provenance. |
+| [python-jsonschema](https://github.com/python-jsonschema/jsonschema) | MIT ([COPYING](https://github.com/python-jsonschema/jsonschema/blob/main/COPYING)) | Reference implementation for JSON Schema validation | Keep JSON Schema as a language-neutral contract. The initial core is planned in Rust, so choose a compatible Rust validator only after a focused compatibility test. |
+
+## Adopt as development / assurance tooling
+
+| Component | Upstream license checked | Intended role | Decision |
+|---|---|---|---|
+| [Trivy](https://github.com/aquasecurity/trivy) | Apache-2.0 ([LICENSE](https://github.com/aquasecurity/trivy/blob/main/LICENSE)) | Dependency, secret, configuration and SBOM scanning | Add to CI when the first build workflow exists; it is not a runtime dependency. |
+| [Superpowers](https://github.com/obra/superpowers) | MIT ([LICENSE](https://github.com/obra/superpowers/blob/main/LICENSE)) | Optional agent-development workflow | Reuse workflow ideas or install as an external developer tool; do not vendor its code into AXIOM. |
+
+## Not adopted as core dependencies
+
+- [Orca](https://github.com/stablyai/orca) is MIT-licensed, but its practical agent orchestration depends on external model subscriptions. That does not satisfy a guarantee of zero-cost compute. Revisit only if orchestration becomes a concrete need and a genuinely free execution path is available.
+- [Hindsight](https://github.com/hindsightai/hindsight) is MIT-licensed, but long-term agent memory is not part of AXIOM's verification kernel. It also introduces data-retention and privacy decisions. Keep it outside the core.
+- No hosted API, paid model, cloud database, or proprietary verification service is required by this design.
+
+## Verification semantics that adapters must preserve
+
+1. A Z3 result is relative to the encoded formula, theory, assumptions, and solver configuration. It must not be reported as a proof of a broader natural-language claim.
+2. A Lean proof is PROVED only when the submitted theorem is checked by the declared Lean toolchain/kernel and the certificate records the exact source, imports, toolchain, and build result.
+3. Solver unknown, timeout, missing backend, malformed encoding, and unsupported theory map to INCONCLUSIVE or UNSUPPORTED, never success.
+4. Testing, empirical reproduction, SMT solving, and kernel-checked proof remain distinct evidence classes.
+5. Every backend result must include version, invocation, assumptions, inputs, output, exit status, and hashes sufficient for reproduction.
+
+## Implementation order
+
+1. Define the typed claim/evidence/result contract and JSON Schema.
+2. Implement a small Rust core and deterministic validator before adding external backends.
+3. Add a Z3 adapter with satisfiable, unsatisfiable, unknown, timeout, malformed-input, and counterexample tests.
+4. Add a Lean adapter with a pinned toolchain and a deliberately failing proof test.
+5. Add CI security scanning with Trivy and dependency/license inventory.
+6. Only then consider broader proof backends such as Rocq, AnTT, or Rattle.
+
+## License and provenance note
+
+The upstream license files listed above were inspected on 2026-12-19. This is a repository-level first-pass review, not legal advice or a transitive dependency audit. No upstream implementation code has been copied into AXIOM in this change. Before distributing a build, generate and review a complete dependency/SBOM and preserve all applicable notices.
