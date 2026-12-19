@@ -178,6 +178,13 @@ class LeanAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(LeanAdapterError, "privileged"):
                 verify_lean_project(self.root)
 
+    def test_sorry_axiom_cannot_be_permitted(self):
+        config = json.loads((self.root / "comparator.json").read_text(encoding="utf-8"))
+        config["permitted_axioms"].append("sorryAx")
+        (self.root / "comparator.json").write_text(json.dumps(config), encoding="utf-8")
+        with self.assertRaisesRegex(LeanAdapterError, "sorryAx is never permitted"):
+            verify_lean_project(self.root)
+
     def test_invalid_module_name_is_rejected(self):
         config = json.loads((self.root / "comparator.json").read_text(encoding="utf-8"))
         config["solution_module"] = "../outside"
