@@ -48,6 +48,10 @@ python -m unittest discover -s tests -v
 
 This checks package structure, references, safe evidence paths, and SHA-256 integrity. It does not execute proofs or establish truth.
 
+## Optional Z3 SMT adapter
+
+AXIOM includes an optional, bounded Z3 adapter. Install it with `python -m pip install -e '.[z3]'`. It accepts SMT-LIB 2 input and reports `SAT`, `UNSAT`, or `UNKNOWN` with input hash, solver version, and timeout provenance. `UNSAT` applies only to the exact encoded formula and assumptions; it is not automatically a proof of a broader natural-language claim. The adapter does not execute submitted programs, but solver inputs are still untrusted computational workloads and should be isolated when supplied by unknown parties. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
+
 ## Architecture direction
 
 - Agent and tool interfaces
