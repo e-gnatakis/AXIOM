@@ -15,7 +15,7 @@ from typing import Any
 
 from jsonschema import Draft202012Validator, FormatChecker
 
-SCHEMA_PATH = Path(__file__).resolve().parents[2] / "schemas" / "claim-bundle-0.1.schema.json"
+SCHEMA_PATH = Path(__file__).resolve().parent / "schemas" / "claim-bundle-0.1.schema.json"
 
 
 class BundleValidationError(Exception):
