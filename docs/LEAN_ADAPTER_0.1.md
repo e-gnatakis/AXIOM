@@ -33,7 +33,7 @@ Requirements:
 - A clean project with no pre-existing `.lake` directory.
 - A valid `comparator.json` naming the challenge module, solution module, theorem names, and permitted axioms.
 
-The adapter never invokes a shell, never passes arbitrary command-line arguments to Lake, and never uses Lake's `--inadvisably-no-sandbox` escape hatch. It kills the Lake process group on timeout. The wall-clock timeout is configurable from 1 second to 24 hours; this version does not impose a memory quota. Deployments processing hostile submissions should also enforce OS-level CPU and memory limits.
+The adapter never invokes a shell, never passes arbitrary command-line arguments to Lake, never allows `sorryAx` in the solution allowlist, and never uses Lake's `--inadvisably-no-sandbox` escape hatch. It kills the Lake process group on timeout. The wall-clock timeout is configurable from 1 second to 24 hours; this version does not impose a memory quota. Deployments processing hostile submissions should also enforce OS-level CPU and memory limits.
 
 The clean-build requirement is intentional: Lake's comparator documentation requires a clean workspace and a trusted project manifest. Run `lake update` to generate the lockfile, then remove the build directory before invoking AXIOM:
 
