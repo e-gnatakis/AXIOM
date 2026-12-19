@@ -7,7 +7,7 @@
 
 AXIOM is intended to remain free, open, independently usable, and provider-neutral. Prefer linking to mature tools through narrow adapters over copying or reimplementing them. A public repository is not automatically open source: check the exact upstream license and retain required notices before redistribution.
 
-The AXIOM repository currently contains its project README but no implementation package, dependency manifest, or CI workflow. Therefore this register records adoption decisions; it does not claim that any backend is already installed or operational.
+At the time of this review, the default branch contained only the project README. A first Python reference validator and CI are now proposed separately in [PR #3](https://github.com/e-gnatakis/AXIOM/pull/3); until merged, neither should be described as part of the default branch. The backend decisions below do not claim that Z3 or Lean is installed or operational.
 
 ## Adopt as first-class backend candidates
 
@@ -16,7 +16,7 @@ The AXIOM repository currently contains its project README but no implementation
 | [Z3](https://github.com/Z3Prover/z3) | MIT ([LICENSE.txt](https://github.com/Z3Prover/z3/blob/master/LICENSE.txt)) | SMT solving and constraint checks | Adopt as the first solver backend, behind an AXIOM adapter. |
 | [Lean 4](https://github.com/leanprover/lean4) | Apache-2.0 ([LICENSE](https://github.com/leanprover/lean4/blob/master/LICENSE)) | Kernel-checked formal proof backend | Adopt as the first proof backend, invoked as a pinned external toolchain. |
 | [Anthropic formal-math](https://github.com/anthropics/formal-math) | Apache-2.0 ([LICENSE](https://github.com/anthropics/formal-math/blob/main/LICENSE)) | Reference corpus and integration test material | Study selectively; do not treat its corpus as an AXIOM dependency or copy individual projects without checking their local instructions and provenance. |
-| [python-jsonschema](https://github.com/python-jsonschema/jsonschema) | MIT ([COPYING](https://github.com/python-jsonschema/jsonschema/blob/main/COPYING)) | Reference implementation for JSON Schema validation | Keep JSON Schema as a language-neutral contract. The initial core is planned in Rust, so choose a compatible Rust validator only after a focused compatibility test. |
+| [python-jsonschema](https://github.com/python-jsonschema/jsonschema) | MIT ([COPYING](https://github.com/python-jsonschema/jsonschema/blob/main/COPYING)) | Reference implementation for JSON Schema validation | Use it for the first Python reference validator in PR #3. Keep the bundle contract language-neutral; do not add a second Rust validator until a concrete interoperability or performance need justifies it. |
 
 ## Adopt as development / assurance tooling
 
@@ -49,11 +49,11 @@ Rattle is not a drop-in generic solver: it is a Rust-like verified programming l
 
 ## Implementation order
 
-1. Define the typed claim/evidence/result contract and JSON Schema.
-2. Implement a small Rust core and deterministic validator before adding external backends.
+1. Define the typed claim/evidence/result contract and JSON Schema (proposed in PR #3).
+2. Establish the small Python reference validator and adversarial bundle tests before adding proof backends.
 3. Add a Z3 adapter with satisfiable, unsatisfiable, unknown, timeout, malformed-input, and counterexample tests.
 4. Add a Lean adapter with a pinned toolchain and a deliberately failing proof test.
-5. Add CI security scanning with Trivy and dependency/license inventory.
+5. Add CI security scanning with Trivy and dependency/license inventory once the dependency surface stabilizes.
 6. Only then consider broader proof backends such as Rocq, AnTT, or Rattle.
 
 ## License and provenance note
