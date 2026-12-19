@@ -6,6 +6,8 @@ AXIOM is an open, independent verification layer for software, AI agents, and sc
 
 Its central principle is that **verification must be independent of the claimant**.
 
+[Open-source adoption register](docs/OPEN_SOURCE_ADOPTION.md) · [Claim Bundle 0.1](docs/CLAIM_BUNDLE_0.1.md)
+
 ## What AXIOM does
 
 AXIOM provides a common interface for expressing claims, assumptions, evidence, and verification results, then routes them to appropriate verification backends.
