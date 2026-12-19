@@ -1,0 +1,25 @@
+{
+  "format": "axiom.package/0.1",
+  "claim": {
+    "id": "exp020-c-selected-coefficient",
+    "statement": "The selected coefficient A[0,3] x B[3,0] -> C[1,2] is zero over F2.",
+    "scope": "One selected coefficient in the encoded rank-47 AlphaTensor F2 decomposition; not the full decomposition or a rank-optimality proof."
+  },
+  "assumptions": [
+    "The pinned source fixture and coordinate mapping are the intended inputs.",
+    "F2 addition is represented by XOR and multiplication by AND."
+  ],
+  "limitations": [
+    "A single coefficient only; not all 4096 coefficients.",
+    "Does not establish rank optimality.",
+    "This package records prior verification; it does not rerun AnTT."
+  ],
+  "evidence": [
+    {"id": "antt-coefficient-proof", "kind": "formal_proof", "backend": "AnTT",
+     "description": "AnTT checked the encoded coefficient-zero theorem; reported ordinary and fresh-cache slow-kernel checks."},
+    {"id": "fixture-bridge-audit", "kind": "test", "outcome": "passed",
+     "description": "Standard-library fixture audit checked digest, metadata, shape, binary factors, coordinate mapping, exact term set, and XOR parity."}
+  ],
+  "results": {"status": "PARTIALLY_VERIFIED", "evidence_refs": ["antt-coefficient-proof", "fixture-bridge-audit"]},
+  "artifacts": []
+}
