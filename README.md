@@ -34,6 +34,18 @@ The first prototype focuses on:
 
 The prototype validator does **not** prove theorem statements, execute arbitrary tests, authenticate backend identities, or establish scientific truth.
 
+## First working prototype
+
+A minimal claim-bundle validator is implemented in [Claim Bundle 0.1](docs/CLAIM_BUNDLE_0.1.md).
+
+```sh
+python -m pip install -e .
+axiom-validate examples/minimal
+python -m unittest discover -s tests -v
+```
+
+This checks package structure, references, safe evidence paths, and SHA-256 integrity. It does not execute proofs or establish truth.
+
 ## Architecture direction
 
 - Agent and tool interfaces

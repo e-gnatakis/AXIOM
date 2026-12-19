@@ -1,0 +1,31 @@
+name: AXIOM validation
+
+on:
+  push:
+    branches: [main, "prototype/**", "adoption/**", "hardening/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install package
+        run: python -m pip install --upgrade pip && python -m pip install -e .
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate minimal example
+        run: axiom-validate examples/minimal
+      - name: Build wheel
+        run: python -m pip wheel --no-deps --wheel-dir dist .
+      - name: Verify packaged schema in built wheel
+        run: |
+          python -m pip install --no-deps --target /tmp/axiom-wheel dist/*.whl
+          PYTHONPATH=/tmp/axiom-wheel python -c "from axiom.validate import SCHEMA_PATH; assert SCHEMA_PATH.is_file(), SCHEMA_PATH; print(SCHEMA_PATH)"

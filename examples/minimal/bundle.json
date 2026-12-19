@@ -1,0 +1,44 @@
+{
+  "format": "AXIOM-CLAIM-BUNDLE/0.1",
+  "bundle_id": "axiom-minimal-example-001",
+  "created_at": "2026-12-19T10:00:00Z",
+  "claims": [
+    {
+      "claim_id": "claim-example-001",
+      "statement": "The evidence file contains the declared example text.",
+      "scope": "The exact bytes of evidence/example.txt.",
+      "assumptions": [
+        "The evidence file was supplied by the declared source."
+      ],
+      "evidence_refs": [
+        "evidence-example-001"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "evidence_id": "evidence-example-001",
+      "path": "evidence/example.txt",
+      "sha256": "670c54665aec4e175acd29d987510b82fdc4cfdc3d6db0f6dae350bbf0129939",
+      "media_type": "text/plain",
+      "description": "Minimal demonstration artifact."
+    }
+  ],
+  "verifications": [
+    {
+      "verification_id": "verification-example-001",
+      "claim_ref": "claim-example-001",
+      "method": "inspection",
+      "outcome": "INCONCLUSIVE",
+      "backend": "example-only",
+      "backend_version": "0",
+      "scope": "Illustrates the record shape; not an actual verification.",
+      "assumptions": [],
+      "evidence_refs": [
+        "evidence-example-001"
+      ],
+      "started_at": "2026-12-19T10:00:00Z",
+      "completed_at": "2026-12-19T10:00:00Z"
+    }
+  ]
+}
