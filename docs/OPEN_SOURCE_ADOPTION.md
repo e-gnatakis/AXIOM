@@ -25,6 +25,14 @@ The AXIOM repository currently contains its project README but no implementation
 | [Trivy](https://github.com/aquasecurity/trivy) | Apache-2.0 ([LICENSE](https://github.com/aquasecurity/trivy/blob/main/LICENSE)) | Dependency, secret, configuration and SBOM scanning | Add to CI when the first build workflow exists; it is not a runtime dependency. |
 | [Superpowers](https://github.com/obra/superpowers) | MIT ([LICENSE](https://github.com/obra/superpowers/blob/main/LICENSE)) | Optional agent-development workflow | Reuse workflow ideas or install as an external developer tool; do not vendor its code into AXIOM. |
 
+## Experimental research-only candidate
+
+| Component | Upstream license checked | Intended role | Decision |
+|---|---|---|---|
+| [Rattle / AnTT](https://github.com/anthropics/rattle) | Apache-2.0 at repository root ([LICENSE](https://github.com/anthropics/rattle/blob/main/LICENSE)); separate third-party notices apply | Experimental proof-checker and verified-programming-language research | Study as a pinned, isolated comparison backend only. AnTT is a research preview, not maintained, and not accepting contributions. Do not use for production or untrusted code. Review the root NOTICE, AnTT trusted base, bundled third-party notices, cache behavior, and known holes before any execution. |
+
+Rattle is not a drop-in generic solver: it is a Rust-like verified programming language whose contracts and proofs use AnTT. AnTT may be embedded as a Rust library, but its API and research-preview status make it unsuitable as AXIOM's stable first backend. Its documented fast kernel, serializer, elaborator, caches, native extensions, and toolchain are part of the trusted base; important results require the documented fresh-cache slow-kernel recheck, and even that does not erase the stated limitations.
+
 ## Not adopted as core dependencies
 
 - [Orca](https://github.com/stablyai/orca) is MIT-licensed, but its practical agent orchestration depends on external model subscriptions. That does not satisfy a guarantee of zero-cost compute. Revisit only if orchestration becomes a concrete need and a genuinely free execution path is available.
