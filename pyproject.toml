@@ -15,3 +15,6 @@ axiom-validate = "axiom.validate:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+axiom = ["schemas/*.json"]
