@@ -2,7 +2,7 @@ name: AXIOM validation
 
 on:
   push:
-    branches: [main, "prototype/**", "adoption/**"]
+    branches: [main, "prototype/**", "adoption/**", "hardening/**"]
   pull_request:
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
       - name: Validate minimal example
         run: axiom-validate examples/minimal
       - name: Build wheel
-        run: python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
+        run: python -m pip wheel --no-deps --wheel-dir dist .
       - name: Verify packaged schema in built wheel
         run: |
           python -m pip install --no-deps --target /tmp/axiom-wheel dist/*.whl
