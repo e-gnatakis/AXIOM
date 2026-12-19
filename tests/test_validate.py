@@ -143,7 +143,7 @@ class ValidateBundleTests(unittest.TestCase):
     def test_invalid_datetime_format_is_rejected(self):
         self.bundle["verifications"][0]["started_at"] = "2026-99-99T25:61:61Z"
         self.write_manifest()
-        with self.assertRaisesRegex(BundleValidationError, "schema validation failed"):
+        with self.assertRaisesRegex(BundleValidationError, "contains an invalid date-time"):
             validate_bundle(self.root)
 
 
