@@ -7,7 +7,7 @@
 
 AXIOM is intended to remain free, open, independently usable, and provider-neutral. Prefer linking to mature tools through narrow adapters over copying or reimplementing them. A public repository is not automatically open source: check the exact upstream license and retain required notices before redistribution.
 
-The default branch includes the versioned [Claim Bundle 0.1 contract](CLAIM_BUNDLE_0.1.md), a Python reference validator, a minimal example, adversarial tests, and CI checks for source validation and built-wheel packaging. It also includes an optional [Z3 SMT-LIB adapter](Z3_ADAPTER_0.1.md), installed through the `z3` extra and exercised in CI. The adapter reports SAT/UNSAT/UNKNOWN with provenance; it does not automatically produce AXIOM claim outcomes. Lean remains a selected future proof backend, not an implemented or operational integration.
+The default branch includes the versioned [Claim Bundle 0.1 contract](CLAIM_BUNDLE_0.1.md), a Python reference validator, a minimal example, adversarial tests, and CI checks for source validation and built-wheel packaging. It also includes an optional [Z3 SMT-LIB adapter](Z3_ADAPTER_0.1.md), installed through the `z3` extra and exercised in CI, plus a [Lean comparator adapter](LEAN_ADAPTER_0.1.md) using pinned Lean 4.37.0 and Lake's sandboxed paranoid comparator.
 
 ## Adopt as first-class backend candidates
 
