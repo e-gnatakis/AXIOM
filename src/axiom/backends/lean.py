@@ -111,6 +111,8 @@ def _load_comparator_config(root: Path, config_file: str) -> dict[str, Any]:
         isinstance(name, str) and name.strip() for name in config["permitted_axioms"]
     ):
         raise LeanAdapterError("permitted_axioms must be an array of non-empty strings")
+    if "sorryAx" in config["permitted_axioms"]:
+        raise LeanAdapterError("sorryAx is never permitted for a submitted Lean solution")
     return config
 
 
