@@ -46,6 +46,14 @@ class ValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(PackageError, "passed"):
             validate_package(data)
 
+    def test_tested_rejects_mixed_pass_and_failure_evidence(self):
+        data = sample()
+        data["evidence"].append({"id": "second-test", "kind": "test", "outcome": "failed",
+                                 "description": "A second test that failed."})
+        data["results"] = {"status": "TESTED", "evidence_refs": ["audit", "second-test"]}
+        with self.assertRaisesRegex(PackageError, "all referenced test evidence"):
+            validate_package(data)
+
     def test_duplicate_evidence_ids_rejected(self):
         data = sample()
         data["evidence"][1]["id"] = "proof"
