@@ -129,8 +129,13 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
                 f"verification {verification['verification_id']}: outcome {outcome} "
                 f"requires method {required_method}, not {method}"
             )
-        start = datetime.fromisoformat(verification["started_at"].replace("Z", "+00:00"))
-        end = datetime.fromisoformat(verification["completed_at"].replace("Z", "+00:00"))
+        try:
+            start = datetime.fromisoformat(verification["started_at"].replace("Z", "+00:00"))
+            end = datetime.fromisoformat(verification["completed_at"].replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise BundleValidationError(
+                f"verification {verification['verification_id']} contains an invalid date-time"
+            ) from exc
         if start > end:
             raise BundleValidationError(
                 f"verification {verification['verification_id']} completes before it starts"
