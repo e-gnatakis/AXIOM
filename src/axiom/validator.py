@@ -72,11 +72,13 @@ def validate_package(data: Any, package_dir: Path | None = None, verify_artifact
     if status == "PROVED":
         _require("formal_proof" in kinds, "PROVED requires referenced formal_proof evidence")
     if status == "TESTED":
-        _require(any(x["kind"] == "test" and x.get("outcome") == "passed" for x in referenced),
-                 "TESTED requires passed referenced test evidence")
+        tests = [x for x in referenced if x["kind"] == "test"]
+        _require(bool(tests) and all(x.get("outcome") == "passed" for x in tests),
+                 "TESTED requires all referenced test evidence to have passed")
     if status == "REPRODUCED":
-        _require(any(x["kind"] == "reproduction" and x.get("outcome") == "passed" for x in referenced),
-                 "REPRODUCED requires passed referenced reproduction evidence")
+        reproductions = [x for x in referenced if x["kind"] == "reproduction"]
+        _require(bool(reproductions) and all(x.get("outcome") == "passed" for x in reproductions),
+                 "REPRODUCED requires all referenced reproduction evidence to have passed")
     if status == "DISPROVED":
         _require(any(x["kind"] in {"formal_proof", "test", "reproduction"} and
                      (x.get("outcome") == "failed" or x.get("conclusion") == "counterexample")
