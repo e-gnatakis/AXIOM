@@ -6,7 +6,7 @@ AXIOM is an open, independent verification layer for software, AI agents, and sc
 
 Its central principle is that **verification must be independent of the claimant**.
 
-[Open-source adoption register](docs/OPEN_SOURCE_ADOPTION.md) · [Claim Bundle 0.1](docs/CLAIM_BUNDLE_0.1.md)
+[Open-source adoption register](docs/OPEN_SOURCE_ADOPTION.md) · [Claim Bundle 0.1](docs/CLAIM_BUNDLE_0.1.md) · [Lean Comparator Adapter 0.1](docs/LEAN_ADAPTER_0.1.md)
 
 ## What AXIOM does
 
@@ -51,6 +51,13 @@ This checks package structure, references, safe evidence paths, and SHA-256 inte
 ## Optional Z3 SMT adapter
 
 AXIOM includes an optional, bounded Z3 adapter. Install it with `python -m pip install -e '.[z3]'`. It accepts SMT-LIB 2 input and reports `SAT`, `UNSAT`, or `UNKNOWN` with input hash, solver version, and timeout provenance. `UNSAT` applies only to the exact encoded formula and assumptions; it is not automatically a proof of a broader natural-language claim. The adapter does not execute submitted programs, but solver inputs are still untrusted computational workloads and should be isolated when supplied by unknown parties. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
+
+
+## Optional Lean proof comparator
+
+AXIOM includes a first formal-proof adapter using the pinned Lean 4.37.0 toolchain and Lake's `comparator` command. It compares named solution theorems against a trusted challenge, enforces an explicit permitted-axiom list, and runs Lean's kernel plus the toolchain's paranoid external checkers inside Lake's bubblewrap sandbox.
+
+The adapter requires Linux, bubblewrap, a non-root user, a generated Lake manifest, and a clean workspace. It records source/configuration hashes, toolchain, comparator report, and exit status. It returns `ACCEPTED`, `REJECTED`, or `INCONCLUSIVE`; it does not automatically map comparator acceptance to an AXIOM claim verdict. The challenge and its transitive imports must be trusted and reviewed. See [Lean Comparator Adapter 0.1](docs/LEAN_ADAPTER_0.1.md).
 
 ## Architecture direction
 
