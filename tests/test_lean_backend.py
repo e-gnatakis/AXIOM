@@ -102,7 +102,7 @@ class LeanAdapterTests(unittest.TestCase):
     def test_rejected_custom_axiom_is_not_reported_as_proved(self):
         with patch(
             "axiom.backends.lean.subprocess.Popen",
-            side_effect=self.fake_popen({"judgement": "rejected"}, exit_code=1),
+            side_effect=self.fake_popen({"judgement": "failure"}, exit_code=1),
         ):
             result = verify_lean_project(self.root)
         self.assertEqual(result["status"], "REJECTED")
