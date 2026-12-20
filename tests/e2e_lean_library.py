@@ -21,7 +21,11 @@ def bridge(library, project, reports, output):
         ingest = [sys.executable, importer, record, report, project, "--registry", fixture]
         audit = ["axiom-lean-recheck", record, report, project, "--bindings",
                  fixture / "lean-bindings.json", "--library-claim", "claim-fixture-nat-add-zero"]
-        checked = json.loads(subprocess.check_output(audit))
+        checked = json.loads(subprocess.check_output(audit + ["--expect-status", status]))
+        wrong = "REJECTED" if status == "ACCEPTED" else "ACCEPTED"
+        mismatch = subprocess.run(audit + ["--expect-status", wrong], capture_output=True)
+        if mismatch.returncode != 2 or mismatch.stdout or f"recorded {status}".encode() not in mismatch.stderr:
+            raise ValueError(f"status mismatch should fail for {status}")
         if (checked["recorded_status"] != status or not checked["consistent"]
                 or checked["proofs_executed"] or checked["truth_established"]):
             raise ValueError("offline recheck must preserve the recorded outcome and scope")

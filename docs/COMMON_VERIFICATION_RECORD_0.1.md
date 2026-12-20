@@ -131,3 +131,11 @@ project code, proof kernels or network requests run during recheck.
 The result cannot authenticate the original execution, establish the
 scientific claim or detect coordinated replacement of all trusted inputs.
 This command reconstructs records from this exporter version.
+
+Automation that needs a particular recorded outcome can pass
+`--expect-status ACCEPTED`, `--expect-status REJECTED` or
+`--expect-status INCONCLUSIVE`. A mismatch exits with code 2 and leaves
+standard output empty. Omitting the flag checks consistency for any of the
+three outcomes. The integration workflow also exercises the archived
+[EXP-020-E project](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/cd2524039210aef5d688c3f4dbb339f1fa2052f8/experiments/exp020-lean/evidence/50606046735)
+using a fixed claim, configuration binding, producer revision and report digest.

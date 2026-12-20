@@ -63,6 +63,8 @@ def main(argv=None):
     parser.add_argument("--library-claim", required=True, help="expected claim ID")
     parser.add_argument("--source-commit", help="required for records that declare a producer commit")
     parser.add_argument("--report-sha256", help="expected raw report SHA-256 from an external manifest")
+    parser.add_argument("--expect-status", choices=("ACCEPTED", "REJECTED", "INCONCLUSIVE"),
+                        help="also require the recorded status to match this expectation")
     args = parser.parse_args(argv)
     try:
         result = recheck(args.record.read_bytes(), args.report.read_bytes(), args.project,
@@ -70,6 +72,8 @@ def main(argv=None):
                          source_commit=args.source_commit, report_sha256=args.report_sha256)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ValidationError) as exc:
         parser.error(f"cannot recheck Lean record: {exc}")
+    if args.expect_status and result["recorded_status"] != args.expect_status:
+        parser.error(f"expected {args.expect_status}, recorded {result['recorded_status']}")
     print(json.dumps(result, indent=2))
     return 0
 
