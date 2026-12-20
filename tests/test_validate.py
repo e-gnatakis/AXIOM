@@ -106,6 +106,78 @@ class ValidateBundleTests(unittest.TestCase):
         with self.assertRaisesRegex(BundleValidationError, "duplicate claim"):
             validate_bundle(self.root)
 
+    def refutation(self):
+        check = self.bundle["verifications"][0]
+        check.update(method="test", outcome="DISPROVED",
+                     scope=self.bundle["claims"][0]["scope"],
+                     assumptions=self.bundle["claims"][0]["assumptions"],
+                     refutation={"kind": "counterexample", "evidence_ref": "evidence-1",
+                                 "explanation": "The artifact contains different text."})
+        return check
+
+    def test_inspection_or_failed_proof_cannot_declare_disproof(self):
+        check = self.bundle["verifications"][0]
+        for method in ("inspection", "test", "formal_proof", "other", "reproduction"):
+            check.update(method=method, outcome="DISPROVED")
+            self.write_manifest()
+            with self.subTest(method=method), self.assertRaises(BundleValidationError):
+                validate_bundle(self.root)
+
+    def test_refutation_requires_a_witness_or_proof_of_negation(self):
+        check = self.refutation()
+        self.write_manifest()
+        self.assertFalse(validate_bundle(self.root)["truth_established"])
+        check["refutation"]["kind"] = "proof_of_negation"
+        self.write_manifest()
+        with self.assertRaises(BundleValidationError):
+            validate_bundle(self.root)
+        check["method"] = "formal_proof"
+        self.write_manifest()
+        self.assertTrue(validate_bundle(self.root)["valid"])
+
+    def test_refutation_rejects_drift_and_misplaced_evidence(self):
+        for key, value in (("scope", "other"), ("assumptions", []),
+                           ("method", "inspection"), ("outcome", "TESTED")):
+            check = self.refutation()
+            check[key] = value
+            self.write_manifest()
+            with self.subTest(field=key), self.assertRaises(BundleValidationError):
+                validate_bundle(self.root)
+        check = self.refutation()
+        check["refutation"]["evidence_ref"] = "unlinked"
+        self.write_manifest()
+        with self.assertRaisesRegex(BundleValidationError, "linked"):
+            validate_bundle(self.root)
+        self.refutation()
+        self.bundle["claims"][0]["evidence_refs"] = []
+        self.write_manifest()
+        with self.assertRaisesRegex(BundleValidationError, "linked"):
+            validate_bundle(self.root)
+
+    def test_empty_evidence_cannot_refute(self):
+        self.refutation()
+        (self.root / "evidence/result.txt").write_bytes(b"")
+        self.bundle["evidence"][0]["sha256"] = hashlib.sha256(b"").hexdigest()
+        self.write_manifest()
+        with self.assertRaisesRegex(BundleValidationError, "empty refutation"):
+            validate_bundle(self.root)
+
+    def test_no_conclusive_outcome_without_evidence_even_with_custom_schema(self):
+        schema = self.root / "custom.json"
+        schema.write_text("{}")
+        for method, outcome in (("test", "TESTED"), ("formal_proof", "PROVED"),
+                                ("reproduction", "REPRODUCED"), ("inspection", "PARTIALLY_VERIFIED")):
+            self.bundle["verifications"][0].update(method=method, outcome=outcome, evidence_refs=[])
+            self.write_manifest()
+            with self.subTest(outcome=outcome), self.assertRaises(BundleValidationError):
+                validate_bundle(self.root, schema)
+
+    def test_duplicate_json_outcome_rejected(self):
+        p = self.root / "bundle.json"
+        p.write_text(p.read_text().replace('"outcome":', '"outcome": "DISPROVED", "outcome":'))
+        with self.assertRaisesRegex(BundleValidationError, "duplicate JSON"):
+            validate_bundle(self.root)
+
     def test_proved_outcome_requires_formal_proof_method(self):
         self.bundle["verifications"][0]["outcome"] = "PROVED"
         self.bundle["verifications"][0]["method"] = "inspection"

@@ -17,7 +17,7 @@ It is designed to distinguish formal proof from testing, empirical evidence, and
 ## Verification outcomes
 
 - `PROVED` — accepted by a formal proof backend within an explicit scope.
-- `DISPROVED` — a counterexample or failing formal check was established.
+- `DISPROVED` — the bundle declares a scoped counterexample or a proof of the negation. A rejected proof alone is insufficient.
 - `TESTED` — specified tests were executed and passed.
 - `REPRODUCED` — an independent reproduction completed successfully.
 - `PARTIALLY_VERIFIED` — only a declared portion of the claim was verified.
@@ -72,6 +72,10 @@ consumer checks the original files again. Keep the report and inputs together.
 ## Recheck an archived Lean record
 
 Use `axiom-lean-recheck` with the original project, report and [reviewed claim binding](docs/COMMON_VERIFICATION_RECORD_0.1.md#offline-recheck). It checks the complete exported record locally without launching Lean. Pass `--reconstructed-challenge generated.lean` to compare a module generated from external data with the archived challenge byte for byte. The output separates consistency from the recorded proof outcome.
+
+## Comparing scientific outputs
+
+[Exact pairs](docs/COMMON_VERIFICATION_RECORD_0.1.md#exact-pairs) compares keyed bytes from two preserved outputs. It emits the same record format as the Lean adapter. Missing or duplicate observations block comparison. Exact disagreement leaves the cause open.
 
 ## Architecture direction
 

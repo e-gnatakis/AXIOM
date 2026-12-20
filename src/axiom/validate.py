@@ -22,11 +22,18 @@ class BundleValidationError(Exception):
     """Raised when a bundle is structurally or internally invalid."""
 
 
+def _unique_fields(pairs):
+    obj = dict(pairs)
+    if len(obj) != len(pairs):
+        raise BundleValidationError("duplicate JSON field")
+    return obj
+
+
 def _load_json(path: Path) -> Any:
     try:
         with path.open("r", encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, json.JSONDecodeError) as exc:
+            return json.load(handle, object_pairs_hook=_unique_fields)
+    except (OSError, ValueError) as exc:
         raise BundleValidationError(f"cannot read JSON file {path}: {exc}") from exc
 
 
@@ -79,9 +86,10 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
         raise BundleValidationError("bundle path must be a directory")
     manifest_path = bundle_path / "bundle.json"
     bundle = _load_json(manifest_path)
-    schema_path = schema_path or SCHEMA_PATH
-
-    errors = _schema_errors(bundle, schema_path)
+    # A caller-supplied schema may constrain the contract, never relax it.
+    errors = _schema_errors(bundle, SCHEMA_PATH)
+    if not errors and schema_path and schema_path != SCHEMA_PATH:
+        errors = _schema_errors(bundle, schema_path)
     if errors:
         raise BundleValidationError("schema validation failed:\n- " + "\n- ".join(errors))
 
@@ -94,7 +102,8 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
     evidence_ids = _unique_ids(bundle["evidence"], "evidence_id", "evidence")
     _unique_ids(bundle["verifications"], "verification_id", "verification")
 
-    for claim in bundle["claims"]:
+    claims = {item["claim_id"]: item for item in bundle["claims"]}
+    for claim in claims.values():
         unknown = set(claim["evidence_refs"]) - evidence_ids
         if unknown:
             raise BundleValidationError(
@@ -102,7 +111,8 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
             )
 
     verified_artifacts = []
-    for evidence in bundle["evidence"]:
+    evidence_by_id = {item["evidence_id"]: item for item in bundle["evidence"]}
+    for evidence in evidence_by_id.values():
         path = _safe_evidence_file(bundle_path, evidence["path"])
         digest = hashlib.sha256()
         with path.open("rb") as handle:
@@ -134,6 +144,15 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
                 f"verification {verification['verification_id']}: outcome {outcome} "
                 f"requires method {required_method}, not {method}"
             )
+        if outcome == "DISPROVED":
+            ref = verification["refutation"]["evidence_ref"]
+            claim = claims[claim_ref]
+            if ref not in verification["evidence_refs"] or ref not in claim["evidence_refs"]:
+                raise BundleValidationError("refutation must cite evidence linked to both claim and check")
+            if verification["scope"] != claim["scope"] or verification["assumptions"] != claim["assumptions"]:
+                raise BundleValidationError("refutation requires the exact claim scope and assumptions")
+            if evidence_by_id[ref]["sha256"] == hashlib.sha256(b"").hexdigest():
+                raise BundleValidationError("empty refutation evidence")
         try:
             start = parse_timestamp(verification["started_at"])
             end = parse_timestamp(verification["completed_at"])

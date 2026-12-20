@@ -191,8 +191,103 @@
         "completed_at": {
           "type": "string",
           "format": "date-time"
+        },
+        "refutation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "evidence_ref",
+            "explanation"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "counterexample",
+                "proof_of_negation"
+              ]
+            },
+            "evidence_ref": {
+              "$ref": "#/$defs/identifier"
+            },
+            "explanation": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "DISPROVED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "refutation"
+            ],
+            "properties": {
+              "method": {
+                "enum": [
+                  "test",
+                  "formal_proof"
+                ]
+              }
+            },
+            "if": {
+              "properties": {
+                "refutation": {
+                  "properties": {
+                    "kind": {
+                      "const": "proof_of_negation"
+                    }
+                  }
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "method": {
+                  "const": "formal_proof"
+                }
+              }
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "refutation"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "PROVED",
+                  "DISPROVED",
+                  "TESTED",
+                  "REPRODUCED",
+                  "PARTIALLY_VERIFIED"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence_refs": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

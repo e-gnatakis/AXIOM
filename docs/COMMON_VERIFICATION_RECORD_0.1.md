@@ -148,3 +148,36 @@ standard output empty. Omitting the flag checks consistency for any of the
 three outcomes. The integration workflow also exercises the archived
 [EXP-020-E project](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/cd2524039210aef5d688c3f4dbb339f1fa2052f8/experiments/exp020-lean/evidence/50606046735)
 using a fixed claim, configuration binding, producer revision and report digest.
+
+## Exact pairs
+
+Use a separate claim for each exact equality question. The Python API takes
+two sequences of unique string keys and nonempty byte values, plus an expected
+positive count. Supply the original files, exact UTF-8 statement and projection
+recipe as bytes. The adapter hashes them without executing the recipe.
+
+```python
+from axiom.exact import run
+
+a, b = b"1\n2", b"1\n3"
+def rows(data):
+    return [(str(i), row) for i, row in enumerate(data.splitlines())]
+
+record, report = run(rows(a), rows(b), expected_count=2,
+    claim_id="two-lines", statement=b"Both indexed lines match.",
+    projection=b"Zero-based splitlines, excluding line endings",
+    reference_bytes=a, candidate_bytes=b)
+assert record["verification"]["status"] == "REJECTED"
+```
+
+ACCEPTED means every projected value matched byte for byte. REJECTED means
+at least one value differed after key alignment. Invalid counts, missing
+keys and duplicate keys raise an error without exporting a verdict. Agreement
+does not authenticate either file, prove independence or certify a physical
+model. Review the caller's projection and independently regenerate it.
+
+Subject paths are logical names. The deterministic report uses sorted compact
+ASCII JSON with no trailing newline. Each projection digest covers a JSON
+object mapping keys to lowercase hex values with the same encoding. The
+record ID hashes the entire record excluding its own ID, including execution
+timestamps. Compare report digests across runs rather than expecting equal IDs.
