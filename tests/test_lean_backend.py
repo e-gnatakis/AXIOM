@@ -4,7 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from lean_reports import report_for
 from axiom.backends.lean import (
+    comparator_status,
     LeanAdapterError,
     verify_lean_project,
 )
@@ -76,10 +78,39 @@ class LeanAdapterTests(unittest.TestCase):
             return FakeProcess(exit_code=exit_code, wait_side_effect=wait_side_effect)
         return factory
 
+    def report(self, reject=None, path="comparator.json"):
+        return report_for(json.loads((self.root / path).read_bytes()), reject)
+
+    def test_partial_or_misdirected_success_is_inconclusive(self):
+        config = json.loads((self.root / "comparator.json").read_bytes())
+        valid = report_for(config)
+        for key in valid["report"]:
+            with self.subTest(missing=key):
+                run = report_for(config)
+                del run["report"][key]
+                self.assertEqual(comparator_status(0, run, config), "INCONCLUSIVE")
+        for kernel in valid["report"]["kernel_reports"]:
+            run = report_for(config)
+            del run["report"]["kernel_reports"][kernel]
+            self.assertEqual(comparator_status(0, run, config), "INCONCLUSIVE")
+        for field in ("version", "sandboxed"):
+            run = report_for(config)
+            del run[field]
+            self.assertEqual(comparator_status(0, run, config), "INCONCLUSIVE")
+        for name in ("compare_statements", "check_axioms", "build_solution"):
+            run = report_for(config)
+            run["report"][name]["judgement"] = "skipped"
+            self.assertEqual(comparator_status(0, run, config), "INCONCLUSIVE")
+        run = report_for(config)
+        run["report"]["config"]["theorem_names"] = ["other"]
+        self.assertEqual(comparator_status(0, run, config), "INCONCLUSIVE")
+        self.assertEqual(comparator_status(0, {"judgement": "accepted"}, config), "INCONCLUSIVE")
+        self.assertEqual(comparator_status(1, {"judgement": "rejected"}, config), "INCONCLUSIVE")
+
     def test_accepted_result_records_sources_and_keeps_claim_outcome_unmapped(self):
         with patch(
             "axiom.backends.lean.subprocess.Popen",
-            side_effect=self.fake_popen({"judgement": "accepted", "report": {"check_axioms": {"judgement": "success"}}}),
+            side_effect=self.fake_popen(self.report()),
         ) as popen:
             result = verify_lean_project(self.root, timeout_seconds=30)
 
@@ -102,12 +133,7 @@ class LeanAdapterTests(unittest.TestCase):
     def test_rejected_custom_axiom_is_not_reported_as_proved(self):
         with patch(
             "axiom.backends.lean.subprocess.Popen",
-            side_effect=self.fake_popen({
-                "judgement": "failure", "report": {
-                    "check_axioms": {"judgement": "failure"},
-                    "kernel_reports": {"nanoda": {"judgement": "skipped"}},
-                },
-            }, exit_code=1),
+            side_effect=self.fake_popen(self.report("check_axioms"), exit_code=1),
         ):
             result = verify_lean_project(self.root)
         self.assertEqual(result["status"], "REJECTED")
@@ -133,7 +159,7 @@ class LeanAdapterTests(unittest.TestCase):
                 self.assertEqual(result["comparator_report"]["report"], stages)
 
     def test_statement_mismatch_is_rejected(self):
-        report = {"judgement": "failure", "report": {"compare_statements": {"judgement": "failure"}}}
+        report = self.report("compare_statements")
         with patch("axiom.backends.lean.subprocess.Popen", side_effect=self.fake_popen(report, exit_code=1)):
             self.assertEqual(verify_lean_project(self.root)["status"], "REJECTED")
 
@@ -229,7 +255,7 @@ class LeanAdapterTests(unittest.TestCase):
         (self.root / "comparator-bad.json").write_text(json.dumps(config), encoding="utf-8")
         with patch(
             "axiom.backends.lean.subprocess.Popen",
-            side_effect=self.fake_popen({"judgement": "rejected"}, exit_code=1),
+            side_effect=self.fake_popen(self.report("check_axioms", "comparator-bad.json"), exit_code=1),
         ) as popen:
             result = verify_lean_project(self.root, config_file="comparator-bad.json")
         self.assertEqual(result["status"], "REJECTED")

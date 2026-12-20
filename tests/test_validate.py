@@ -66,6 +66,23 @@ class ValidateBundleTests(unittest.TestCase):
         self.assertFalse(report["truth_established"])
         self.assertFalse(report["proofs_executed"])
 
+    def test_bad_timestamps_fail_with_a_validation_error(self):
+        for field in ("created_at", "started_at", "completed_at"):
+            item = self.bundle if field == "created_at" else self.bundle["verifications"][0]
+            original = item[field]
+            for bad in ("not a date", "2026-02-30T00:00:00Z", "2026-12-19T10:00:00",
+                        "2026-12-19T10:00:00+00:60"):
+                item[field] = bad
+                self.write_manifest()
+                with self.subTest(field=field, bad=bad), self.assertRaises(BundleValidationError):
+                    validate_bundle(self.root)
+            item[field] = original
+
+    def test_offsets_are_compared_as_instants(self):
+        self.bundle["verifications"][0]["started_at"] = "2026-12-19T12:00:00+02:00"
+        self.write_manifest()
+        self.assertTrue(validate_bundle(self.root)["valid"])
+
     def test_tampered_evidence_is_rejected(self):
         (self.root / "evidence/result.txt").write_text("tampered\n", encoding="utf-8")
         with self.assertRaisesRegex(BundleValidationError, "SHA-256 mismatch"):

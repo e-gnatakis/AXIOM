@@ -1,7 +1,12 @@
 import unittest
 from unittest.mock import patch
 
-import z3
+try:
+    import z3
+except ModuleNotFoundError as exc:
+    if exc.name != "z3":
+        raise
+    raise unittest.SkipTest("optional solver tests require .[z3]") from exc
 
 from axiom.backends.z3 import Z3AdapterError, solve_smt2
 
@@ -23,6 +28,20 @@ class Z3AdapterTests(unittest.TestCase):
         self.assertIsNone(result["model"])
         self.assertIsNone(result["axiom_outcome"])
         self.assertIn("does not by itself prove", result["semantics"])
+
+    def test_assumptions_and_multi_query_scripts_are_not_silently_discarded(self):
+        for command in ("(check-sat-assuming ((not x)))", "(check-sat) (check-sat)",
+                        "(check-sat) (assert false)", "(push 1)", "(pop 1)", "(reset)",
+                        "(get-model)", "(set-option :timeout 20000)", "(check-sat x)"):
+            with self.subTest(command=command), self.assertRaises(Z3AdapterError):
+                solve_smt2("(declare-const x Bool) (assert x) " + command)
+
+    def test_commands_in_strings_comments_and_quoted_symbols_are_data(self):
+        source = '; (reset)\n(declare-const |x (reset)| String)\n'
+        source += '(assert (= |x (reset)| "a""; (check-sat)")) (check-sat) ; trailing'
+        self.assertEqual(solve_smt2(source)["status"], "SAT")
+        with self.assertRaises(Z3AdapterError):
+            solve_smt2('(assert true) ; comment\n( ; comment\n check-sat-assuming ())')
 
     def test_unknown_preserves_solver_reason(self):
         fake_solver = unittest.mock.Mock()

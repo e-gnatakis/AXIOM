@@ -6,6 +6,7 @@ mapped to AXIOM claim outcomes such as PROVED or DISPROVED.
 from __future__ import annotations
 
 import hashlib
+import re
 from typing import Any
 
 MAX_INPUT_BYTES = 1_000_000
@@ -14,6 +15,51 @@ MAX_MODEL_CHARS = 65_536
 
 class Z3AdapterError(ValueError):
     """Raised when an SMT-LIB request is invalid or the backend is unavailable."""
+
+
+# One assertion context. Z3's from_string loads persistent assertions, so a
+# separate Solver.check() cannot replay queries, assumptions or state changes.
+_COMMANDS = frozenset({
+    "set-logic", "declare-sort", "define-sort", "declare-const", "declare-fun",
+    "define-const", "define-fun", "define-fun-rec", "define-funs-rec",
+    "declare-datatype", "declare-datatypes", "assert",
+})
+_TOKEN = re.compile(r'\s+|;[^\r\n]*|"(?:""|[^"])*"|\|[^|\\]*\||[()]|[^\s();"|]+')
+
+
+def _check_commands(source: str) -> None:
+    """Check command boundaries, leaving term syntax and types to Z3."""
+    depth = position = 0
+    head = terminal = False
+    if "\x00" in source:
+        raise Z3AdapterError("invalid SMT-LIB input: NUL character")
+    while position < len(source):
+        match = _TOKEN.match(source, position)
+        if not match:
+            raise Z3AdapterError("invalid SMT-LIB string or quoted symbol")
+        token = match.group()
+        position = match.end()
+        if token.isspace() or token.startswith(";"):
+            continue
+        if terminal and depth == 0:
+            raise Z3AdapterError("unsupported SMT-LIB script: check-sat must be last")
+        if head:
+            if token == "check-sat":
+                terminal = True
+            elif token not in _COMMANDS:
+                raise Z3AdapterError(f"unsupported SMT-LIB command: {token[:80]}")
+            head = False
+        elif terminal and token != ")":
+            raise Z3AdapterError("unsupported SMT-LIB check-sat arguments")
+        elif token == "(":
+            head = depth == 0
+            depth += 1
+        elif token == ")" and depth:
+            depth -= 1
+        elif depth == 0:
+            raise Z3AdapterError("invalid SMT-LIB command boundary")
+    if depth:
+        raise Z3AdapterError("invalid SMT-LIB input: unclosed command")
 
 
 def solve_smt2(
@@ -42,6 +88,8 @@ def solve_smt2(
         raise Z3AdapterError(
             f"SMT-LIB input exceeds the {max_input_bytes}-byte limit"
         )
+
+    _check_commands(source)
 
     try:
         import z3

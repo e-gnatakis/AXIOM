@@ -10,7 +10,7 @@ Its central principle is that **verification must be independent of the claimant
 
 ## What AXIOM does
 
-AXIOM provides a common interface for expressing claims, assumptions, evidence, and verification results, then routes them to appropriate verification backends.
+AXIOM provides a common interface for expressing claims, assumptions, evidence, and verification results, with explicit adapters for Lean and Z3. Automatic routing remains a design goal.
 
 It is designed to distinguish formal proof from testing, empirical evidence, and reproducibility.
 
@@ -48,11 +48,13 @@ axiom-validate examples/minimal
 python -m unittest discover -s tests -v
 ```
 
+Install `python -m pip install -e ".[z3]"` for the full test suite. Without this extra the Z3 test module is skipped.
+
 This checks package structure, references, safe evidence paths, and SHA-256 integrity. It does not execute proofs or establish truth.
 
 ## Optional Z3 SMT adapter
 
-AXIOM includes an optional, bounded Z3 adapter. Install it with `python -m pip install -e '.[z3]'`. It accepts SMT-LIB 2 input and reports `SAT`, `UNSAT`, or `UNKNOWN` with input hash, solver version, and timeout provenance. `UNSAT` applies only to the exact encoded formula and assumptions; it is not automatically a proof of a broader natural-language claim. The adapter does not execute submitted programs, but solver inputs are still untrusted computational workloads and should be isolated when supplied by unknown parties. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
+AXIOM includes an optional, bounded Z3 adapter. Install it with `python -m pip install -e '.[z3]'`. It accepts a single SMT-LIB 2 assertion context and reports `SAT`, `UNSAT`, or `UNKNOWN` with input hash, solver version, and timeout provenance. `UNSAT` applies only to the exact encoded formula and assumptions; it is not automatically a proof of a broader natural-language claim. The adapter does not execute submitted programs, but solver inputs are still untrusted computational workloads and should be isolated when supplied by unknown parties. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
 
 
 ## Optional Lean proof comparator
@@ -60,6 +62,12 @@ AXIOM includes an optional, bounded Z3 adapter. Install it with `python -m pip i
 AXIOM includes a first formal-proof adapter using the pinned Lean 4.37.0 toolchain and Lake's `comparator` command. It compares named solution theorems against a trusted challenge, enforces an explicit permitted-axiom list, and runs Lean's kernel plus the toolchain's paranoid external checkers inside Lake's bubblewrap sandbox.
 
 The adapter requires Linux, bubblewrap, a non-root user, a generated Lake manifest, and a clean workspace. It records source/configuration hashes, toolchain, comparator report, and exit status. It returns `ACCEPTED`, `REJECTED`, or `INCONCLUSIVE`; it does not automatically map comparator acceptance to an AXIOM claim verdict. The challenge and its transitive imports must be trusted and reviewed. See [Lean Comparator Adapter 0.1](docs/LEAN_ADAPTER_0.1.md).
+
+## Sharing a Lean result
+
+Use [Common Verification Record 0.1](docs/COMMON_VERIFICATION_RECORD_0.1.md)
+and `axiom-lean-export` to bind a complete run to a reviewed statement. The
+consumer checks the original files again. Keep the report and inputs together.
 
 ## Architecture direction
 

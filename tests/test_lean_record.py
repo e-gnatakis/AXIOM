@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from lean_reports import report_for
 from axiom.backends.lean import verify_lean_project
 from axiom.lean_record import export_record
 
@@ -20,9 +21,9 @@ class LeanRecordTests(unittest.TestCase):
 
     def run_adapter(self, judgement="accepted", code=0, config="comparator.json"):
         def launch(*args, stdout, **kwargs):
-            data = {"judgement": judgement}
-            if judgement == "failure":
-                data["report"] = {"check_axioms": {"judgement": "failure"}}
+            settings = json.loads((self.root / config).read_bytes())
+            data = report_for(settings, "check_axioms" if judgement == "failure" else None)
+            data["judgement"] = judgement
             stdout.write(json.dumps(data).encode())
             return type("Process", (), {"wait": lambda self, timeout: code})()
 
@@ -62,6 +63,12 @@ class LeanRecordTests(unittest.TestCase):
                 run = self.run_adapter()
                 run[key] = value
                 export_record(json.dumps(run).encode(), self.root, "claim-fixture")
+
+    def test_cannot_export_summary_only_acceptance(self):
+        run = self.run_adapter()
+        run["comparator_report"] = {"judgement": "accepted"}
+        with self.assertRaisesRegex(ValueError, "status conflicts"):
+            export_record(json.dumps(run).encode(), self.root, "claim-fixture")
 
     def test_cannot_export_kernel_failure_as_rejection(self):
         run = self.run_adapter("failure", 1)

@@ -9,7 +9,7 @@ import argparse
 import hashlib
 import json
 import sys
-from datetime import datetime
+from axiom.timestamps import parse_timestamp
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -85,6 +85,11 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
     if errors:
         raise BundleValidationError("schema validation failed:\n- " + "\n- ".join(errors))
 
+    try:
+        parse_timestamp(bundle["created_at"])
+    except ValueError as exc:
+        raise BundleValidationError("invalid bundle created_at date-time") from exc
+
     claim_ids = _unique_ids(bundle["claims"], "claim_id", "claim")
     evidence_ids = _unique_ids(bundle["evidence"], "evidence_id", "evidence")
     _unique_ids(bundle["verifications"], "verification_id", "verification")
@@ -130,8 +135,8 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
                 f"requires method {required_method}, not {method}"
             )
         try:
-            start = datetime.fromisoformat(verification["started_at"].replace("Z", "+00:00"))
-            end = datetime.fromisoformat(verification["completed_at"].replace("Z", "+00:00"))
+            start = parse_timestamp(verification["started_at"])
+            end = parse_timestamp(verification["completed_at"])
         except ValueError as exc:
             raise BundleValidationError(
                 f"verification {verification['verification_id']} contains an invalid date-time"
