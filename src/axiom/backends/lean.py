@@ -165,6 +165,31 @@ def _read_output(handle: Any) -> tuple[str, bool]:
     return raw[:MAX_OUTPUT_BYTES].decode("utf-8", errors="replace"), truncated
 
 
+def comparator_status(exit_code: int, result: dict[str, Any]) -> str:
+    """Lake also uses failure/exit 1 for infrastructure and checker failures."""
+    verdict = result.get("judgement")
+    report = result.get("report", {})
+    if not isinstance(report, dict):
+        return "INCONCLUSIVE"
+    kernels = report.get("kernel_reports", {})
+    if not isinstance(kernels, dict):
+        return "INCONCLUSIVE"
+    # Skipped checkers are expected after a statement or axiom rejection.
+    allowed = ("success",) if verdict == "accepted" else ("success", "skipped")
+    if any(not isinstance(item, dict) or item.get("judgement") not in allowed
+           for item in kernels.values()):
+        return "INCONCLUSIVE"
+    checks = [report.get(name, {}) for name in ("compare_statements", "check_axioms")]
+    if not all(isinstance(item, dict) for item in checks):
+        return "INCONCLUSIVE"
+    failed = any(item.get("judgement") == "failure" for item in checks)
+    if exit_code == 0 and verdict == "accepted" and not failed:
+        return "ACCEPTED"
+    if exit_code == 1 and (verdict == "rejected" or (verdict == "failure" and failed)):
+        return "REJECTED"
+    return "INCONCLUSIVE"
+
+
 def verify_lean_project(
     project_path: Path | str,
     *,
@@ -242,15 +267,11 @@ def verify_lean_project(
         except json.JSONDecodeError:
             pass
 
-    judgement = comparator_report.get("judgement") if comparator_report else None
-    if process_error or timed_out or stdout_truncated or comparator_report is None or after_digest != before_digest:
-        status = "INCONCLUSIVE"
-    elif exit_code == 0 and judgement == "accepted":
-        status = "ACCEPTED"
-    elif exit_code == 1 and judgement in {"rejected", "failure"}:
-        status = "REJECTED"
-    else:
-        status = "INCONCLUSIVE"
+    status = "INCONCLUSIVE"
+    if not (process_error or timed_out or stdout_truncated or comparator_report is None):
+        status = comparator_status(exit_code, comparator_report)
+        if status == "INCONCLUSIVE":
+            process_error = "no reliable comparator verdict; inspect the individual stage reports"
 
     return {
         "format": "AXIOM-LEAN-COMPARATOR-RESULT/0.1",

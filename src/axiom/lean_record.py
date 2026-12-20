@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator, ValidationError
 
 from axiom import __version__
 from axiom.backends.lean import (
-    PINNED_LEAN_TOOLCHAIN, _load_comparator_config, _manifest_digest, _source_manifest,
+    PINNED_LEAN_TOOLCHAIN, _load_comparator_config, _manifest_digest, _source_manifest, comparator_status,
 )
 
 SCHEMA = Path(__file__).with_name("schemas") / "verification-record-0.1.schema.json"
@@ -34,13 +34,9 @@ def _check_execution(run):
     start, end = (datetime.fromisoformat(run[k].replace("Z", "+00:00"))
                   for k in ("started_at", "completed_at"))
     _require(start.tzinfo and end.tzinfo and start <= end, "invalid execution times")
-    judgement = (run["comparator_report"] or {}).get("judgement")
     status = "INCONCLUSIVE"
-    if run["error"] is None and not run["stdout_truncated"]:
-        if run["exit_code"] == 0 and judgement == "accepted":
-            status = "ACCEPTED"
-        elif run["exit_code"] == 1 and judgement in ("rejected", "failure"):
-            status = "REJECTED"
+    if run["error"] is None and not run["stdout_truncated"] and run["comparator_report"] is not None:
+        status = comparator_status(run["exit_code"], run["comparator_report"])
     _require(run["status"] == status, "status conflicts with comparator execution")
 
 

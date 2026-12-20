@@ -20,7 +20,10 @@ class LeanRecordTests(unittest.TestCase):
 
     def run_adapter(self, judgement="accepted", code=0, config="comparator.json"):
         def launch(*args, stdout, **kwargs):
-            stdout.write(json.dumps({"judgement": judgement}).encode())
+            data = {"judgement": judgement}
+            if judgement == "failure":
+                data["report"] = {"check_axioms": {"judgement": "failure"}}
+            stdout.write(json.dumps(data).encode())
             return type("Process", (), {"wait": lambda self, timeout: code})()
 
         with patch("axiom.backends.lean.platform.system", return_value="Linux"), \
@@ -59,6 +62,15 @@ class LeanRecordTests(unittest.TestCase):
                 run = self.run_adapter()
                 run[key] = value
                 export_record(json.dumps(run).encode(), self.root, "claim-fixture")
+
+    def test_cannot_export_kernel_failure_as_rejection(self):
+        run = self.run_adapter("failure", 1)
+        run["comparator_report"]["report"] = {"kernel_reports": {"nanoda": {"judgement": "failure"}}}
+        with self.assertRaisesRegex(ValueError, "status conflicts"):
+            export_record(json.dumps(run).encode(), self.root, "claim-fixture")
+        run["status"] = "INCONCLUSIVE"
+        record = export_record(json.dumps(run).encode(), self.root, "claim-fixture")
+        self.assertEqual(record["verification"]["status"], "INCONCLUSIVE")
 
     def test_rejects_changed_project(self):
         raw = json.dumps(self.run_adapter()).encode()

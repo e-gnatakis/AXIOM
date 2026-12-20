@@ -102,12 +102,40 @@ class LeanAdapterTests(unittest.TestCase):
     def test_rejected_custom_axiom_is_not_reported_as_proved(self):
         with patch(
             "axiom.backends.lean.subprocess.Popen",
-            side_effect=self.fake_popen({"judgement": "failure"}, exit_code=1),
+            side_effect=self.fake_popen({
+                "judgement": "failure", "report": {
+                    "check_axioms": {"judgement": "failure"},
+                    "kernel_reports": {"nanoda": {"judgement": "skipped"}},
+                },
+            }, exit_code=1),
         ):
             result = verify_lean_project(self.root)
         self.assertEqual(result["status"], "REJECTED")
         self.assertIsNone(result["claim_outcome"])
         self.assertIsNone(result["axiom_outcome"])
+
+    def test_failure_without_an_explicit_rejection_is_inconclusive(self):
+        for stages in (
+            {},
+            {"build_solution": {"judgement": "failure"}},
+            {"compare_statements": {"judgement": "success"},
+             "check_axioms": {"judgement": "success"},
+             "kernel_reports": {"nanoda": {"judgement": "failure"},
+                                "Lean default": {"judgement": "success"}}},
+        ):
+            with self.subTest(stages=stages), patch(
+                "axiom.backends.lean.subprocess.Popen",
+                side_effect=self.fake_popen({"judgement": "failure", "report": stages}, exit_code=1),
+            ):
+                result = verify_lean_project(self.root)
+                self.assertEqual(result["status"], "INCONCLUSIVE")
+                self.assertIn("no reliable comparator verdict", result["error"])
+                self.assertEqual(result["comparator_report"]["report"], stages)
+
+    def test_statement_mismatch_is_rejected(self):
+        report = {"judgement": "failure", "report": {"compare_statements": {"judgement": "failure"}}}
+        with patch("axiom.backends.lean.subprocess.Popen", side_effect=self.fake_popen(report, exit_code=1)):
+            self.assertEqual(verify_lean_project(self.root)["status"], "REJECTED")
 
     def test_exit_code_two_is_inconclusive(self):
         with patch(
