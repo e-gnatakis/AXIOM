@@ -1,6 +1,6 @@
 # AXIOM
 
-**Universal Verification Infrastructure**
+![Universal Verification Infrastructure](assets/brand/axiom.svg)
 
 AXIOM is an open, independent verification layer for software, AI agents, and scientific systems.
 
@@ -27,6 +27,8 @@ It is designed to distinguish formal proof from testing, empirical evidence, and
 These outcomes are not interchangeable. In particular, passing tests is not a mathematical proof.
 
 ## Initial scope
+
+![Claim bundle validation includes structure and SHA-256 integrity checks](assets/brand/validation.svg)
 
 The first prototype focuses on:
 1. A machine-readable claim and evidence package.

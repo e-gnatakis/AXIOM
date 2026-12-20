@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="218" viewBox="0 0 1000 218" role="img">
+<title>AXIOM — Universal Verification Infrastructure</title>
+<rect width="1000" height="218" rx="16" fill="#F7F9FC"/>
+<g fill="#17365D" font-family="DejaVu Sans, sans-serif">
+<g transform="translate(200 109)" fill="none">
+  <circle r="82" stroke="#BCCDE0" stroke-width="2"/>
+  <path d="M-94 41H94M0-96V94M-71 41L71 41L0-82Z" stroke="#BCCDE0" stroke-width="2"/>
+  <path d="M-71 41L0-82L71 41" stroke="#17365D" stroke-linejoin="round" stroke-width="10"/>
+  <path d="M-42-9L0 33L42-9" stroke="#BD8A31" stroke-width="8"/>
+  <circle r="8" cy="-82" fill="#BD8A31"/>
+</g>
+<text x="346" y="122" font-size="85" font-weight="bold" letter-spacing="13">AXIOM</text>
+<text x="350" y="163" font-size="24">Universal Verification Infrastructure</text>
+</g>
+</svg>

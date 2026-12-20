@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="152" viewBox="0 0 1000 152" role="img">
+<title>Claim bundle validation</title>
+<rect width="1000" height="152" rx="16" fill="#F7F9FC"/>
+<g fill="#17365D" font-family="DejaVu Sans, sans-serif">
+<path d="M160 53H840" stroke="#B8CBDE" stroke-width="3"/>
+<g stroke="#17365D" stroke-width="3" fill="#F7F9FC" stroke-linejoin="round">
+  <circle cx="160" cy="53" r="36"/>
+  <circle cx="500" cy="53" r="36"/>
+  <circle cx="840" cy="53" r="36"/>
+  <path d="M146 34H165L174 43V72H146ZM165 34V43H174M153 52H167M153 60H164"/>
+  <path d="M491 36H483V70H491M509 36H517V70H509"/>
+  <path stroke="#B37B23" fill="none" d="M490 52L497 59L510 45M834 35L828 71M852 35L846 71M822 46H860M820 60H858"/>
+</g>
+<g text-anchor="middle" font-size="26">
+  <text x="160" y="128">Claim bundle</text>
+  <text x="500" y="128">Structure checks</text>
+  <text x="840" y="128">SHA-256 checks</text>
+</g>
+</g>
+</svg>
