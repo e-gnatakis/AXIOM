@@ -1,0 +1,67 @@
+import hashlib
+import json
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from axiom.backends.lean import verify_lean_project
+from axiom.lean_record import export_record
+
+
+class LeanRecordTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "fixture"
+        shutil.copytree(Path(__file__).parents[1] / "examples/lean-comparator", self.root,
+                        ignore=shutil.ignore_patterns(".lake"))
+
+    def run_adapter(self, judgement="accepted", code=0, config="comparator.json"):
+        def launch(*args, stdout, **kwargs):
+            stdout.write(json.dumps({"judgement": judgement}).encode())
+            return type("Process", (), {"wait": lambda self, timeout: code})()
+
+        with patch("axiom.backends.lean.platform.system", return_value="Linux"), \
+                patch("axiom.backends.lean.os.geteuid", return_value=1000, create=True), \
+                patch("axiom.backends.lean.shutil.which", return_value="/mock/lake"), \
+                patch("axiom.backends.lean.subprocess.Popen", side_effect=launch):
+            return verify_lean_project(self.root, config_file=config)
+
+    def test_preserves_status_and_exact_report_bytes(self):
+        for judgement, code, config, status in (
+            ("accepted", 0, "comparator.json", "ACCEPTED"),
+            ("failure", 1, "comparator-bad.json", "REJECTED"),
+            ("could_not_run", 2, "comparator.json", "INCONCLUSIVE"),
+        ):
+            with self.subTest(status=status):
+                run = self.run_adapter(judgement, code, config)
+                raw = (json.dumps(run, indent=2) + "\n").encode()
+                record = export_record(raw, self.root, "claim-fixture", source_commit="a" * 40)
+                self.assertEqual(export_record(raw, self.root, "claim-fixture")["record_id"],
+                                 record["record_id"])
+                v = record["verification"]
+                self.assertEqual(v["status"], status)
+                self.assertEqual(v["report"]["sha256"], hashlib.sha256(raw).hexdigest())
+                self.assertEqual(record["claim"]["statement_digest"],
+                                 hashlib.sha256((self.root / "Challenge.lean").read_bytes()).hexdigest())
+                self.assertEqual([s["path"] for s in v["subject"] if s["role"] == "solution"],
+                                 [run["comparator_config"]["solution_source_path"]])
+                self.assertNotIn("claim_outcome", record)
+                self.assertEqual(record["limitations"], run["limitations"])
+
+    def test_rejects_tampered_result(self):
+        for key, value in (("claim_outcome", "PROVED"), ("status", "REJECTED"),
+                           ("command", ["lake"]), ("started_at", "invalid"),
+                           ("project_source_manifest_sha256", "0" * 64)):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                run = self.run_adapter()
+                run[key] = value
+                export_record(json.dumps(run).encode(), self.root, "claim-fixture")
+
+    def test_rejects_changed_project(self):
+        raw = json.dumps(self.run_adapter()).encode()
+        (self.root / "Solution.lean").write_text("-- changed\n")
+        with self.assertRaisesRegex(ValueError, "manifest"):
+            export_record(raw, self.root, "claim-fixture")

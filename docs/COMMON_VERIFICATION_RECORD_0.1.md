@@ -54,3 +54,44 @@ Producers should include all material trust assumptions and limitations. For for
 ## Versioning
 
 The 0.1 schema is intentionally strict. Incompatible changes require a new format identifier and schema file. Optional fields may be added only in a compatible schema revision with explicit versioning policy.
+
+## Lean comparator export
+
+Keep generated files outside the project. From the AXIOM root after installation,
+run the adapter in the [pinned sandbox environment](LEAN_ADAPTER_0.1.md).
+
+```sh
+axiom-lean-verify examples/lean-comparator > lean-accepted.json
+axiom-lean-export lean-accepted.json examples/lean-comparator \
+  --library-claim claim-fixture-nat-add-zero > accepted.cvr.json
+```
+
+The example claim only exists in the Library test registry. The optional
+`--source-commit` identifies the AXIOM producer revision when known. Export
+checks the original project and a complete adapter result, including the
+selected configuration. A preflight error without an execution manifest
+cannot be exported. A complete inconclusive execution can be exported if
+the original inputs are still available and match.
+
+The statement artifact is the **whole trusted challenge module**, including
+its original whitespace and final newline. The selected theorem names and
+axiom policy are bound by the active comparator config in the adapter report.
+The report digest covers the exact adapter JSON file bytes, including any
+trailing newline. The record ID uses this hash to prevent importing the
+same execution under multiple labels. Retain the report, project and CVR
+together. Hashes alone cannot authenticate a report or establish that a run
+occurred. Review the report for local paths and diagnostics before sharing.
+
+### Cross-repository check
+
+The integration workflow checks out a pinned LibraryOfAlexandriAI revision
+for testing only. With the two unmodified adapter outputs named
+`lean-accepted.json` and `lean-rejected.json` in a separate directory, run
+
+```sh
+python tests/e2e_lean_library.py ../LibraryOfAlexandriAI path/to/reports
+```
+
+The check exports both reports, stages them in isolated candidate registries,
+compares every CVR field, then changes one byte of each report and expects
+refusal. It never writes to the Library catalogue or promotes a claim.
