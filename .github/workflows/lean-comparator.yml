@@ -95,9 +95,19 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: e-gnatakis/LibraryOfAlexandriAI
-          ref: 916e22b786c33ef6530c721a4c9f1a55386f49f6
+          ref: cd2524039210aef5d688c3f4dbb339f1fa2052f8
           path: library-consumer
           persist-credentials: false
 
       - name: Round-trip both Lean reports through the Library importer
         run: python tests/e2e_lean_library.py library-consumer "$RUNNER_TEMP"
+
+      - name: Recheck the archived EXP-020-E project against the recorded digest
+        run: |
+          root=library-consumer/experiments/exp020-lean
+          sample=$root/evidence/50606046735/basis
+          axiom-lean-recheck "$sample/record.json" "$sample/adapter.json" "$sample/project" \
+            --library-claim claim-exp020-e-basis-f2 --bindings "$root/basis/lean-bindings.json" \
+            --source-commit 86db0ef009029729c1f26d3a644a207151c3ca40 \
+            --report-sha256 61e43607457cd2eaca9d0620fa1b74db747b0837b006e94dc2dbb4c3b5ce380a \
+            --expect-status ACCEPTED
