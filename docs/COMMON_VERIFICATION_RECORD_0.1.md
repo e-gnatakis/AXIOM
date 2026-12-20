@@ -101,3 +101,33 @@ recomputes the report hash and record ID, then requires independent refusal
 by the AXIOM exporter and the Library importer. A mismatch in the hash alone
 would leave the semantic check untested. Duplicate JSON keys are rejected
 before interpreting comparator output, configuration, or exported reports.
+
+### Offline recheck
+
+Use an independently reviewed binding for the expected claim. For example, an
+EXP-020 coefficient artifact contains a project, an adapter report and a record.
+From the unpacked artifact root, with the reviewed Library checkout at
+`../LibraryOfAlexandriAI`, run
+
+```sh
+axiom-lean-recheck coefficient/record.json coefficient/adapter.json coefficient/project \
+  --bindings ../LibraryOfAlexandriAI/experiments/exp020-lean/registry/lean-bindings.json \
+  --library-claim claim-exp020-c-a03-b30-c12 \
+  --source-commit "$(cat axiom-commit.txt)"
+```
+
+The binding maps the expected ID to a SHA-256 `statement_digest` for the
+challenge module and a list of permitted active configuration hashes under
+`config_sha256`. Review the module, imports, and configuration separately.
+Use an independently known producer revision in place of the artifact value
+to check the declared revision against that expectation. Omit the option for
+records with no declared revision. Supply `--report-sha256` from a separately
+trusted manifest to pin the original report bytes.
+
+Exit 0 means the local inputs and the complete reconstructed CVR agree.
+Inspect `recorded_status` separately. REJECTED and INCONCLUSIVE records can
+also be consistent. Exit 2 indicates invalid inputs or disagreement. No
+project code, proof kernels or network requests run during recheck.
+The result cannot authenticate the original execution, establish the
+scientific claim or detect coordinated replacement of all trusted inputs.
+This command reconstructs records from this exporter version.
