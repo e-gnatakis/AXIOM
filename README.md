@@ -69,6 +69,10 @@ Use [Common Verification Record 0.1](docs/COMMON_VERIFICATION_RECORD_0.1.md)
 and `axiom-lean-export` to bind a complete run to a reviewed statement. The
 consumer checks the original files again. Keep the report and inputs together.
 
+## Recheck an archived Lean record
+
+Use `axiom-lean-recheck` with the original project, report and [reviewed claim binding](docs/COMMON_VERIFICATION_RECORD_0.1.md#offline-recheck). It checks the complete exported record locally without launching Lean. The output separates consistency from the recorded proof outcome.
+
 ## Architecture direction
 
 - Agent and tool interfaces

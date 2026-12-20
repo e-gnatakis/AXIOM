@@ -5,6 +5,7 @@ on:
     paths:
       - "src/axiom/backends/lean.py"
       - "src/axiom/lean_record.py"
+      - "src/axiom/lean_recheck.py"
       - "src/axiom/schemas/verification-record-0.1.schema.json"
       - "tests/e2e_lean_library.py"
       - "tests/test_lean_backend.py"
@@ -22,6 +23,7 @@ on:
     paths:
       - "src/axiom/backends/lean.py"
       - "src/axiom/lean_record.py"
+      - "src/axiom/lean_recheck.py"
       - "src/axiom/schemas/verification-record-0.1.schema.json"
       - "tests/e2e_lean_library.py"
       - "tests/test_lean_backend.py"

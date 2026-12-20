@@ -9,6 +9,7 @@ from unittest.mock import patch
 from lean_reports import report_for
 from axiom.backends.lean import verify_lean_project
 from axiom.lean_record import export_record
+from axiom.lean_recheck import recheck
 
 
 class LeanRecordTests(unittest.TestCase):
@@ -32,6 +33,63 @@ class LeanRecordTests(unittest.TestCase):
                 patch("axiom.backends.lean.shutil.which", return_value="/mock/lake"), \
                 patch("axiom.backends.lean.subprocess.Popen", side_effect=launch):
             return verify_lean_project(self.root, config_file=config)
+
+    def evidence(self, run):
+        report = json.dumps(run).encode()
+        record = export_record(report, self.root, "fixture", source_commit="a" * 40)
+        config = run["comparator_config"]
+        bindings = {"fixture": {"statement_digest": config["challenge_source_sha256"],
+                                "config_sha256": [config["sha256"]]}}
+        return dict(record_bytes=json.dumps(record).encode(), report_bytes=report,
+                    project=self.root, bindings_bytes=json.dumps(bindings).encode(),
+                    claim_id="fixture", source_commit="a" * 40,
+                    report_sha256=hashlib.sha256(report).hexdigest())
+
+    def test_offline_recheck_preserves_all_outcomes_without_launching_lean(self):
+        for verdict, code, status in (("accepted", 0, "ACCEPTED"), ("failure", 1, "REJECTED"),
+                                      ("could_not_run", 2, "INCONCLUSIVE")):
+            evidence = self.evidence(self.run_adapter(verdict, code))
+            with self.subTest(status=status), patch("subprocess.Popen", side_effect=AssertionError):
+                result = recheck(**evidence)
+                self.assertEqual(result["recorded_status"], status)
+                self.assertTrue(result["consistent"] and result["external_report_digest_checked"])
+                for key in ("proofs_executed", "truth_established", "producer_authenticated"):
+                    self.assertFalse(result[key])
+
+    def test_recheck_requires_external_pins_and_exact_record(self):
+        good = self.evidence(self.run_adapter())
+        for key, value in (("report_bytes", good["report_bytes"] + b" "),
+                           ("report_sha256", "0" * 64), ("claim_id", "other"),
+                           ("source_commit", None), ("source_commit", "b" * 40),
+                           ("bindings_bytes", b'{"fixture":{},"fixture":{}}')):
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                recheck(**dict(good, **{key: value}))
+        for key, value in (("statement_digest", "1" * 64), ("config_sha256", ["1" * 64]),
+                           ("config_sha256", "1" * 64)):
+            bindings = json.loads(good["bindings_bytes"])
+            bindings["fixture"][key] = value
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                recheck(**dict(good, bindings_bytes=json.dumps(bindings).encode()))
+        record = json.loads(good["record_bytes"])
+        record["verification"]["execution"]["exit_code"] = False
+        with self.assertRaisesRegex(ValueError, "reconstructed export"):
+            recheck(**dict(good, record_bytes=json.dumps(record).encode()))
+        (self.root / "Solution.lean").write_text("-- changed")
+        with self.assertRaisesRegex(ValueError, "manifest"):
+            recheck(**good)
+
+    def test_recheck_refuses_rehashed_summary(self):
+        good = self.evidence(self.run_adapter())
+        run = json.loads(good["report_bytes"])
+        run["comparator_report"] = {"judgement": "accepted"}
+        raw = json.dumps(run).encode()
+        digest = hashlib.sha256(raw).hexdigest()
+        record = json.loads(good["record_bytes"])
+        record["record_id"] = "cvr:lean:" + digest
+        record["verification"]["report"]["sha256"] = digest
+        with self.assertRaisesRegex(ValueError, "status conflicts"):
+            recheck(**dict(good, report_bytes=raw, report_sha256=digest,
+                           record_bytes=json.dumps(record).encode()))
 
     def test_preserves_status_and_exact_report_bytes(self):
         for judgement, code, config, status in (

@@ -19,6 +19,13 @@ def bridge(library, project, reports, output):
         with record.open("xb") as stream:
             subprocess.run(command, stdout=stream, check=True)
         ingest = [sys.executable, importer, record, report, project, "--registry", fixture]
+        audit = ["axiom-lean-recheck", record, report, project, "--bindings",
+                 fixture / "lean-bindings.json", "--library-claim", "claim-fixture-nat-add-zero"]
+        checked = json.loads(subprocess.check_output(audit))
+        if (checked["recorded_status"] != status or not checked["consistent"]
+                or checked["proofs_executed"] or checked["truth_established"]):
+            raise ValueError("offline recheck must preserve the recorded outcome and scope")
+        print(f"Offline recheck consistent for {status}", flush=True)
         candidate = json.loads(subprocess.check_output(ingest))
         original = json.loads(record.read_bytes())
         if (candidate["verification_records"] != [original]
@@ -47,7 +54,9 @@ def bridge(library, project, reports, output):
         incomplete.write_text(json.dumps(original), encoding="utf-8")
         command[3] = altered
         ingest[2] = incomplete
-        for invocation, reason in ((command, b"status conflicts"),
+        audit[1:3] = [incomplete, altered]
+        for invocation, reason in ((audit, b"status conflicts"),
+                                   (command, b"status conflicts"),
                                    (ingest, b"inconsistent comparator judgement")):
             refusal = subprocess.run(invocation, capture_output=True)
             if refusal.returncode != 2 or refusal.stdout or reason not in refusal.stderr:
