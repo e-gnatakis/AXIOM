@@ -1,5 +1,6 @@
 """Exercise both CLIs using two original AXIOM adapter reports and a Library checkout."""
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -32,6 +33,26 @@ def bridge(library, project, reports, output):
         if failure.returncode == 0 or failure.stdout or b"wrong report bytes" not in failure.stderr:
             raise ValueError("expected refusal of altered report bytes")
         print("Altered report rejected", flush=True)
+
+        # A matching hash cannot compensate for a missing checker. Both sides
+        # must independently refuse the original verdict on the altered input.
+        run = json.loads(report.read_bytes())
+        del run["comparator_report"]["report"]["kernel_reports"]["nanoda"]
+        raw = json.dumps(run).encode()
+        altered.write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        original["record_id"] = "cvr:lean:" + digest
+        original["verification"]["report"]["sha256"] = digest
+        incomplete = output / f"{status.lower()}.incomplete.cvr.json"
+        incomplete.write_text(json.dumps(original), encoding="utf-8")
+        command[3] = altered
+        ingest[2] = incomplete
+        for invocation, reason in ((command, b"status conflicts"),
+                                   (ingest, b"inconsistent comparator judgement")):
+            refusal = subprocess.run(invocation, capture_output=True)
+            if refusal.returncode != 2 or refusal.stdout or reason not in refusal.stderr:
+                raise ValueError(f"missing checker must invalidate {status}: {refusal.stderr!r}")
+        print(f"Rehashed incomplete {status} refused by producer and importer", flush=True)
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 
 ![Universal Verification Infrastructure](assets/brand/axiom.svg)
 
-AXIOM is an open, independent verification layer for software, AI agents, and scientific systems.
+AXIOM is a public prototype for an independent verification layer for software, AI agents, and scientific systems.
 
 Its central principle is that **verification must be independent of the claimant**.
 
@@ -94,3 +94,7 @@ AXIOM aims to integrate existing verification systems rather than reimplement th
 Early prototype. The project is not yet a mature or deployed verification service.
 
 See the specification and experiment documentation as they are added.
+
+## Reuse and contributions
+
+The project-wide license is pending. The [adoption register](docs/OPEN_SOURCE_ADOPTION.md) describes third-party tools and their respective scopes. Keep source code, fixtures, research data and quoted content separately attributed. Include the source revision, applicable terms and reproduction steps when contributing evidence.

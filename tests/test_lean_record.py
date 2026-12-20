@@ -55,6 +55,15 @@ class LeanRecordTests(unittest.TestCase):
                 self.assertNotIn("claim_outcome", record)
                 self.assertEqual(record["limitations"], run["limitations"])
 
+    def test_export_refuses_duplicate_verdict_and_missing_truncation_flag(self):
+        run = self.run_adapter()
+        raw = b'{"status":"INCONCLUSIVE",' + json.dumps(run).encode()[1:]
+        with self.assertRaisesRegex(ValueError, "duplicate JSON key"):
+            export_record(raw, self.root, "claim-fixture")
+        run["stdout_truncated"] = None
+        with self.assertRaisesRegex(ValueError, "status conflicts"):
+            export_record(json.dumps(run).encode(), self.root, "claim-fixture")
+
     def test_rejects_tampered_result(self):
         for key, value in (("claim_outcome", "PROVED"), ("status", "REJECTED"),
                            ("command", ["lake"]), ("started_at", "invalid"),

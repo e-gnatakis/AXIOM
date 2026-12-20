@@ -3,14 +3,14 @@ import argparse
 import hashlib
 import json
 import re
-from axiom.timestamps import parse_timestamp
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
 from axiom import __version__
+from axiom.timestamps import parse_timestamp
 from axiom.backends.lean import (
-    PINNED_LEAN_TOOLCHAIN, _load_comparator_config, _manifest_digest, _source_manifest, comparator_status,
+    PINNED_LEAN_TOOLCHAIN, _load_comparator_config, _load_json, _manifest_digest, _source_manifest, comparator_status,
 )
 
 SCHEMA = Path(__file__).with_name("schemas") / "verification-record-0.1.schema.json"
@@ -35,14 +35,14 @@ def _check_execution(run):
                   for k in ("started_at", "completed_at"))
     _require(start.tzinfo and end.tzinfo and start <= end, "invalid execution times")
     status = "INCONCLUSIVE"
-    if run["error"] is None and not run["stdout_truncated"] and run["comparator_report"] is not None:
+    if run["error"] is None and run["stdout_truncated"] is False and run["comparator_report"] is not None:
         status = comparator_status(run["exit_code"], run["comparator_report"], run["comparator_config"])
     _require(run["status"] == status, "status conflicts with comparator execution")
 
 
 def export_record(raw: bytes, project: Path, claim_id: str, *, source_commit=None):
     """Hash the original adapter JSON bytes, never a re-serialization."""
-    run = json.loads(raw.decode("utf-8"))
+    run = _load_json(raw.decode("utf-8"))
     _check_execution(run)
     manifest = _source_manifest(project)
     _require(manifest == run["project_source_manifest"]
