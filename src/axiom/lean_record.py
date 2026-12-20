@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import json
 import re
-from datetime import datetime
+from axiom.timestamps import parse_timestamp
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
@@ -31,12 +31,12 @@ def _check_execution(run):
              "unsupported Lean execution")
     _require(run["claim_outcome"] is None and run["axiom_outcome"] is None,
              "unexpected claim verdict")
-    start, end = (datetime.fromisoformat(run[k].replace("Z", "+00:00"))
+    start, end = (parse_timestamp(run[k])
                   for k in ("started_at", "completed_at"))
     _require(start.tzinfo and end.tzinfo and start <= end, "invalid execution times")
     status = "INCONCLUSIVE"
     if run["error"] is None and not run["stdout_truncated"] and run["comparator_report"] is not None:
-        status = comparator_status(run["exit_code"], run["comparator_report"])
+        status = comparator_status(run["exit_code"], run["comparator_report"], run["comparator_config"])
     _require(run["status"] == status, "status conflicts with comparator execution")
 
 

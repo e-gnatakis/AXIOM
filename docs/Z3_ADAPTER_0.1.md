@@ -23,6 +23,17 @@ result = solve_smt2(
 print(result)
 ```
 
+## Input contract
+
+Supply one assertion context with declarations, definitions, optional set-logic,
+and assertions. A single argument-free check-sat is allowed at the end.
+The adapter performs one solver check. It rejects check-sat-assuming, multiple
+queries, state changes such as push/pop, solver options and output commands.
+An unsupported command raises Z3AdapterError before solving. For example,
+asserting x and checking under the temporary assumption (not x) is unsatisfiable
+even though x alone is satisfiable. Discarding that assumption would change
+the question.
+
 ## Result semantics
 
 - `SAT`: the exact encoded constraints have at least one model. A model is included when it is within the output limit.

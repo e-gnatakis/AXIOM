@@ -24,10 +24,18 @@ It deliberately leaves `claim_outcome` and `axiom_outcome` null. Comparator acce
 
 Lake can return exit code 1 and a general `failure` when an external checker
 crashes. AXIOM treats such a run as `INCONCLUSIVE` and keeps the individual
-reports. An explicit rejection or a failed statement comparison or axiom
-check can yield `REJECTED`. A checker failure overrides that classification.
+reports. A failed statement comparison or axiom check with a consistent negative
+verdict and exit code 1 can yield `REJECTED`. A checker failure overrides that classification.
 Skipped kernels after a policy rejection are expected. Export rechecks the
 same rule. Rerun historical generic failures before relying on them.
+
+Acceptance requires a sandboxed comparator report version 0.1.0, matching
+modules, theorem names and axiom policy, successful dependency resolution,
+builds and exports, successful statement and axiom checks, and all six pinned
+kernel reports (Lean default, Lean paranoid, lean4lean, nanoda, con-leche,
+con-ron). A missing or unexpected checker or a summary alone is inconclusive.
+Revisit the report profile when upgrading the toolchain. These consistency
+checks cannot establish the authenticity of submitted JSON.
 
 ## Toolchain and safety contract
 

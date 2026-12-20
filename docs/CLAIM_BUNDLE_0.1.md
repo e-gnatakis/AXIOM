@@ -21,6 +21,8 @@ axiom-validate examples/minimal
 python -m unittest discover -s tests -v
 ```
 
+For all optional solver tests install `python -m pip install -e ".[z3]"`. The core suite skips the Z3 module when unavailable.
+
 The validator checks JSON Schema Draft 2020-12, unique identifiers, claim/evidence references, method/outcome consistency for `PROVED`, `TESTED`, and `REPRODUCED`, UTC-offset-aware ISO timestamps and ordering, path confinement, and SHA-256 integrity of every evidence file.
 
 It refuses absolute paths, parent traversal, symlinks, missing files, non-regular files, and hash mismatches. It reads evidence bytes only; it does not execute submitted code, proofs, notebooks, or binaries.

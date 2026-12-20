@@ -165,29 +165,52 @@ def _read_output(handle: Any) -> tuple[str, bool]:
     return raw[:MAX_OUTPUT_BYTES].decode("utf-8", errors="replace"), truncated
 
 
-def comparator_status(exit_code: int, result: dict[str, Any]) -> str:
-    """Lake also uses failure/exit 1 for infrastructure and checker failures."""
+PARANOID_KERNELS = frozenset({
+    "Lean default", "Lean paranoid", "nanoda", "lean4lean", "con-leche", "con-ron",
+})
+PREPARATION = ("resolve_dependencies", "build_challenge", "build_solution",
+               "export_challenge", "export_solution")
+
+
+def comparator_status(exit_code: int, result: dict[str, Any],
+                      config: dict[str, Any] | None = None) -> str:
+    """Fail closed for incomplete or contradictory Lake 4.37 paranoid reports."""
+    unknown = "INCONCLUSIVE"
+    if (type(exit_code) is not int or not isinstance(result, dict)
+            or result.get("version") != "0.1.0" or result.get("sandboxed") is not True
+            or not isinstance(config, dict)):
+        return unknown
+    stages = result.get("report")
+    if not isinstance(stages, dict):
+        return unknown
+    actual = stages.get("config")
+    keys = ("challenge_module", "solution_module", "theorem_names", "permitted_axioms")
+    if (not isinstance(actual, dict) or actual.get("definition_names") not in (None, [])
+            or any(key not in config or actual.get(key) != config[key] for key in keys)):
+        return unknown
+
+    def judgement(stage):
+        return stage.get("judgement") if isinstance(stage, dict) else None
+
+    if any(judgement(stages.get(name)) != "success" for name in PREPARATION):
+        return unknown
+    kernels = stages.get("kernel_reports")
+    if not isinstance(kernels, dict) or kernels.keys() != PARANOID_KERNELS:
+        return unknown
+    outcomes = [judgement(item) for item in kernels.values()]
+    statement = judgement(stages.get("compare_statements"))
+    axioms = judgement(stages.get("check_axioms"))
     verdict = result.get("judgement")
-    report = result.get("report", {})
-    if not isinstance(report, dict):
-        return "INCONCLUSIVE"
-    kernels = report.get("kernel_reports", {})
-    if not isinstance(kernels, dict):
-        return "INCONCLUSIVE"
-    # Skipped checkers are expected after a statement or axiom rejection.
-    allowed = ("success",) if verdict == "accepted" else ("success", "skipped")
-    if any(not isinstance(item, dict) or item.get("judgement") not in allowed
-           for item in kernels.values()):
-        return "INCONCLUSIVE"
-    checks = [report.get(name, {}) for name in ("compare_statements", "check_axioms")]
-    if not all(isinstance(item, dict) for item in checks):
-        return "INCONCLUSIVE"
-    failed = any(item.get("judgement") == "failure" for item in checks)
-    if exit_code == 0 and verdict == "accepted" and not failed:
+    if (exit_code == 0 and verdict == "accepted" and statement == axioms == "success"
+            and all(value == "success" for value in outcomes)):
         return "ACCEPTED"
-    if exit_code == 1 and (verdict == "rejected" or (verdict == "failure" and failed)):
+    # Policy rejection can short-circuit the subsequent checks, never a build failure.
+    rejected = ((statement == "failure" and axioms in ("skipped", "success", "failure"))
+                or (statement == "success" and axioms == "failure"))
+    if (exit_code == 1 and verdict in ("failure", "rejected") and rejected
+            and all(value in ("success", "skipped") for value in outcomes)):
         return "REJECTED"
-    return "INCONCLUSIVE"
+    return unknown
 
 
 def verify_lean_project(
@@ -269,7 +292,7 @@ def verify_lean_project(
 
     status = "INCONCLUSIVE"
     if not (process_error or timed_out or stdout_truncated or comparator_report is None):
-        status = comparator_status(exit_code, comparator_report)
+        status = comparator_status(exit_code, comparator_report, config)
         if status == "INCONCLUSIVE":
             process_error = "no reliable comparator verdict; inspect the individual stage reports"
 
