@@ -56,6 +56,21 @@ class LeanRecordTests(unittest.TestCase):
                 for key in ("proofs_executed", "truth_established", "producer_authenticated"):
                     self.assertFalse(result[key])
 
+    def test_exact_reconstructed_challenge_is_optional_and_additive(self):
+        run = self.run_adapter()
+        good = self.evidence(run)
+        source = (self.root / run["comparator_config"]["challenge_source_path"]).read_bytes()
+        original = recheck(**good)
+        self.assertNotIn("reconstructed_challenge_checked", original)
+        self.assertEqual(recheck(**good, reconstructed_challenge=source),
+                         dict(original, reconstructed_challenge_checked=True))
+        for mutated in (b"", source + b"\n", bytes([source[0] ^ 1]) + source[1:]):
+            with self.subTest(length=len(mutated)), self.assertRaisesRegex(
+                    ValueError, "reconstructed challenge differs"):
+                recheck(**good, reconstructed_challenge=mutated)
+        with self.assertRaisesRegex(ValueError, "external digest"):
+            recheck(**dict(good, report_sha256="0" * 64), reconstructed_challenge=source)
+
     def test_recheck_requires_external_pins_and_exact_record(self):
         good = self.evidence(self.run_adapter())
         for key, value in (("report_bytes", good["report_bytes"] + b" "),

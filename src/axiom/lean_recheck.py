@@ -17,7 +17,8 @@ def canonical(obj):
 
 
 def recheck(record_bytes: bytes, report_bytes: bytes, project: Path, bindings_bytes: bytes,
-            claim_id: str, *, source_commit=None, report_sha256=None):
+            claim_id: str, *, source_commit=None, report_sha256=None,
+            reconstructed_challenge: bytes | None = None):
     """Reconstruct the exported CVR without running Lean or importing project code."""
     if project.is_symlink() or not project.is_dir():
         raise ValueError("expected a local project directory")
@@ -41,7 +42,13 @@ def recheck(record_bytes: bytes, report_bytes: bytes, project: Path, bindings_by
         raise ValueError("active comparator configuration is not reviewed")
     if canonical(record) != canonical(expected):
         raise ValueError("record differs from reconstructed export")
-    return {
+    if reconstructed_challenge is not None:
+        # export_record validated the path against the project manifest and module.
+        challenge = project / run["comparator_config"]["challenge_source_path"]
+        if (hashlib.sha256(reconstructed_challenge).hexdigest() != pin["statement_digest"]
+                or reconstructed_challenge != challenge.read_bytes()):
+            raise ValueError("reconstructed challenge differs from archived module")
+    result = {
         "consistent": True,
         "record_id": expected["record_id"],
         "claim_id": claim_id,
@@ -52,6 +59,9 @@ def recheck(record_bytes: bytes, report_bytes: bytes, project: Path, bindings_by
         "producer_authenticated": False,
         "truth_established": False,
     }
+    if reconstructed_challenge is not None:
+        result["reconstructed_challenge_checked"] = True
+    return result
 
 
 def main(argv=None):
@@ -63,13 +73,17 @@ def main(argv=None):
     parser.add_argument("--library-claim", required=True, help="expected claim ID")
     parser.add_argument("--source-commit", help="required for records that declare a producer commit")
     parser.add_argument("--report-sha256", help="expected raw report SHA-256 from an external manifest")
+    parser.add_argument("--reconstructed-challenge", type=Path,
+                        help="compare an independently generated Lean module byte for byte")
     parser.add_argument("--expect-status", choices=("ACCEPTED", "REJECTED", "INCONCLUSIVE"),
                         help="also require the recorded status to match this expectation")
     args = parser.parse_args(argv)
     try:
         result = recheck(args.record.read_bytes(), args.report.read_bytes(), args.project,
                          args.bindings.read_bytes(), args.library_claim,
-                         source_commit=args.source_commit, report_sha256=args.report_sha256)
+                         source_commit=args.source_commit, report_sha256=args.report_sha256,
+                         reconstructed_challenge=(args.reconstructed_challenge.read_bytes()
+                                                  if args.reconstructed_challenge else None))
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ValidationError) as exc:
         parser.error(f"cannot recheck Lean record: {exc}")
     if args.expect_status and result["recorded_status"] != args.expect_status:
