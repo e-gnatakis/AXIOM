@@ -33,6 +33,20 @@ class LeanAdapterError(ValueError):
     """Raised when a Lean project does not meet the adapter's safety contract."""
 
 
+def _load_json(text: str):
+    """Refuse ambiguous objects before a last-key-wins decoder loses evidence."""
+    def unique(pairs):
+        obj = dict(pairs)
+        if len(obj) != len(pairs):
+            raise ValueError("duplicate JSON key")
+        return obj
+
+    def invalid(value):
+        raise ValueError(f"invalid JSON number {value}")
+
+    return json.loads(text, object_pairs_hook=unique, parse_constant=invalid)
+
+
 def _sha256_file(path: Path) -> tuple[str, int]:
     digest = hashlib.sha256()
     size = 0
@@ -92,8 +106,8 @@ def _load_comparator_config(root: Path, config_file: str) -> dict[str, Any]:
     if path.is_symlink() or not path.is_file():
         raise LeanAdapterError(f"comparator config is missing or unsafe: {config_file}")
     try:
-        config = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        config = _load_json(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
         raise LeanAdapterError(f"cannot read comparator config {config_file}: {exc}") from exc
     if not isinstance(config, dict):
         raise LeanAdapterError("comparator config must be a JSON object")
@@ -145,8 +159,8 @@ def _preflight(
     if not (root / "lake-manifest.json").is_file() or (root / "lake-manifest.json").is_symlink():
         raise LeanAdapterError("Lean project must contain a generated lake-manifest.json")
     try:
-        json.loads((root / "lake-manifest.json").read_text(encoding="utf-8"))
-    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        _load_json((root / "lake-manifest.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
         raise LeanAdapterError(f"lake-manifest.json is not valid JSON: {exc}") from exc
     if shutil.which("bwrap") is None:
         raise LeanAdapterError("bubblewrap (bwrap) is required; the adapter never disables Lake's sandbox")
@@ -284,10 +298,10 @@ def verify_lean_project(
     comparator_report: dict[str, Any] | None = None
     if not timed_out and not stdout_truncated:
         try:
-            parsed = json.loads(stdout)
+            parsed = _load_json(stdout)
             if isinstance(parsed, dict):
                 comparator_report = parsed
-        except json.JSONDecodeError:
+        except ValueError:
             pass
 
     status = "INCONCLUSIVE"

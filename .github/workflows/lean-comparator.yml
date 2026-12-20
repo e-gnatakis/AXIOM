@@ -40,15 +40,15 @@ permissions:
 
 jobs:
   comparator:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Assert pinned Lean toolchain
         run: test "$(cat examples/lean-comparator/lean-toolchain)" = "leanprover/lean4:v4.37.0"
 
       - name: Install pinned Lean toolchain
-        uses: leanprover/lean-action@v1
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c # v1
         with:
           auto-config: false
           build: false
@@ -90,10 +90,10 @@ jobs:
           python -c "import json, pathlib; r=json.loads(pathlib.Path('$RUNNER_TEMP/lean-rejected.json').read_text()); assert r['status']=='REJECTED', r"
 
       - name: Check out the pinned Library importer fixture
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: e-gnatakis/LibraryOfAlexandriAI
-          ref: 3b0daf7a6a7eee4daaf2d0acad357810bf0b1eab
+          ref: 916e22b786c33ef6530c721a4c9f1a55386f49f6
           path: library-consumer
           persist-credentials: false
 

@@ -81,6 +81,16 @@ class LeanAdapterTests(unittest.TestCase):
     def report(self, reject=None, path="comparator.json"):
         return report_for(json.loads((self.root / path).read_bytes()), reject)
 
+    def test_duplicate_comparator_verdict_is_inconclusive(self):
+        payload = b'{"judgement":"failure",' + json.dumps(self.report()).encode()[1:]
+
+        def ambiguous(*args, stdout, **kwargs):
+            stdout.write(payload)
+            return FakeProcess()
+
+        with patch("axiom.backends.lean.subprocess.Popen", side_effect=ambiguous):
+            self.assertEqual(verify_lean_project(self.root)["status"], "INCONCLUSIVE")
+
     def test_partial_or_misdirected_success_is_inconclusive(self):
         config = json.loads((self.root / "comparator.json").read_bytes())
         valid = report_for(config)

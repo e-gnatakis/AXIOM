@@ -95,3 +95,9 @@ python tests/e2e_lean_library.py ../LibraryOfAlexandriAI path/to/reports
 The check exports both reports, stages them in isolated candidate registries,
 compares every CVR field, then changes one byte of each report and expects
 refusal. It never writes to the Library catalogue or promotes a claim.
+
+For both outcomes the integration test also removes one kernel report,
+recomputes the report hash and record ID, then requires independent refusal
+by the AXIOM exporter and the Library importer. A mismatch in the hash alone
+would leave the semantic check untested. Duplicate JSON keys are rejected
+before interpreting comparator output, configuration, or exported reports.
