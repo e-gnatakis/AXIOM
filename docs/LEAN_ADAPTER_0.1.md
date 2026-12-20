@@ -20,6 +20,15 @@ The adapter returns one of:
 
 It deliberately leaves `claim_outcome` and `axiom_outcome` null. Comparator acceptance is not automatically a verdict about a natural-language or scientific claim.
 
+### Reading Lake failures
+
+Lake can return exit code 1 and a general `failure` when an external checker
+crashes. AXIOM treats such a run as `INCONCLUSIVE` and keeps the individual
+reports. An explicit rejection or a failed statement comparison or axiom
+check can yield `REJECTED`. A checker failure overrides that classification.
+Skipped kernels after a policy rejection are expected. Export rechecks the
+same rule. Rerun historical generic failures before relying on them.
+
 ## Toolchain and safety contract
 
 Version 0.1 is deliberately pinned to **Lean 4.37.0**. That release includes `lake comparator`, JSON reporting, the paranoid checker mode, and the Linux bubblewrap sandbox.
