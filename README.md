@@ -71,7 +71,7 @@ consumer checks the original files again. Keep the report and inputs together.
 
 ## Recheck an archived Lean record
 
-Use `axiom-lean-recheck` with the original project, report and [reviewed claim binding](docs/COMMON_VERIFICATION_RECORD_0.1.md#offline-recheck). It checks the complete exported record locally without launching Lean. The output separates consistency from the recorded proof outcome.
+Use `axiom-lean-recheck` with the original project, report and [reviewed claim binding](docs/COMMON_VERIFICATION_RECORD_0.1.md#offline-recheck). It checks the complete exported record locally without launching Lean. Pass `--reconstructed-challenge generated.lean` to compare a module generated from external data with the archived challenge byte for byte. The output separates consistency from the recorded proof outcome.
 
 ## Architecture direction
 

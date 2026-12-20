@@ -124,6 +124,15 @@ to check the declared revision against that expectation. Omit the option for
 records with no declared revision. Supply `--report-sha256` from a separately
 trusted manifest to pin the original report bytes.
 
+When a separate data pipeline generates the theorem, pass
+`--reconstructed-challenge /path/to/generated.lean`. AXIOM compares the
+bytes with the challenge module selected by the checked comparator
+configuration, including comments and line endings. On success it adds
+`reconstructed_challenge_checked: true`. Without the flag the output is
+unchanged. All binding and report checks still apply. The caller must
+review how the external data were decoded and translated into Lean.
+Pointing this option at the archived file itself adds no evidence.
+
 Exit 0 means the local inputs and the complete reconstructed CVR agree.
 Inspect `recorded_status` separately. REJECTED and INCONCLUSIVE records can
 also be consistent. Exit 2 indicates invalid inputs or disagreement. No
