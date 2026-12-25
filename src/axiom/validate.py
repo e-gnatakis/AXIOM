@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import sys
+from axiom.safe_read import open_regular
 from axiom.timestamps import parse_timestamp, timestamp_order_key
 from pathlib import Path, PurePosixPath
 from typing import Any
@@ -29,15 +30,17 @@ def _unique_fields(pairs):
     return obj
 
 
-def _read_json(path: Path, max_bytes: int | None = None) -> tuple[Any, bytes]:
+def _read_json(path: Path, max_bytes: int | None = None, expected_sha256: str | None = None) -> tuple[Any, bytes]:
     try:
         if max_bytes is None:
             raw = path.read_bytes()
         else:
-            with path.open("rb") as stream:
+            with open_regular(path) as stream:
                 raw = stream.read(max_bytes + 1)
             if len(raw) > max_bytes:
                 raise BundleValidationError("bundle manifest exceeds local file size limit")
+        if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
+            raise BundleValidationError("bundle manifest differs from independently pinned digest")
         return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields), raw
     except (OSError, ValueError) as exc:
         raise BundleValidationError(f"cannot read JSON file {path}: {exc}") from exc
@@ -91,13 +94,14 @@ def _safe_evidence_file(root: Path, relative_path: str) -> Path:
 
 def validate_bundle(bundle_path: Path, schema_path: Path | None = None, *,
                     include_manifest_digest: bool = False,
-                    max_manifest_bytes: int | None = None) -> dict[str, Any]:
+                    max_manifest_bytes: int | None = None,
+                    expected_manifest_sha256: str | None = None) -> dict[str, Any]:
     """Validate a bundle directory and return an auditable summary."""
     bundle_path = bundle_path.resolve(strict=True)
     if not bundle_path.is_dir():
         raise BundleValidationError("bundle path must be a directory")
     manifest_path = bundle_path / "bundle.json"
-    bundle, manifest_bytes = _read_json(manifest_path, max_manifest_bytes)
+    bundle, manifest_bytes = _read_json(manifest_path, max_manifest_bytes, expected_manifest_sha256)
     # A caller-supplied schema may constrain the contract, never relax it.
     errors = _schema_errors(bundle, SCHEMA_PATH)
     if not errors and schema_path and schema_path != SCHEMA_PATH:
@@ -127,7 +131,7 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None, *,
     for evidence in evidence_by_id.values():
         path = _safe_evidence_file(bundle_path, evidence["path"])
         digest = hashlib.sha256()
-        with path.open("rb") as handle:
+        with open_regular(path) as handle:
             for chunk in iter(lambda: handle.read(1024 * 1024), b""):
                 digest.update(chunk)
         actual = digest.hexdigest()

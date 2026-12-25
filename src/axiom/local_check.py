@@ -1,13 +1,14 @@
 """Explicit, read-only routing for two local AXIOM checks."""
 import argparse
 import json
+import re
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
 from axiom import __version__
-from axiom.exact import digest
-from axiom.exact_cli import CLAIM_KINDS, MAX_FILE_BYTES, _read_local, recheck
+from axiom.exact import digest, encoded
+from axiom.exact_cli import CLAIM_KINDS, MAX_FILE_BYTES, _read_local, load_json, recheck
 from axiom.validate import BundleValidationError, SCHEMA_PATH, validate_bundle
 
 FORMAT = "AXIOM-LOCAL-CHECK/0.1"
@@ -52,14 +53,15 @@ def validate_result_envelope(report):
     return report
 
 
-def check_bundle(bundle):
+def check_bundle(bundle, pins=None):
     """Validate bundle structure and evidence; preserve exact manifest digest."""
     bundle = Path(bundle)
     manifest = bundle / "bundle.json"
     if bundle.is_symlink() or manifest.is_symlink() or not manifest.is_file():
         raise ValueError("expected local bundle directory with a regular manifest")
     result = validate_bundle(bundle, include_manifest_digest=True,
-                             max_manifest_bytes=MAX_FILE_BYTES)
+                             max_manifest_bytes=MAX_FILE_BYTES,
+                             expected_manifest_sha256=pins["bundle_manifest"] if pins else None)
     return envelope("validate-bundle", "VALIDATED", {
         "backend": "AXIOM claim bundle validator",
         "inputs": [
@@ -69,11 +71,13 @@ def check_bundle(bundle):
     }, result)
 
 
-def check_exact(args):
+def check_exact(args, pins=None):
     """Reconstruct a bound exact-pairs record using the existing rechecker."""
     paths = {name: getattr(args, name) for name in
              ("reference", "candidate", "statement", "expected_keys", "record", "report")}
     files = {role: _read_local(path) for role, path in paths.items()}
+    if pins is not None and {role: digest(raw) for role, raw in files.items()} != pins:
+        raise ValueError("raw replay inputs differ from independently pinned digests")
     result = recheck(files["record"], files["report"], files["reference"], files["candidate"],
                      expected_count=args.expected_count, statement=files["statement"],
                      claim_id=args.claim_id, claim_kind=args.claim_kind,
@@ -83,6 +87,55 @@ def check_exact(args):
         "backend": "AXIOM exact-pairs recheck",
         "inputs": [{"role": role, "sha256": digest(raw)} for role, raw in files.items()],
     }, result)
+
+
+PIN_ROLES = {
+    "validate-bundle": {"bundle_manifest", "schema"},
+    "replay-exact": {"reference", "candidate", "statement", "expected_keys", "record", "report"},
+}
+
+
+def read_pins(method, pins):
+    result = {}
+    for value in pins:
+        role, sep, sha = value.partition("=")
+        if not sep or role in result or not re.fullmatch(r"[0-9a-f]{64}", sha):
+            raise ValueError("expected distinct --pin ROLE=SHA256 values")
+        result[role] = sha
+    if set(result) != PIN_ROLES[method]:
+        raise ValueError("expected exactly the independently pinned roles: " +
+                         ", ".join(sorted(PIN_ROLES[method])))
+    return result
+
+
+def provenance_hashes(report):
+    return {entry["role"]: entry["sha256"] for entry in report["provenance"]["inputs"]}
+
+
+def recheck_saved(args):
+    """Compare a received envelope against independent pins and real backend replay."""
+    pins = read_pins(args.method, args.pin)
+    saved = validate_result_envelope(load_json(_read_local(args.compare_envelope)))
+    if saved["method"] != args.method:
+        raise ValueError("saved envelope method differs from explicitly requested method")
+    if provenance_hashes(saved) != pins:
+        raise ValueError("saved envelope differs from independently pinned digests")
+    if args.method == "validate-bundle":
+        if not args.expect_bundle_id:
+            raise ValueError("--expect-bundle-id is required for saved bundle recheck")
+        if digest(SCHEMA_PATH.read_bytes()) != pins["schema"]:
+            raise ValueError("built-in schema differs from independently pinned digest")
+        result = check_bundle(args.bundle, pins)
+        if result["result"]["bundle_id"] != args.expect_bundle_id:
+            raise ValueError("bundle ID differs from independent expectation")
+    else:
+        result = check_exact(args, pins)
+    validate_result_envelope(result)
+    if provenance_hashes(result) != pins:
+        raise ValueError("recomputed provenance differs from independently pinned digests")
+    if encoded(saved) != encoded(result):
+        raise ValueError("saved envelope differs from independently recomputed result")
+    return result
 
 
 def main(argv=None):
@@ -101,10 +154,21 @@ def main(argv=None):
     exact.add_argument("--source-commit")
     exact.add_argument("--report-sha256")
     exact.add_argument("--expect-status", choices=("ACCEPTED", "REJECTED"))
+    bundle.add_argument("--expect-bundle-id")
+    for command in (bundle, exact):
+        command.add_argument("--compare-envelope", type=Path,
+                             help="compare saved result to independent backend replay")
+        command.add_argument("--pin", action="append", default=[], metavar="ROLE=SHA256",
+                             help="independently reviewed artifact digest (repeat all roles)")
     args = parser.parse_args(argv)
     try:
         # Argparse rejects unknown methods before any artifact or backend runs.
-        result = check_bundle(args.bundle) if args.method == "validate-bundle" else check_exact(args)
+        if args.compare_envelope is not None:
+            result = recheck_saved(args)
+        else:
+            if args.pin or getattr(args, "expect_bundle_id", None) is not None:
+                raise ValueError("--pin and --expect-bundle-id require --compare-envelope")
+            result = check_bundle(args.bundle) if args.method == "validate-bundle" else check_exact(args)
         validate_result_envelope(result)
         serialized = json.dumps(result, indent=2, allow_nan=False)
     except (OSError, ValueError, TypeError, ValidationError, BundleValidationError, RecursionError) as exc:
