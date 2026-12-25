@@ -69,3 +69,45 @@ disagreement. Standard JSON Schema only checks shape and constraints; it
 cannot express cross-field instance equality. Neither the schema nor this
 helper proves that a fully fabricated but self-consistent envelope is genuine.
 Independently pin and inspect raw artifacts, and run the actual replay.
+
+### Recheck a saved envelope against independently pinned inputs
+
+For either method, add `--compare-envelope FILE` and repeat `--pin ROLE=SHA256`
+for **every** required input role. The digest values must come from an
+independently reviewed manifest or trusted local copies, not from the
+received envelope. The command checks the saved shape, rejects duplicate
+JSON members, compares its full provenance against those external pins,
+recomputes the chosen backend using caller-supplied arguments and files,
+and compares all fields in deterministic canonical JSON (object key order
+and whitespace are immaterial). It outputs the newly recomputed envelope
+only on success. No received path, method, or code is executed.
+
+Example using the local trusted example bundle (POSIX shell):
+
+```sh
+axiom-check validate-bundle examples/minimal > saved.json
+bundle_id=$(python -c 'import json; print(json.load(open("examples/minimal/bundle.json"))["bundle_id"])')
+manifest=$(sha256sum examples/minimal/bundle.json | cut -d' ' -f1)
+schema=$(sha256sum src/axiom/schemas/claim-bundle-0.1.schema.json | cut -d' ' -f1)
+axiom-check validate-bundle examples/minimal --compare-envelope saved.json \
+  --expect-bundle-id "$bundle_id" --pin "bundle_manifest=$manifest" --pin "schema=$schema"
+```
+
+For `replay-exact`, pass the same explicit claim, statement, claim kind,
+count and optional status/source/report expectations as in the original
+check plus all six pins (`reference`, `candidate`, `statement`,
+`expected_keys`, `record`, `report`). The separately pinned record
+includes historical timestamps; a regenerated record with new timestamps
+is not byte-identical to it, even when the exact comparison agrees.
+The report and source-field check flags in the original and recomputed
+envelopes must also agree, so pass the same optional expectations. The
+bundle manifest pin binds the entire claim/evidence list; bundle ID is
+also explicitly required for this mode, not a single inferred claim ID.
+
+Missing, duplicate, malformed or mismatched pins, unsafe regular-file
+reads, wrong scope, inconsistent evidence or a changed result fail with
+exit 2 and no success output. The same envelope format and false
+authentication/truth/promotion flags remain in force. This trusts the
+independently pinned artifacts and local AXIOM checkout, not the sender.
+It is an offline controlled-directory consumer, not a filesystem sandbox
+against an adversary concurrently rewriting parent directories.

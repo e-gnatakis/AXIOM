@@ -3,11 +3,11 @@ import argparse
 import json
 from pathlib import Path
 import re
-import stat
 
 from jsonschema import Draft202012Validator, ValidationError
 
 from axiom.exact import SCHEMA, digest, encoded, run
+from axiom.safe_read import open_regular
 from axiom.timestamps import timestamp_order_key
 
 FORMAT = "AXIOM-KEYED-BYTES/0.1"
@@ -167,9 +167,7 @@ def recheck(record_bytes, report_bytes, reference_bytes, candidate_bytes, *,
 
 
 def _read_local(path):
-    if path.is_symlink() or not stat.S_ISREG(path.stat().st_mode):
-        raise ValueError("expected a regular local artifact file")
-    with path.open("rb") as stream:
+    with open_regular(path) as stream:
         data = stream.read(MAX_FILE_BYTES + 1)
     if len(data) > MAX_FILE_BYTES:
         raise ValueError("artifact exceeds local file size limit")
