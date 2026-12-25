@@ -100,6 +100,9 @@ def check_exact(args, pins=None):
 
 def check_smt(args):
     """Run only the existing Z3 adapter in a fixed bounded-time worker."""
+    version = getattr(args, "expect_solver_version", None)
+    if version is not None and not re.fullmatch(r"[0-9]+(?:\.[0-9]+){1,3}", version):
+        raise ValueError("expected numeric Z3 version (for example 4.16.0)")
     if not 1 <= args.timeout_ms <= 60_000:
         raise ValueError("timeout must be 1..60000 ms")
     if not re.fullmatch(r"[0-9a-f]{64}", args.input_sha256):
@@ -119,15 +122,43 @@ def check_smt(args):
     if worker.returncode != 0:
         raise ValueError("SMT worker failed: " + worker.stderr[:2048].decode("utf-8", "replace"))
     result = load_json(worker.stdout)
+    expected_version = getattr(args, "expect_solver_version", None)
+    if expected_version is not None and result["backend_version"] != expected_version:
+        raise ValueError("actual solver version differs from independent expectation")
+    if result["status"] != args.expect_status:
+        raise ValueError(f"SMT runtime status {result['status']} differs from expected {args.expect_status}; no matching result")
     if (result["input_sha256"] != args.input_sha256 or result["input_bytes"] != len(raw)
-            or result["timeout_ms"] != args.timeout_ms or result["status"] != args.expect_status):
-        raise ValueError("SMT result differs from input pin, timeout or expected status")
+            or result["timeout_ms"] != args.timeout_ms):
+        raise ValueError("SMT worker result differs from input pin or timeout")
     result["wall_timeout_ms"] = wall_ms
     result["expected_status"] = args.expect_status
     return envelope("check-smt2", result["status"], {
         "backend": "AXIOM Z3 SMT-LIB check",
         "inputs": [{"role": "smt2", "sha256": args.input_sha256}],
     }, result)
+
+
+def recheck_saved_smt(args):
+    """Repeat one SAT/UNSAT result under independently declared local settings."""
+    if not args.expect_solver_version:
+        raise ValueError("--expect-solver-version is required for saved SMT replay")
+    if args.expect_status == "UNKNOWN":
+        raise ValueError("UNKNOWN is timing-sensitive and ineligible for saved SMT replay")
+    saved = validate_result_envelope(load_json(_read_local(args.compare_envelope)))
+    if saved["method"] != "check-smt2":
+        raise ValueError("saved envelope method differs from explicitly requested method")
+    if saved["status"] == "UNKNOWN":
+        raise ValueError("saved UNKNOWN is timing-sensitive and ineligible for replay")
+    result = saved["result"]
+    if (saved["status"] != args.expect_status
+            or result["input_sha256"] != args.input_sha256
+            or result["timeout_ms"] != args.timeout_ms
+            or result["backend_version"] != args.expect_solver_version):
+        raise ValueError("saved SMT result differs from independently declared input, status, timeout or solver version")
+    actual = validate_result_envelope(check_smt(args))
+    if encoded(saved) != encoded(actual):
+        raise ValueError("saved SMT envelope differs from independently recomputed result")
+    return actual
 
 
 PIN_ROLES = {
@@ -206,11 +237,14 @@ def main(argv=None):
     smt.add_argument("--input-sha256", required=True)
     smt.add_argument("--timeout-ms", required=True, type=int)
     smt.add_argument("--expect-status", required=True, choices=("SAT", "UNSAT", "UNKNOWN"))
+    smt.add_argument("--expect-solver-version", help="independently expected Z3 version; required for saved replay")
+    smt.add_argument("--compare-envelope", type=Path,
+                     help="compare saved SAT/UNSAT result to independent local recomputation")
     args = parser.parse_args(argv)
     try:
         # Argparse rejects unknown methods before any artifact or backend runs.
         if args.method == "check-smt2":
-            result = check_smt(args)
+            result = recheck_saved_smt(args) if args.compare_envelope is not None else check_smt(args)
         elif args.compare_envelope is not None:
             result = recheck_saved(args)
         else:
@@ -219,7 +253,7 @@ def main(argv=None):
             result = check_bundle(args.bundle) if args.method == "validate-bundle" else check_exact(args)
         validate_result_envelope(result)
         serialized = json.dumps(result, indent=2, allow_nan=False)
-    except (OSError, ValueError, TypeError, ValidationError, BundleValidationError, RecursionError) as exc:
+    except (OSError, ValueError, TypeError, KeyError, ValidationError, BundleValidationError, RecursionError) as exc:
         parser.error(f"local check failed: {exc}")
     print(serialized)
     return 0
