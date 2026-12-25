@@ -1,108 +1,150 @@
 # AXIOM
 
-![Universal Verification Infrastructure](assets/brand/axiom.svg)
+![AXIOM — Universal Verification Infrastructure](assets/brand/axiom.svg)
 
-AXIOM is a public prototype for an independent verification layer for software, AI agents, and scientific systems.
+**Make claims inspectable, checks reproducible, and conclusions explicit.**
 
-Its central principle is that **verification must be independent of the claimant**.
+AXIOM is an early prototype for an independent verification layer for software, AI agents and scientific systems. It gives a verifier a common way to describe a claim, check the exact inputs, and produce a record another person or agent can inspect.
 
-[Open-source adoption register](docs/OPEN_SOURCE_ADOPTION.md) · [Claim Bundle 0.1](docs/CLAIM_BUNDLE_0.1.md) · [Lean Comparator Adapter 0.1](docs/LEAN_ADAPTER_0.1.md)
+> Verification must be independent of the claimant. A successful check is not automatically scientific truth.
 
-## What AXIOM does
+[Quickstart](#quickstart) · [Verification tools](#verification-tools) · [For agents and integrators](#for-agents-and-integrators) · [Project status](#project-status)
 
-AXIOM provides a common interface for expressing claims, assumptions, evidence, and verification results, with explicit adapters for Lean and Z3. Automatic routing remains a design goal.
+## Why AXIOM?
 
-It is designed to distinguish formal proof from testing, empirical evidence, and reproducibility.
+An AI agent can report that a program works, a theorem is proved, or two experiments agree. Those statements should not pass on confidence alone. AXIOM keeps the question, evidence, verification method, outcome and limitations separate.
 
-## Verification outcomes
+![Claim bundle validation checks structure and evidence integrity](assets/brand/validation.svg)
 
-- `PROVED` — accepted by a formal proof backend within an explicit scope.
-- `DISPROVED` — the bundle declares a scoped counterexample or a proof of the negation. A rejected proof alone is insufficient.
-- `TESTED` — specified tests were executed and passed.
-- `REPRODUCED` — an independent reproduction completed successfully.
-- `PARTIALLY_VERIFIED` — only a declared portion of the claim was verified.
-- `INCONCLUSIVE` — available checks did not settle the claim.
-- `UNSUPPORTED` — no suitable verifier or evidence is available.
+| You provide | AXIOM can return |
+| --- | --- |
+| A claim bundle and evidence files | Structural validation and SHA-256 integrity checks |
+| Two preserved sets of keyed bytes | Exact comparison and an independently replayable record |
+| An encoded logical constraint | A scoped Z3 solver result |
+| A trusted Lean challenge and solution | A formal comparator result within the configured axiom policy |
 
-These outcomes are not interchangeable. In particular, passing tests is not a mathematical proof.
+Each method has a specific scope. AXIOM does not replace scientific peer review or grant trust in the submitter.
 
-## Initial scope
+## Quickstart
 
-![Claim bundle validation includes structure and SHA-256 integrity checks](assets/brand/validation.svg)
-
-The first prototype focuses on:
-1. A machine-readable claim and evidence package.
-2. Strict structural and consistency validation.
-3. Explicit evidence references and SHA-256 artifact integrity checks.
-4. Clear limits on what a validation result does and does not establish.
-
-The prototype validator does **not** prove theorem statements, execute arbitrary tests, authenticate backend identities, or establish scientific truth.
-
-## First working prototype
-
-A minimal claim-bundle validator is implemented in [Claim Bundle 0.1](docs/CLAIM_BUNDLE_0.1.md).
+Requires Python 3.10+ and a local checkout.
 
 ```sh
 python -m pip install -e .
 axiom-validate examples/minimal
+```
+
+This checks the structure, references, safe evidence paths and SHA-256 digests of the example bundle. It does not execute proofs.
+
+### Compare and replay an actual example
+
+The included [exact-pairs fixture](examples/exact-pairs/) contains two keyed observations. One differs. The expected-key manifest specifies which observations must be present, independently of their values.
+
+```sh
+axiom-exact-pairs run \
+  examples/exact-pairs/reference.json examples/exact-pairs/candidate.json \
+  --statement examples/exact-pairs/statement.txt --claim-id exact-fixture \
+  --expected-count 2 --expected-keys examples/exact-pairs/expected-keys.json \
+  --output-dir exact-output
+
+axiom-exact-pairs recheck \
+  examples/exact-pairs/reference.json examples/exact-pairs/candidate.json \
+  --statement examples/exact-pairs/statement.txt --claim-id exact-fixture \
+  --expected-count 2 --expected-keys examples/exact-pairs/expected-keys.json \
+  --record exact-output/record.json --report exact-output/report.json \
+  --expect-status REJECTED
+```
+
+Use a new output directory. The run writes `record.json` and `report.json`. The expected report is one match, one mismatch, first difference `sample:b` and status `REJECTED`. The subsequent recheck succeeds with `consistent: true`, `expected_keyset_checked: true` and `recorded_status: REJECTED`. A successful replay of a rejection is not a successful equality claim.
+
+See the [portable comparison and keyset binding contract](docs/COMMON_VERIFICATION_RECORD_0.1.md#portable-keyed-byte-comparison-and-offline-recheck).
+
+## What we have demonstrated
+
+AXIOM was used to replay a real archived comparison of gravitational-wave background-control results in [LibraryOfAlexandriAI's EXP-019](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/9551c6dd30ebd4df75df62bf25d87c44bd6f7ba7/experiments/exp019-replay).
+
+| Preserved observations | Exact matches | Different |
+| --- | ---: | ---: |
+| Recorded Q-map SHA-256 digests | 18,400 | 0 |
+| Binary64 correlation values | 2,710 | 24,890 |
+
+A Q-map describes signal power across time and frequency; its SHA-256 digest is a recorded digital fingerprint. The correlation is a numerical measure of similarity between the two detector outputs. Both comparison results were reproduced with the merged AXIOM CLI using expected keys derived from the frozen sample design. The maximum absolute scalar discrepancy was about 1.44 × 10⁻¹⁵; its cause remains unresolved.
+
+This matters because AXIOM preserves disagreement rather than silently rounding it away. The original Q-map arrays and detector strain were not regenerated by this replay. It is an exact comparison of preserved outputs, not a new physics result or scientific proof.
+
+See the [bound-key replay handoff](https://github.com/e-gnatakis/LibraryOfAlexandriAI/blob/9551c6dd30ebd4df75df62bf25d87c44bd6f7ba7/experiments/exp019-replay/bound-key-handoff.json) for the recorded evidence and digests.
+
+## Verification tools
+
+| Tool | Interface | Returned evidence and scope |
+| --- | --- | --- |
+| Claim validator | `axiom-validate` | Structure, references and evidence integrity; no theorem execution |
+| Exact pairs | `axiom-exact-pairs run`, `recheck` | Exact keyed-byte comparison, Common Verification Record (CVR), independently recomputed report |
+| Z3 SMT | `axiom.backends.z3.solve_smt2` | `SAT`, `UNSAT`, or `UNKNOWN` for one encoded assertion context |
+| Lean comparator | `axiom-lean-verify` | `ACCEPTED`, `REJECTED`, or `INCONCLUSIVE` for the supplied challenge and solution under its policy |
+| Lean record exchange | `axiom-lean-export`, `axiom-lean-recheck` | Export a complete comparator execution and reconstruct the CVR from archived evidence |
+
+**Optional Z3:** install with `python -m pip install -e '.[z3]'`. A solver result concerns the submitted formula and assumptions, not an informal claim. Checking is bounded, but parsing and startup are not; isolate untrusted workloads. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
+
+**Optional Lean:** requires Linux, bubblewrap, a non-root user, a clean workspace, a generated Lake manifest and the pinned Lean 4.37.0 toolchain. Lake's paranoid comparator uses the Lean kernel and additional checkers; the challenge, imports and permitted axioms must be reviewed. See [Lean Comparator Adapter 0.1](docs/LEAN_ADAPTER_0.1.md).
+
+For archived Lean executions, [export the CVR](docs/COMMON_VERIFICATION_RECORD_0.1.md#lean-comparator-export) and [recheck it offline](docs/COMMON_VERIFICATION_RECORD_0.1.md#offline-recheck) against independently reviewed statement and configuration bindings. The optional `--reconstructed-challenge` checks independently reconstructed challenge bytes, not the correctness of their upstream translation.
+
+## For agents and integrators
+
+Start with the exact versioned contract, not the repository description. These are local CLI/Python interfaces, not a deployed API.
+
+| Contract | Versioned format / specification |
+| --- | --- |
+| Claim and evidence bundle | [Claim Bundle 0.1](docs/CLAIM_BUNDLE_0.1.md) · [JSON Schema](src/axiom/schemas/claim-bundle-0.1.schema.json) |
+| Portable verification record | [Common Verification Record 0.1](docs/COMMON_VERIFICATION_RECORD_0.1.md) · [JSON Schema](src/axiom/schemas/verification-record-0.1.schema.json) |
+| Keyed-byte input and expected keys | [AXIOM-KEYED-BYTES/0.1](docs/COMMON_VERIFICATION_RECORD_0.1.md#portable-keyed-byte-comparison-and-offline-recheck) · [AXIOM-EXPECTED-KEYS/0.1](docs/COMMON_VERIFICATION_RECORD_0.1.md#bind-the-expected-sampling-keyset) |
+| Backend integration | [Lean comparator](docs/LEAN_ADAPTER_0.1.md) · [SMT adapter](docs/Z3_ADAPTER_0.1.md) |
+
+Integration checklist:
+
+1. Independently review and pin the expected claim, inputs, configuration and sampling design.
+2. Select the appropriate verification method; retain original artifact bytes, digests and reports.
+3. Validate against the matching schema and reject unknown versions or malformed inputs.
+4. Recheck using the original evidence and independently expected identities and digests.
+5. Preserve backend status and all limitations. Do not infer proof, authentication or canonical registry admission from a successful replay.
+
+For exact-pairs automation specifically, exit code 0 means the comparison ran or the replay agreed with its archive. Exit code 2 means invalid inputs, disagreement with the archive or an unmet status expectation. Inspect `recorded_status` separately. If a reviewed keyset is required, require `expected_keyset_checked: true` and the independently expected `expected_keys_sha256`.
+
+### Outcome semantics
+
+| Backend status | Meaning |
+| --- | --- |
+| `ACCEPTED` | The named backend accepted the exact submitted subject under its recorded rules |
+| `REJECTED` | The backend explicitly rejected that subject |
+| `INCONCLUSIVE` | No reliable backend decision was obtained |
+
+The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCED`, `PARTIALLY_VERIFIED`, `INCONCLUSIVE` and `UNSUPPORTED`. These are scoped claim-level declarations, not automatic mappings from a backend status. A rejected proof alone is not a counterexample; passing tests alone is not mathematical proof.
+
+## Project status
+
+**Implemented in the prototype**
+
+- Versioned schemas and local validation with evidence digest checks.
+- Exact-pairs run/recheck, including reviewed expected-key manifests.
+- Optional bounded Z3 solver and sandboxed Lean comparator adapters.
+- Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
+
+**Still open**
+
+- Automatic method routing and broader verification backends such as AnTT and Rocq.
+- Typed specification and intermediate representation, orchestration, and a production verification service.
+- Trusted producer authentication, independent scientific interpretation, and a general-purpose evidence registry.
+
+AXIOM is not a hostile-input multitenant service, deployed verification API or universal proof engine. Source provenance, producer identity, sampling independence, scientific interpretation and the exact statement-to-claim correspondence require separate review.
+
+## Development and reuse
+
+```sh
+python -m pip install -e '.[z3]'
 python -m unittest discover -s tests -v
 ```
 
-Install `python -m pip install -e ".[z3]"` for the full test suite. Without this extra the Z3 test module is skipped.
+Without the optional Z3 extra, its test module is skipped. Lean integration has separate toolchain requirements. Review [CI workflows](.github/workflows/) for the actual test configuration.
 
-This checks package structure, references, safe evidence paths, and SHA-256 integrity. It does not execute proofs or establish truth.
-
-## Optional Z3 SMT adapter
-
-AXIOM includes an optional, bounded Z3 adapter. Install it with `python -m pip install -e '.[z3]'`. It accepts a single SMT-LIB 2 assertion context and reports `SAT`, `UNSAT`, or `UNKNOWN` with input hash, solver version, and timeout provenance. `UNSAT` applies only to the exact encoded formula and assumptions; it is not automatically a proof of a broader natural-language claim. The adapter does not execute submitted programs, but solver inputs are still untrusted computational workloads and should be isolated when supplied by unknown parties. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
-
-
-## Optional Lean proof comparator
-
-AXIOM includes a first formal-proof adapter using the pinned Lean 4.37.0 toolchain and Lake's `comparator` command. It compares named solution theorems against a trusted challenge, enforces an explicit permitted-axiom list, and runs Lean's kernel plus the toolchain's paranoid external checkers inside Lake's bubblewrap sandbox.
-
-The adapter requires Linux, bubblewrap, a non-root user, a generated Lake manifest, and a clean workspace. It records source/configuration hashes, toolchain, comparator report, and exit status. It returns `ACCEPTED`, `REJECTED`, or `INCONCLUSIVE`; it does not automatically map comparator acceptance to an AXIOM claim verdict. The challenge and its transitive imports must be trusted and reviewed. See [Lean Comparator Adapter 0.1](docs/LEAN_ADAPTER_0.1.md).
-
-## Sharing a Lean result
-
-Use [Common Verification Record 0.1](docs/COMMON_VERIFICATION_RECORD_0.1.md)
-and `axiom-lean-export` to bind a complete run to a reviewed statement. The
-consumer checks the original files again. Keep the report and inputs together.
-
-## Recheck an archived Lean record
-
-Use `axiom-lean-recheck` with the original project, report and [reviewed claim binding](docs/COMMON_VERIFICATION_RECORD_0.1.md#offline-recheck). It checks the complete exported record locally without launching Lean. Pass `--reconstructed-challenge generated.lean` to compare a module generated from external data with the archived challenge byte for byte. The output separates consistency from the recorded proof outcome.
-
-## Comparing scientific outputs
-
-[Exact pairs](docs/COMMON_VERIFICATION_RECORD_0.1.md#exact-pairs) compares keyed bytes from two preserved outputs. It emits the same record format as the Lean adapter. Missing or duplicate observations block comparison. Exact disagreement leaves the cause open. The `axiom-exact-pairs` CLI produces and offline-rechecks both report and CVR directly from versioned keyed-byte JSON files; see the [portable comparison example](docs/COMMON_VERIFICATION_RECORD_0.1.md#portable-keyed-byte-comparison-and-offline-recheck).
-
-## Architecture direction
-
-- Agent and tool interfaces
-- Typed specification and intermediate representation
-- Verification orchestration
-- Pluggable proof backends (e.g. Lean, AnTT, Rocq, SMT solvers)
-- Evidence and reproducibility backends
-- A provenance-aware verification registry
-
-AXIOM aims to integrate existing verification systems rather than reimplement them.
-
-## Principles
-
-- Independent verification
-- Explicit assumptions and scope
-- Reproducible evidence
-- Honest, typed outcomes
-- Open interfaces and voluntary interoperability
-- No unsupported claims of universal verification
-
-## Status
-
-Early prototype. The project is not yet a mature or deployed verification service.
-
-See the specification and experiment documentation as they are added.
-
-## Reuse and contributions
-
-The project-wide license is pending. The [adoption register](docs/OPEN_SOURCE_ADOPTION.md) describes third-party tools and their respective scopes. Keep source code, fixtures, research data and quoted content separately attributed. Include the source revision, applicable terms and reproduction steps when contributing evidence.
+The project-wide license is pending. See the [open-source adoption register](docs/OPEN_SOURCE_ADOPTION.md) for incorporated tools and their respective scopes. Keep source code, fixtures, research data and quoted content separately attributed; include source revision, applicable terms and reproduction steps when contributing evidence.
