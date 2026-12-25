@@ -2,8 +2,8 @@
 
 `axiom-check` is an allowlisted local method router. It reuses existing checks,
 does not infer a method from a natural-language claim, and never invokes an
-arbitrary executable or a remote service. It currently supports only
-`validate-bundle` and `replay-exact`; other methods fail before checking artifacts.
+arbitrary executable or a remote service. It supports
+`validate-bundle`, `replay-exact` and `check-smt2`; other methods fail before checking artifacts.
 
 Install from checkout with `python -m pip install -e .`.
 
@@ -50,7 +50,7 @@ Exit 0 means the chosen check completed as specified; invalid inputs, an
 unsupported method, mismatched replay or unmet status expectation exit 2
 without a success envelope. The router writes only stdout; the backend
 artifacts and registries are not changed. The standalone interfaces are
-unchanged. Lean and Z3 have separate adapters, not routed methods here.
+unchanged. Lean has a separate adapter, not a routed method here.
 
 Consumers must verify original raw artifacts and independently review claim,
 statement and expected key scope; a schema-valid envelope alone does not
@@ -111,3 +111,38 @@ authentication/truth/promotion flags remain in force. This trusts the
 independently pinned artifacts and local AXIOM checkout, not the sender.
 It is an offline controlled-directory consumer, not a filesystem sandbox
 against an adversary concurrently rewriting parent directories.
+
+### Check a concrete SMT-LIB formula (optional Z3)
+
+Install the optional existing solver with `python -m pip install -e '.[z3]'`.
+The explicit third method accepts a single nonempty 1,000,000-byte maximum
+UTF-8 SMT-LIB assertion context, a separately reviewed raw SHA-256 pin,
+an explicit solver timeout in 1–60,000 milliseconds and expected status:
+
+```sh
+printf '(declare-const x Int) (assert (> x 4)) (assert (< x 0))\n' > contradiction.smt2
+pin=$(sha256sum contradiction.smt2 | cut -d' ' -f1)
+axiom-check check-smt2 contradiction.smt2 --input-sha256 "$pin" \
+  --timeout-ms 1000 --expect-status UNSAT
+```
+
+The existing allowlisted SMT adapter checks only the submitted formula.
+Unsupported commands (including query assumptions, state changes and solver
+options), excess size, depth >256 or lexical tokens >100,000, bad digest,
+missing dependency, malformed formula or unexpected status fail closed.
+The fixed Python worker's external deadline is solver timeout + 5 seconds,
+covering parsing and startup. A worker deadline failure is not UNKNOWN:
+it returns exit 2 without a success envelope. The solver's actual UNKNOWN
+is returned only with its reported reason and an explicit matching expectation.
+The worker suppresses model retrieval/output; no proof certificate is produced.
+It is not memory-isolated or sandboxed: use trusted controlled local inputs,
+not hostile multi-tenant requests. No network or arbitrary executable runs.
+
+The additive method-specific envelope records SAT/UNSAT/UNKNOWN, solver
+version, exact input digest/size, both time limits and expected status.
+UNSAT is not automatic proof of a natural-language claim. SAT is a
+counterexample only if the formula encodes the independently reviewed
+negation of the claim. Claim outcome remains null and proof/truth/promotion
+flags remain false. Timing-dependent solver results are deliberately not
+eligible for saved-envelope comparison; older consumers fail closed on
+the new method.
