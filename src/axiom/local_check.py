@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from jsonschema import ValidationError
+from jsonschema import Draft202012Validator, ValidationError
 
 from axiom import __version__
 from axiom.exact import digest
@@ -11,6 +11,7 @@ from axiom.exact_cli import CLAIM_KINDS, MAX_FILE_BYTES, _read_local, recheck
 from axiom.validate import BundleValidationError, SCHEMA_PATH, validate_bundle
 
 FORMAT = "AXIOM-LOCAL-CHECK/0.1"
+RESULT_SCHEMA = SCHEMA_PATH.with_name("local-check-0.1.schema.json")
 
 
 def envelope(method, status, provenance, result):
@@ -27,6 +28,28 @@ def envelope(method, status, provenance, result):
         "producer_authenticated": False,
         "canonical_promotion_authorized": False,
     }
+
+
+def validate_result_envelope(report):
+    """Check strict shape and internal digest consistency, not authenticity.
+
+    Standard JSON Schema cannot express equality between independent instance
+    locations. Consumers should call this helper as well as replaying their
+    independently pinned artifacts. It never authenticates the producer.
+    """
+    schema = json.loads(RESULT_SCHEMA.read_bytes())
+    Draft202012Validator(schema).validate(report)
+    hashes = {item["role"]: item["sha256"]
+              for item in report["provenance"]["inputs"]}
+    result = report["result"]
+    if report["method"] == "validate-bundle":
+        if hashes["bundle_manifest"] != result["manifest_sha256"]:
+            raise ValueError("manifest digest differs between result and provenance")
+        if result["evidence_files"] != len(result["verified_evidence_ids"]):
+            raise ValueError("verified evidence count differs from result IDs")
+    elif hashes["expected_keys"] != result["expected_keys_sha256"]:
+        raise ValueError("expected key manifest digest differs between result and provenance")
+    return report
 
 
 def check_bundle(bundle):
@@ -82,8 +105,9 @@ def main(argv=None):
     try:
         # Argparse rejects unknown methods before any artifact or backend runs.
         result = check_bundle(args.bundle) if args.method == "validate-bundle" else check_exact(args)
+        validate_result_envelope(result)
         serialized = json.dumps(result, indent=2, allow_nan=False)
-    except (OSError, ValueError, TypeError, ValidationError, BundleValidationError) as exc:
+    except (OSError, ValueError, TypeError, ValidationError, BundleValidationError, RecursionError) as exc:
         parser.error(f"local check failed: {exc}")
     print(serialized)
     return 0

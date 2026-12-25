@@ -95,3 +95,56 @@ class RouterTests(unittest.TestCase):
             result = cli("validate-bundle", folder)
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, "")
+
+    def test_strict_envelope_and_cross_field_digest_guard(self):
+        import copy
+        from jsonschema import ValidationError
+        from axiom.local_check import validate_result_envelope
+
+        result = json.loads(cli("validate-bundle", ROOT/"examples/minimal").stdout)
+        validate_result_envelope(result)
+        forged = copy.deepcopy(result)
+        forged["result"]["canonical_promotion_authorized"] = True
+        with self.assertRaises(ValidationError):
+            validate_result_envelope(forged)
+        forged = copy.deepcopy(result)
+        forged["result"]["manifest_sha256"] = "0"*64
+        # The standard schema cannot express cross-field equality.
+        Draft202012Validator(SCHEMA).validate(forged)
+        with self.assertRaisesRegex(ValueError, "manifest digest differs"):
+            validate_result_envelope(forged)
+        forged = copy.deepcopy(result)
+        forged["result"]["evidence_files"] = 9
+        with self.assertRaisesRegex(ValueError, "evidence count differs"):
+            validate_result_envelope(forged)
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)/"exact"
+            fixture = ROOT/"examples/exact-pairs"
+            common = [str(fixture/"reference.json"), str(fixture/"candidate.json"),
+                      "--statement", str(fixture/"statement.txt"), "--claim-id", "exact-fixture",
+                      "--expected-count", "2", "--expected-keys", str(fixture/"expected-keys.json")]
+            run = subprocess.run([sys.executable, "-m", "axiom.exact_cli", "run",
+                                  *common, "--output-dir", str(folder)], capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            actual = cli("replay-exact", *common, "--record", folder/"record.json",
+                         "--report", folder/"report.json")
+            self.assertEqual(actual.returncode, 0, actual.stderr)
+            replay = json.loads(actual.stdout)
+            validate_result_envelope(replay)
+            forged = copy.deepcopy(replay)
+            forged["result"]["claim_outcome"] = "PROVED"
+            with self.assertRaises(ValidationError):
+                validate_result_envelope(forged)
+            forged = copy.deepcopy(replay)
+            forged["result"]["expected_keys_sha256"] = "0"*64
+            with self.assertRaisesRegex(ValueError, "expected key manifest digest differs"):
+                validate_result_envelope(forged)
+
+    def test_deeply_nested_manifest_is_clean_cli_failure(self):
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            (folder/"bundle.json").write_text("["*10000+"0"+"]"*10000)
+            result = cli("validate-bundle", folder)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertEqual(result.stdout, "")
+            self.assertNotIn("Traceback", result.stderr)

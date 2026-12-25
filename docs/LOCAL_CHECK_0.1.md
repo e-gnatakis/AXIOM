@@ -57,3 +57,15 @@ statement and expected key scope; a schema-valid envelope alone does not
 authenticate the producer or authorize admission to a canonical registry.
 Run only on controlled local inputs. This is not a network service or a
 security sandbox.
+
+### Validate a received envelope
+
+For a parsed JSON envelope, call
+`axiom.local_check.validate_result_envelope(report)`. It enforces closed,
+method-specific result fields and cross-checks the repeated manifest or
+expected-key digest against its corresponding provenance entry. It also checks
+the validated evidence count against the returned evidence IDs. It raises on
+disagreement. Standard JSON Schema only checks shape and constraints; it
+cannot express cross-field instance equality. Neither the schema nor this
+helper proves that a fully fabricated but self-consistent envelope is genuine.
+Independently pin and inspect raw artifacts, and run the actual replay.
