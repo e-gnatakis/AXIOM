@@ -27,37 +27,66 @@ Each method has a specific scope. AXIOM does not replace scientific peer review 
 
 ## Quickstart
 
-Requires Python 3.10+ and a local checkout.
+Requires Python 3.10+ and a local checkout. Install the base package (including JSON Schema validation) once; all checks below run locally without a network service. Package installation may need internet access unless the dependencies and build tools are already installed or available in a local wheel cache. The examples use a POSIX shell and a fresh temporary directory.
 
 ```sh
 python -m pip install -e .
-axiom-validate examples/minimal
+axiom-check validate-bundle examples/minimal
 ```
 
-This checks the structure, references, safe evidence paths and SHA-256 digests of the example bundle. It does not execute proofs.
+The resulting JSON reports `VALIDATED` for the bundle structure, references and evidence SHA-256 integrity. It does not execute proofs.
 
 ### Compare and replay an actual example
 
 The included [exact-pairs fixture](examples/exact-pairs/) contains two keyed observations. One differs. The expected-key manifest specifies which observations must be present, independently of their values.
 
 ```sh
+work=$(mktemp -d)
 axiom-exact-pairs run \
   examples/exact-pairs/reference.json examples/exact-pairs/candidate.json \
   --statement examples/exact-pairs/statement.txt --claim-id exact-fixture \
   --expected-count 2 --expected-keys examples/exact-pairs/expected-keys.json \
-  --output-dir exact-output
+  --output-dir "$work/exact-output"
 
-axiom-exact-pairs recheck \
+axiom-check replay-exact \
   examples/exact-pairs/reference.json examples/exact-pairs/candidate.json \
   --statement examples/exact-pairs/statement.txt --claim-id exact-fixture \
   --expected-count 2 --expected-keys examples/exact-pairs/expected-keys.json \
-  --record exact-output/record.json --report exact-output/report.json \
+  --record "$work/exact-output/record.json" --report "$work/exact-output/report.json" \
   --expect-status REJECTED
 ```
 
-Use a new output directory. The run writes `record.json` and `report.json`. The expected report is one match, one mismatch, first difference `sample:b` and status `REJECTED`. The subsequent recheck succeeds with `consistent: true`, `expected_keyset_checked: true` and `recorded_status: REJECTED`. A successful replay of a rejection is not a successful equality claim.
+Use a new output directory. The run writes `record.json` and `report.json`. The expected report is one match, one mismatch, first difference `sample:b` and status `REJECTED`. The router recheck returns `CONSISTENT`, with nested `consistent: true`, `expected_keyset_checked: true` and `recorded_status: REJECTED`. A successful replay of a rejection is not a successful equality claim.
 
 See the [portable comparison and keyset binding contract](docs/COMMON_VERIFICATION_RECORD_0.1.md#portable-keyed-byte-comparison-and-offline-recheck).
+
+### Check a formula and independently replay its saved result (optional Z3)
+
+Install the optional solver. The example encodes an impossible pair of integer
+constraints; the expected answer is `UNSAT`. Inspect the formula and calculate
+its pin locally, rather than copying a digest from a received result.
+
+```sh
+python -m pip install -e '.[z3]'
+smt=$(mktemp -d)
+printf '(declare-const x Int) (assert (> x 4)) (assert (< x 0))\n' > "$smt/contradiction.smt2"
+pin=$(python -c 'import hashlib,sys; print(hashlib.sha256(open(sys.argv[1],"rb").read()).hexdigest())' "$smt/contradiction.smt2")
+version=$(python -c 'import z3; print(z3.get_version_string())')
+
+axiom-check check-smt2 "$smt/contradiction.smt2" --input-sha256 "$pin" \
+  --timeout-ms 1000 --expect-status UNSAT --expect-solver-version "$version" > "$smt/saved.json"
+
+axiom-check check-smt2 "$smt/contradiction.smt2" --input-sha256 "$pin" \
+  --timeout-ms 1000 --expect-status UNSAT --expect-solver-version "$version" \
+  --compare-envelope "$smt/saved.json"
+```
+
+The second command recomputes the solver result and checks every saved envelope
+field. For a received envelope, use an independently reviewed input pin,
+expected solver version, timeout and status; never derive these from the
+received JSON. A satisfiable formula can be checked the same way with
+`--expect-status SAT`. A saved `UNKNOWN` result is deliberately ineligible
+for replay. Matching results are not solver authentication or a proof certificate.
 
 ## What we have demonstrated
 
@@ -76,7 +105,20 @@ See the [bound-key replay handoff](https://github.com/e-gnatakis/LibraryOfAlexan
 
 ## Unified local entry point
 
-For a machine-readable, explicitly selected local check, run `axiom-check validate-bundle examples/minimal` or `axiom-check replay-exact` with the archived comparison inputs. The [local check contract 0.1](docs/LOCAL_CHECK_0.1.md) explains the two supported methods, their provenance envelope and fail-closed behavior. This is a local router, not an automatic proof engine.
+Choose the method explicitly. All three return a structured
+`AXIOM-LOCAL-CHECK/0.1` JSON envelope.
+
+| Method | Input and successful result |
+| --- | --- |
+| `axiom-check validate-bundle` | Claim bundle directory → `VALIDATED` integrity |
+| `axiom-check replay-exact` | Archived record, report, independently reviewed keyed inputs and expected keys → `CONSISTENT` replay |
+| `axiom-check check-smt2` | Pinned local SMT-LIB formula, explicit solver timeout and expected status → `SAT`, `UNSAT` or `UNKNOWN` |
+
+Both bundle and exact-pairs checks also support `--compare-envelope` with all
+independent artifact pins; SMT saved comparison requires the explicit solver
+version and a SAT/UNSAT expectation. See the [local check contract](docs/LOCAL_CHECK_0.1.md)
+and [result schema](src/axiom/schemas/local-check-0.1.schema.json) for exact arguments
+and fail-closed behavior. No method is inferred from a claim.
 
 ## Verification tools
 
@@ -84,11 +126,11 @@ For a machine-readable, explicitly selected local check, run `axiom-check valida
 | --- | --- | --- |
 | Claim validator | `axiom-validate` | Structure, references and evidence integrity; no theorem execution |
 | Exact pairs | `axiom-exact-pairs run`, `recheck` | Exact keyed-byte comparison, Common Verification Record (CVR), independently recomputed report |
-| Z3 SMT | `axiom.backends.z3.solve_smt2` | `SAT`, `UNSAT`, or `UNKNOWN` for one encoded assertion context |
+| Z3 SMT | `axiom-check check-smt2`, `axiom.backends.z3.solve_smt2` | `SAT`, `UNSAT`, or `UNKNOWN` for one encoded assertion context |
 | Lean comparator | `axiom-lean-verify` | `ACCEPTED`, `REJECTED`, or `INCONCLUSIVE` for the supplied challenge and solution under its policy |
 | Lean record exchange | `axiom-lean-export`, `axiom-lean-recheck` | Export a complete comparator execution and reconstruct the CVR from archived evidence |
 
-**Optional Z3:** install with `python -m pip install -e '.[z3]'`. A solver result concerns the submitted formula and assumptions, not an informal claim. Checking is bounded, but parsing and startup are not; isolate untrusted workloads. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
+**Optional Z3:** install with `python -m pip install -e '.[z3]'`. A solver result concerns the submitted formula and assumptions, not an informal claim. The CLI bounds input size (1 MB), nesting, lexical tokens and solver time; its worker deadline also covers parsing and startup. The standalone in-process Python adapter bounds solver checking, not startup/parsing. Neither is an OS memory/security sandbox; use controlled local inputs. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
 
 **Optional Lean:** requires Linux, bubblewrap, a non-root user, a clean workspace, a generated Lake manifest and the pinned Lean 4.37.0 toolchain. Lake's paranoid comparator uses the Lean kernel and additional checkers; the challenge, imports and permitted axioms must be reviewed. See [Lean Comparator Adapter 0.1](docs/LEAN_ADAPTER_0.1.md).
 
@@ -122,6 +164,11 @@ For exact-pairs automation specifically, exit code 0 means the comparison ran or
 | `ACCEPTED` | The named backend accepted the exact submitted subject under its recorded rules |
 | `REJECTED` | The backend explicitly rejected that subject |
 | `INCONCLUSIVE` | No reliable backend decision was obtained |
+| `SAT` | The encoded constraints have a satisfying assignment |
+| `UNSAT` | The solver reports that the exact encoded constraints have no satisfying assignment |
+| `UNKNOWN` | The solver did not decide within its configured conditions; inspect the reason |
+
+A `CONSISTENT` replay can carry a `REJECTED` comparison. Exit 0 means the explicitly requested check succeeded as specified, not that a scientific claim is true. SMT result agreement does not authenticate a solver build, machine or producer. An outer worker deadline is an error, not `UNKNOWN`.
 
 The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCED`, `PARTIALLY_VERIFIED`, `INCONCLUSIVE` and `UNSUPPORTED`. These are scoped claim-level declarations, not automatic mappings from a backend status. A rejected proof alone is not a counterexample; passing tests alone is not mathematical proof.
 
@@ -131,12 +178,13 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 
 - Versioned schemas and local validation with evidence digest checks.
 - Exact-pairs run/recheck, including reviewed expected-key manifests.
-- Optional bounded Z3 solver and sandboxed Lean comparator adapters.
+- Explicit local router for bundle, exact-pairs and bounded optional Z3 SMT checks; independently pinned saved-envelope rechecks (SAT/UNSAT only for SMT).
+- Separate sandboxed Lean comparator adapter.
 - Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
 **Still open**
 
-- Automatic method routing and broader verification backends such as AnTT and Rocq.
+- Broader verification backends such as AnTT and Rocq; method selection remains explicit.
 - Typed specification and intermediate representation, orchestration, and a production verification service.
 - Trusted producer authentication, independent scientific interpretation, and a general-purpose evidence registry.
 
