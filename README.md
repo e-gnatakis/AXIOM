@@ -74,6 +74,10 @@ This matters because AXIOM preserves disagreement rather than silently rounding 
 
 See the [bound-key replay handoff](https://github.com/e-gnatakis/LibraryOfAlexandriAI/blob/9551c6dd30ebd4df75df62bf25d87c44bd6f7ba7/experiments/exp019-replay/bound-key-handoff.json) for the recorded evidence and digests.
 
+## Unified local entry point
+
+For a machine-readable, explicitly selected local check, run `axiom-check validate-bundle examples/minimal` or `axiom-check replay-exact` with the archived comparison inputs. The [local check contract 0.1](docs/LOCAL_CHECK_0.1.md) explains the two supported methods, their provenance envelope and fail-closed behavior. This is a local router, not an automatic proof engine.
+
 ## Verification tools
 
 | Tool | Interface | Returned evidence and scope |

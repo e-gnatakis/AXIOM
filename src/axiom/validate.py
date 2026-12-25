@@ -9,7 +9,7 @@ import argparse
 import hashlib
 import json
 import sys
-from axiom.timestamps import parse_timestamp
+from axiom.timestamps import parse_timestamp, timestamp_order_key
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -29,12 +29,22 @@ def _unique_fields(pairs):
     return obj
 
 
-def _load_json(path: Path) -> Any:
+def _read_json(path: Path, max_bytes: int | None = None) -> tuple[Any, bytes]:
     try:
-        with path.open("r", encoding="utf-8") as handle:
-            return json.load(handle, object_pairs_hook=_unique_fields)
+        if max_bytes is None:
+            raw = path.read_bytes()
+        else:
+            with path.open("rb") as stream:
+                raw = stream.read(max_bytes + 1)
+            if len(raw) > max_bytes:
+                raise BundleValidationError("bundle manifest exceeds local file size limit")
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_fields), raw
     except (OSError, ValueError) as exc:
         raise BundleValidationError(f"cannot read JSON file {path}: {exc}") from exc
+
+
+def _load_json(path: Path) -> Any:
+    return _read_json(path)[0]
 
 
 def _schema_errors(bundle: Any, schema_path: Path) -> list[str]:
@@ -79,13 +89,15 @@ def _safe_evidence_file(root: Path, relative_path: str) -> Path:
     return resolved
 
 
-def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[str, Any]:
+def validate_bundle(bundle_path: Path, schema_path: Path | None = None, *,
+                    include_manifest_digest: bool = False,
+                    max_manifest_bytes: int | None = None) -> dict[str, Any]:
     """Validate a bundle directory and return an auditable summary."""
     bundle_path = bundle_path.resolve(strict=True)
     if not bundle_path.is_dir():
         raise BundleValidationError("bundle path must be a directory")
     manifest_path = bundle_path / "bundle.json"
-    bundle = _load_json(manifest_path)
+    bundle, manifest_bytes = _read_json(manifest_path, max_manifest_bytes)
     # A caller-supplied schema may constrain the contract, never relax it.
     errors = _schema_errors(bundle, SCHEMA_PATH)
     if not errors and schema_path and schema_path != SCHEMA_PATH:
@@ -154,8 +166,8 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
             if evidence_by_id[ref]["sha256"] == hashlib.sha256(b"").hexdigest():
                 raise BundleValidationError("empty refutation evidence")
         try:
-            start = parse_timestamp(verification["started_at"])
-            end = parse_timestamp(verification["completed_at"])
+            start = timestamp_order_key(verification["started_at"])
+            end = timestamp_order_key(verification["completed_at"])
         except ValueError as exc:
             raise BundleValidationError(
                 f"verification {verification['verification_id']} contains an invalid date-time"
@@ -165,7 +177,7 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
                 f"verification {verification['verification_id']} completes before it starts"
             )
 
-    return {
+    result = {
         "valid": True,
         "format": bundle["format"],
         "bundle_id": bundle["bundle_id"],
@@ -177,6 +189,9 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None) -> dict[
         "proofs_executed": False,
         "truth_established": False,
     }
+    if include_manifest_digest:
+        result["manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:

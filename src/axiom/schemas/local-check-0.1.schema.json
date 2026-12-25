@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM local check 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "method", "status", "producer", "provenance", "result", "claim_outcome", "proofs_executed", "truth_established", "producer_authenticated", "canonical_promotion_authorized"],
+  "properties": {
+    "format": {"const": "AXIOM-LOCAL-CHECK/0.1"},
+    "method": {"enum": ["validate-bundle", "replay-exact"]},
+    "status": {"enum": ["VALIDATED", "CONSISTENT"]},
+    "producer": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {"name": {"const": "AXIOM"}, "version": {"type": "string", "minLength": 1}}
+    },
+    "provenance": {
+      "type": "object", "additionalProperties": false,
+      "required": ["backend", "inputs"],
+      "properties": {
+        "backend": {"enum": ["AXIOM claim bundle validator", "AXIOM exact-pairs recheck"]},
+        "inputs": {
+          "type": "array", "minItems": 2, "uniqueItems": true,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["role", "sha256"],
+            "properties": {
+              "role": {"enum": ["bundle_manifest", "schema", "reference", "candidate", "statement", "expected_keys", "record", "report"]},
+              "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+            }
+          }
+        }
+      }
+    },
+    "result": {"type": "object"},
+    "claim_outcome": {"type": "null"},
+    "proofs_executed": {"const": false},
+    "truth_established": {"const": false},
+    "producer_authenticated": {"const": false},
+    "canonical_promotion_authorized": {"const": false}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"method": {"const": "validate-bundle"}}},
+      "then": {
+        "properties": {
+          "status": {"const": "VALIDATED"},
+          "provenance": {"properties": {"backend": {"const": "AXIOM claim bundle validator"}, "inputs": {"minItems": 2, "maxItems": 2, "prefixItems": [{"properties": {"role": {"const": "bundle_manifest"}}}, {"properties": {"role": {"const": "schema"}}}]}}},
+          "result": {"required": ["valid", "bundle_id", "manifest_sha256", "proofs_executed", "truth_established"], "properties": {"valid": {"const": true}, "bundle_id": {"type": "string"}, "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "proofs_executed": {"const": false}, "truth_established": {"const": false}}}
+        }
+      },
+      "else": {
+        "properties": {
+          "status": {"const": "CONSISTENT"},
+          "provenance": {"properties": {"backend": {"const": "AXIOM exact-pairs recheck"}, "inputs": {"minItems": 6, "maxItems": 6, "prefixItems": [{"properties": {"role": {"const": "reference"}}}, {"properties": {"role": {"const": "candidate"}}}, {"properties": {"role": {"const": "statement"}}}, {"properties": {"role": {"const": "expected_keys"}}}, {"properties": {"role": {"const": "record"}}}, {"properties": {"role": {"const": "report"}}}]}}},
+          "result": {"required": ["consistent", "record_id", "recorded_status", "comparison_recomputed", "expected_keyset_checked", "expected_keys_sha256", "truth_established", "proofs_executed", "producer_authenticated"], "properties": {"consistent": {"const": true}, "record_id": {"type": "string"}, "recorded_status": {"enum": ["ACCEPTED", "REJECTED"]}, "comparison_recomputed": {"const": true}, "expected_keyset_checked": {"const": true}, "expected_keys_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}, "truth_established": {"const": false}, "proofs_executed": {"const": false}, "producer_authenticated": {"const": false}}}
+        }
+      }
+    }
+  ]
+}
