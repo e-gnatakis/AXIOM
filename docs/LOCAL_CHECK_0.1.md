@@ -143,6 +143,38 @@ version, exact input digest/size, both time limits and expected status.
 UNSAT is not automatic proof of a natural-language claim. SAT is a
 counterexample only if the formula encodes the independently reviewed
 negation of the claim. Claim outcome remains null and proof/truth/promotion
-flags remain false. Timing-dependent solver results are deliberately not
-eligible for saved-envelope comparison; older consumers fail closed on
-the new method.
+flags remain false. Only SAT/UNSAT results are eligible for saved-envelope comparison under
+independently supplied settings; UNKNOWN remains an observation. Older
+consumers fail closed on unsupported methods.
+
+### Recheck a saved SMT result (SAT or UNSAT only)
+
+Use the original trusted SMT-LIB file, its independently reviewed SHA-256,
+expected solver version, solver timeout and expected SAT/UNSAT status.
+The saved envelope cannot supply these settings. Example with the optional
+Z3 4.16.0 solver and the contradiction example above:
+
+```sh
+axiom-check check-smt2 contradiction.smt2 --input-sha256 "$pin" \
+  --timeout-ms 1000 --expect-status UNSAT --expect-solver-version 4.16.0 > saved-smt.json
+axiom-check check-smt2 contradiction.smt2 --input-sha256 "$pin" \
+  --timeout-ms 1000 --expect-status UNSAT --expect-solver-version 4.16.0 \
+  --compare-envelope saved-smt.json
+```
+
+The version option compares the actual worker's reported solver version.
+The replay first validates the saved JSON and its declared metadata against
+the independent settings, then reruns the same bounded worker and requires
+canonical equality of **every** envelope field. Exit 0 means matching local
+results, not an authenticated solver, proof certificate or scientific claim.
+The same solver version and timeout do not attest a particular binary, OS,
+CPU, dependency set or available resources. Solver decisions can vary with
+those conditions; a runtime UNKNOWN or any different result fails closed
+with exit 2 and no success envelope. A saved UNKNOWN is not eligible even
+if the reason happens to repeat. To observe UNKNOWN, use the ordinary
+check without comparison.
+
+Malformed or duplicate JSON, unsafe local files, wrong input/digest,
+missing optional dependency, changed version, timeout, nonmatching saved
+metadata or result, and worker deadline failures all reject rather than
+trusting the received result. No proof, truth or promotion flags change.
