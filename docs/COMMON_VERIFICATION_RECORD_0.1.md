@@ -240,3 +240,44 @@ raw-data transformation that created those files. That pipeline, sampling
 design, source independence and coordinated substitution require separate
 verification. Run on controlled local inputs; this is not a hostile-input
 multitenant service.
+
+### Bind the expected sampling keyset
+
+Equal counts and pairwise alignment alone do not ensure that the *intended*
+observations were compared. Both sources could omit the same observation and
+substitute another while retaining their count and alignment. To detect that
+failure mode, prepare a separately reviewed manifest of all expected keys
+from the comparison design (not from the two untrusted projected files):
+
+```json
+{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["sample:a","sample:b"]}
+```
+
+Pass `--expected-keys examples/exact-pairs/expected-keys.json` to **both**
+the run and recheck commands above. Both input keysets must exactly match the
+manifest, and its length must equal the independently specified
+`--expected-count`. The manifest must be a versioned object with exactly
+these two fields and a nonempty array of unique nonblank UTF-8 string keys;
+duplicate members, duplicate keys and unknown formats are rejected.
+
+The manifest's exact raw bytes are bound by an additional CVR configuration
+entry, `{"path":"expected-keys.json","sha256":"..."}`, so a differently
+serialized manifest (even with identical membership) or omitting the
+manifest on recheck fails record reconstruction. No CVR schema revision is
+needed. The report still describes the deterministic byte comparison and
+does not change solely because a manifest is present.
+
+The read-only recheck JSON output exposes
+`expected_keyset_checked` (boolean) and `expected_keys_sha256` (digest or
+null). A Library candidate consumer requiring a reviewed sampling design
+should require `consistent: true`, `comparison_recomputed: true`,
+`expected_keyset_checked: true`, the independently expected manifest digest,
+and the appropriate recorded status. The reviewed claim, statement and count
+must still be supplied separately. Unbound older CLI records are compatible:
+without a manifest, the recheck can succeed, but `expected_keyset_checked`
+is false and `expected_keys_sha256` is null. Do not equate that outcome with
+a sample-design-verified comparison.
+
+A manifest cannot establish data provenance, sampling independence, scientific
+validity or correctness of the original data transformation. It only
+constrains which keyed observations were included in this replay.

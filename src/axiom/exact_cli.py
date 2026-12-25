@@ -11,6 +11,7 @@ from axiom.exact import SCHEMA, digest, encoded, run
 from axiom.timestamps import parse_timestamp
 
 FORMAT = "AXIOM-KEYED-BYTES/0.1"
+KEYS_FORMAT = "AXIOM-EXPECTED-KEYS/0.1"
 PROJECTION = b"AXIOM-KEYED-BYTES/0.1: unique nonempty string keys; lowercase nonempty even-length hex decoded to bytes; no normalization"
 MAX_FILE_BYTES = 16 * 1024 * 1024
 CLAIM_KINDS = ("axiom_claim", "library_entity", "uri")
@@ -60,23 +61,58 @@ def parse_rows(raw):
     return result
 
 
+def parse_expected_keys(raw):
+    """Parse a separately reviewed, non-executable comparison-design artifact."""
+    document = load_json(raw)
+    if (not isinstance(document, dict) or set(document) != {"format", "keys"}
+            or document["format"] != KEYS_FORMAT or not isinstance(document["keys"], list)):
+        raise ValueError("expected AXIOM-EXPECTED-KEYS/0.1 with a keys array")
+    keys = set()
+    for key in document["keys"]:
+        if not isinstance(key, str) or not key.strip() or key in keys:
+            raise ValueError("expected unique nonempty manifest keys")
+        key.encode("utf-8")
+        keys.add(key)
+    if not keys:
+        raise ValueError("expected a nonempty key manifest")
+    return keys
+
+
 def execute(reference_bytes, candidate_bytes, *, expected_count, statement, claim_id,
-            claim_kind="axiom_claim", source_commit=None):
+            claim_kind="axiom_claim", source_commit=None, expected_keys_bytes=None):
     """Bind the inferred keyed projections to their exact archived file bytes."""
     if len(statement) > MAX_FILE_BYTES:
         raise ValueError("statement exceeds local file size limit")
     if claim_kind not in CLAIM_KINDS:
         raise ValueError("unsupported claim reference kind")
-    return run(parse_rows(reference_bytes), parse_rows(candidate_bytes),
-               expected_count=expected_count, statement=statement, claim_id=claim_id,
-               projection=PROJECTION, reference_bytes=reference_bytes,
-               candidate_bytes=candidate_bytes, claim_kind=claim_kind,
-               source_commit=source_commit)
+    left, right = parse_rows(reference_bytes), parse_rows(candidate_bytes)
+    if expected_keys_bytes is not None:
+        keys = parse_expected_keys(expected_keys_bytes)
+        if len(keys) != expected_count:
+            raise ValueError("key manifest differs from expected observation count")
+        if {key for key, _ in left} != keys or {key for key, _ in right} != keys:
+            raise ValueError("observations differ from expected key manifest")
+    record, report = run(left, right, expected_count=expected_count, statement=statement,
+                         claim_id=claim_id, projection=PROJECTION,
+                         reference_bytes=reference_bytes, candidate_bytes=candidate_bytes,
+                         claim_kind=claim_kind, source_commit=source_commit)
+    if expected_keys_bytes is not None:
+        # Keep the CVR schema and exact report format compatible with unbound
+        # records. The additional configuration binds the reviewed raw bytes.
+        record["verification"]["configuration"].append({
+            "path": "expected-keys.json", "sha256": digest(expected_keys_bytes)})
+        record["trust_assumptions"].append(
+            "The supplied expected-key manifest requires separate review of sample design.")
+        del record["record_id"]
+        record["record_id"] = "cvr:exact:" + digest(encoded(record))
+        Draft202012Validator(json.loads(SCHEMA.read_bytes())).validate(record)
+    return record, report
 
 
 def recheck(record_bytes, report_bytes, reference_bytes, candidate_bytes, *,
             expected_count, statement, claim_id, claim_kind="axiom_claim",
-            source_commit=None, report_sha256=None, expect_status=None):
+            source_commit=None, report_sha256=None, expect_status=None,
+            expected_keys_bytes=None):
     """Independently recompute the comparison; recorded times are not authenticated."""
     record = load_json(record_bytes)
     Draft202012Validator(json.loads(SCHEMA.read_bytes())).validate(record)
@@ -85,7 +121,7 @@ def recheck(record_bytes, report_bytes, reference_bytes, candidate_bytes, *,
     expected, computed_report = execute(
         reference_bytes, candidate_bytes, expected_count=expected_count,
         statement=statement, claim_id=claim_id, claim_kind=claim_kind,
-        source_commit=source_commit)
+        source_commit=source_commit, expected_keys_bytes=expected_keys_bytes)
     if report_bytes != computed_report:
         raise ValueError("report differs from recomputed exact comparison")
     # Time fields are historical claims: validate consistency, do not pretend
@@ -110,6 +146,9 @@ def recheck(record_bytes, report_bytes, reference_bytes, candidate_bytes, *,
         "claim_id": claim_id,
         "recorded_status": status,
         "comparison_recomputed": True,
+        "expected_keyset_checked": expected_keys_bytes is not None,
+        "expected_keys_sha256": (digest(expected_keys_bytes)
+                                 if expected_keys_bytes is not None else None),
         "external_report_digest_checked": report_sha256 is not None,
         "source_commit_field_checked": source_commit is not None,
         "proofs_executed": False,
@@ -141,6 +180,8 @@ def main(argv=None):
         sub.add_argument("--claim-kind", choices=CLAIM_KINDS, default="axiom_claim")
         sub.add_argument("--expected-count", type=int, required=True,
                          help="independently known comparison count")
+        sub.add_argument("--expected-keys", type=Path,
+                         help="separately reviewed AXIOM-EXPECTED-KEYS/0.1 artifact; required for recheck of bound records")
         sub.add_argument("--source-commit",
                          help="declared producer revision; use a separately trusted value on recheck")
     run_parser = commands.choices["run"]
@@ -156,14 +197,17 @@ def main(argv=None):
         left, right = _read_local(args.reference), _read_local(args.candidate)
         options = dict(statement=_read_local(args.statement), claim_id=args.claim_id,
                        claim_kind=args.claim_kind, expected_count=args.expected_count,
-                       source_commit=args.source_commit)
+                       source_commit=args.source_commit,
+                       expected_keys_bytes=(_read_local(args.expected_keys)
+                                            if args.expected_keys is not None else None))
         if args.command == "run":
             record, report = execute(left, right, **options)
             args.output_dir.mkdir(exist_ok=False)
             (args.output_dir / "report.json").write_bytes(report)
             (args.output_dir / "record.json").write_bytes(encoded(record))
             print(json.dumps({"record_id": record["record_id"],
-                              "status": record["verification"]["status"]}))
+                              "status": record["verification"]["status"],
+                              "expected_keyset_checked": args.expected_keys is not None}))
         else:
             result = recheck(_read_local(args.record), _read_local(args.report), left, right,
                              report_sha256=args.report_sha256,

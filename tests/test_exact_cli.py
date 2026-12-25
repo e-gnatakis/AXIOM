@@ -121,3 +121,77 @@ class ExactCliTests(unittest.TestCase):
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, "")
             self.assertFalse((root/"bad").exists())
+
+    def test_expected_keyset_blocks_coordinated_substitution(self):
+        manifest = b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a","b"]}'
+        substituted = payload([("a", "0000"), ("c", "80")])
+        # Count and pair alignment alone cannot detect coordinated omission.
+        record, report = execute(substituted, substituted, **self.options)
+        self.assertEqual(record["verification"]["status"], "ACCEPTED")
+        no_manifest = recheck(encoded(record), report, substituted, substituted,
+                              **self.options)
+        self.assertFalse(no_manifest["expected_keyset_checked"])
+        self.assertIsNone(no_manifest["expected_keys_sha256"])
+        with self.assertRaisesRegex(ValueError, "expected key manifest"):
+            execute(substituted, substituted, expected_keys_bytes=manifest,
+                    **self.options)
+        with self.assertRaisesRegex(ValueError, "expected key manifest"):
+            recheck(encoded(record), report, substituted, substituted,
+                    expected_keys_bytes=manifest, **self.options)
+
+    def test_manifest_binds_exact_bytes_and_requires_replay(self):
+        manifest = b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["b","a"]}'
+        record, report = execute(self.left, self.same, expected_keys_bytes=manifest,
+                                 **self.options)
+        config = record["verification"]["configuration"]
+        self.assertEqual(config[-1], {"path": "expected-keys.json", "sha256": digest(manifest)})
+        result = recheck(encoded(record), report, self.left, self.same,
+                         expected_keys_bytes=manifest, **self.options)
+        self.assertTrue(result["expected_keyset_checked"])
+        self.assertEqual(result["expected_keys_sha256"], digest(manifest))
+        self.assertFalse(result["truth_established"])
+        for wrong in (None, manifest + b"\n",
+                      b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a","b"]}'):
+            with self.subTest(wrong=wrong), self.assertRaisesRegex(ValueError, "reconstructed exact export"):
+                recheck(encoded(record), report, self.left, self.same,
+                        expected_keys_bytes=wrong, **self.options)
+
+    def test_malformed_expected_keys_fail_closed(self):
+        malformed = (
+            b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":[]}',
+            b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a"]}',
+            b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a","a"]}',
+            b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a",true]}',
+            b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a"," "]}',
+            b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a","\\ud800"]}',
+            b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a","b"],"keys":["a","b"]}',
+            b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a","b"],"sample":"unknown"}',
+            b'{"format":"future","keys":["a","b"]}',
+        )
+        for raw in malformed:
+            with self.subTest(raw=raw), self.assertRaises(ValueError):
+                execute(self.left, self.same, expected_keys_bytes=raw, **self.options)
+
+    def test_bound_cli_reports_key_manifest_and_rejects_missing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root/"left").write_bytes(self.left)
+            (root/"right").write_bytes(self.same)
+            (root/"statement").write_bytes(self.options["statement"])
+            manifest = b'{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["a","b"]}'
+            (root/"keys").write_bytes(manifest)
+            args = ["left", "right", "--statement", "statement",
+                    "--claim-id", "fixture", "--expected-count", "2"]
+            def cli(*parts):
+                return subprocess.run([sys.executable, "-m", "axiom.exact_cli", *parts],
+                                      cwd=root, capture_output=True, text=True)
+            result = cli("run", *args, "--expected-keys", "keys", "--output-dir", "out")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertTrue(json.loads(result.stdout)["expected_keyset_checked"])
+            replay = ["--record", "out/record.json", "--report", "out/report.json"]
+            result = cli("recheck", *args, *replay, "--expected-keys", "keys")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(json.loads(result.stdout)["expected_keys_sha256"], digest(manifest))
+            result = cli("recheck", *args, *replay)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, "")
