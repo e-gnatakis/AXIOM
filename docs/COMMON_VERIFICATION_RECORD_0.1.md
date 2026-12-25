@@ -181,3 +181,62 @@ ASCII JSON with no trailing newline. Each projection digest covers a JSON
 object mapping keys to lowercase hex values with the same encoding. The
 record ID hashes the entire record excluding its own ID, including execution
 timestamps. Compare report digests across runs rather than expecting equal IDs.
+
+### Portable keyed-byte comparison and offline recheck
+
+The optional `axiom-exact-pairs` CLI makes a restricted form of the exact
+pairs API reproducible. It parses the following versioned JSON input directly:
+
+```json
+{"format":"AXIOM-KEYED-BYTES/0.1","rows":[{"key":"sample:a","hex":"0102"},{"key":"sample:b","hex":"80"}]}
+```
+
+The two files each contain unique, nonempty string keys and nonempty,
+lowercase, even-length hex strings. Order is irrelevant; there is no
+normalization, numerical coercion, tolerance or executable mapping. Duplicate
+JSON members, unknown fields, duplicate observation keys, missing or extra
+observations and mismatched key sets fail closed without a verdict. The CLI
+accepts local regular files up to 16 MiB each. Explicit expected count,
+claim reference and independently reviewed statement bytes are caller inputs.
+
+```sh
+axiom-exact-pairs run examples/exact-pairs/reference.json examples/exact-pairs/candidate.json \
+  --statement examples/exact-pairs/statement.txt --claim-id exact-fixture \
+  --expected-count 2 --output-dir exact-output
+
+axiom-exact-pairs recheck examples/exact-pairs/reference.json examples/exact-pairs/candidate.json \
+  --statement examples/exact-pairs/statement.txt --claim-id exact-fixture \
+  --expected-count 2 --record exact-output/record.json --report exact-output/report.json \
+  --expect-status REJECTED
+```
+
+The new output directory must not already exist. Keep both generated files
+and all three original input files. The deterministic report is written as
+exact canonical UTF-8 bytes with no trailing newline. A valid comparison
+including a mismatch exits with code 0; a malformed input, recheck mismatch
+or failed status expectation exits with code 2 and no JSON result on stdout.
+Inspect the recorded backend status separately.
+
+Recheck regenerates the keyed projections independently from the archived
+bytes, recomputes the report and entire CVR, including the record ID, and
+validates that the recorded times are ordered and the creation time equals
+completion. The run timestamps are historical claims; recheck does not verify
+when the original execution occurred. It compares all fields, not just
+hashes, so editing the report and recomputing its record hash cannot turn
+a mismatched pair into an accepted comparison. This command supports the
+fixed keyed-byte format, not arbitrary caller-defined projection recipes in
+older Python API records.
+
+Use `--claim-kind library_entity` for a separately reviewed Library claim
+reference (or `uri` for a stable URI). A Library consumer could call recheck
+before recording an execution as a candidate, using its own reviewed claim
+ID, original statement bytes, and expected count. It must not infer claim-level
+proof, automatic registry promotion or scientific truth. Use
+`--source-commit` with an independently known producer revision to check
+records that declare a revision, and `--report-sha256` for an external
+report pin. These are consistency checks, not producer authentication.
+The CLI recomputes the supplied keyed-byte projection, not the upstream
+raw-data transformation that created those files. That pipeline, sampling
+design, source independence and coordinated substitution require separate
+verification. Run on controlled local inputs; this is not a hostile-input
+multitenant service.
