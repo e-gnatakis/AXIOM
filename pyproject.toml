@@ -18,6 +18,7 @@ axiom-validate = "axiom.validate:main"
 axiom-lean-verify = "axiom.backends.lean:main"
 axiom-lean-recheck = "axiom.lean_recheck:main"
 axiom-lean-export = "axiom.lean_record:main"
+axiom-exact-pairs = "axiom.exact_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

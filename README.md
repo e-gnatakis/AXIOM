@@ -75,7 +75,7 @@ Use `axiom-lean-recheck` with the original project, report and [reviewed claim b
 
 ## Comparing scientific outputs
 
-[Exact pairs](docs/COMMON_VERIFICATION_RECORD_0.1.md#exact-pairs) compares keyed bytes from two preserved outputs. It emits the same record format as the Lean adapter. Missing or duplicate observations block comparison. Exact disagreement leaves the cause open.
+[Exact pairs](docs/COMMON_VERIFICATION_RECORD_0.1.md#exact-pairs) compares keyed bytes from two preserved outputs. It emits the same record format as the Lean adapter. Missing or duplicate observations block comparison. Exact disagreement leaves the cause open. The `axiom-exact-pairs` CLI produces and offline-rechecks both report and CVR directly from versioned keyed-byte JSON files; see the [portable comparison example](docs/COMMON_VERIFICATION_RECORD_0.1.md#portable-keyed-byte-comparison-and-offline-recheck).
 
 ## Architecture direction
 

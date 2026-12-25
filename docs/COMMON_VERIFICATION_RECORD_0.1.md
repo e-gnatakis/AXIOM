@@ -181,3 +181,107 @@ ASCII JSON with no trailing newline. Each projection digest covers a JSON
 object mapping keys to lowercase hex values with the same encoding. The
 record ID hashes the entire record excluding its own ID, including execution
 timestamps. Compare report digests across runs rather than expecting equal IDs.
+
+### Portable keyed-byte comparison and offline recheck
+
+The optional `axiom-exact-pairs` CLI makes a restricted form of the exact
+pairs API reproducible. It parses the following versioned JSON input directly:
+
+```json
+{"format":"AXIOM-KEYED-BYTES/0.1","rows":[{"key":"sample:a","hex":"0102"},{"key":"sample:b","hex":"80"}]}
+```
+
+The two files each contain unique, nonempty string keys and nonempty,
+lowercase, even-length hex strings. Order is irrelevant; there is no
+normalization, numerical coercion, tolerance or executable mapping. Duplicate
+JSON members, unknown fields, duplicate observation keys, missing or extra
+observations and mismatched key sets fail closed without a verdict. The CLI
+accepts local regular files up to 16 MiB each. Generated record and report
+bytes must also fit that limit; oversized outputs fail before the output
+directory is created, so the CLI never creates an inherently unreplayable
+archive because of JSON escaping. Explicit expected count,
+claim reference and independently reviewed statement bytes are caller inputs.
+
+```sh
+axiom-exact-pairs run examples/exact-pairs/reference.json examples/exact-pairs/candidate.json \
+  --statement examples/exact-pairs/statement.txt --claim-id exact-fixture \
+  --expected-count 2 --output-dir exact-output
+
+axiom-exact-pairs recheck examples/exact-pairs/reference.json examples/exact-pairs/candidate.json \
+  --statement examples/exact-pairs/statement.txt --claim-id exact-fixture \
+  --expected-count 2 --record exact-output/record.json --report exact-output/report.json \
+  --expect-status REJECTED
+```
+
+The new output directory must not already exist. Keep both generated files
+and all three original input files. The deterministic report is written as
+exact canonical UTF-8 bytes with no trailing newline. A valid comparison
+including a mismatch exits with code 0; a malformed input, recheck mismatch
+or failed status expectation exits with code 2 and no JSON result on stdout.
+Inspect the recorded backend status separately.
+
+Recheck regenerates the keyed projections independently from the archived
+bytes, recomputes the report and entire CVR, including the record ID, and
+validates exact chronological ordering of the recorded times, including
+submicrosecond fractions and UTC offsets, and that creation time equals
+completion. The run timestamps are historical claims; recheck does not verify
+when the original execution occurred. It compares all fields, not just
+hashes, so editing the report and recomputing its record hash cannot turn
+a mismatched pair into an accepted comparison. This command supports the
+fixed keyed-byte format, not arbitrary caller-defined projection recipes in
+older Python API records.
+
+Use `--claim-kind library_entity` for a separately reviewed Library claim
+reference (or `uri` for a stable URI). A Library consumer could call recheck
+before recording an execution as a candidate, using its own reviewed claim
+ID, original statement bytes, and expected count. It must not infer claim-level
+proof, automatic registry promotion or scientific truth. Use
+`--source-commit` with an independently known producer revision to check
+records that declare a revision, and `--report-sha256` for an external
+report pin. These are consistency checks, not producer authentication.
+The CLI recomputes the supplied keyed-byte projection, not the upstream
+raw-data transformation that created those files. That pipeline, sampling
+design, source independence and coordinated substitution require separate
+verification. Run on controlled local inputs; this is not a hostile-input
+multitenant service.
+
+### Bind the expected sampling keyset
+
+Equal counts and pairwise alignment alone do not ensure that the *intended*
+observations were compared. Both sources could omit the same observation and
+substitute another while retaining their count and alignment. To detect that
+failure mode, prepare a separately reviewed manifest of all expected keys
+from the comparison design (not from the two untrusted projected files):
+
+```json
+{"format":"AXIOM-EXPECTED-KEYS/0.1","keys":["sample:a","sample:b"]}
+```
+
+Pass `--expected-keys examples/exact-pairs/expected-keys.json` to **both**
+the run and recheck commands above. Both input keysets must exactly match the
+manifest, and its length must equal the independently specified
+`--expected-count`. The manifest must be a versioned object with exactly
+these two fields and a nonempty array of unique nonblank UTF-8 string keys;
+duplicate members, duplicate keys and unknown formats are rejected.
+
+The manifest's exact raw bytes are bound by an additional CVR configuration
+entry, `{"path":"expected-keys.json","sha256":"..."}`, so a differently
+serialized manifest (even with identical membership) or omitting the
+manifest on recheck fails record reconstruction. No CVR schema revision is
+needed. The report still describes the deterministic byte comparison and
+does not change solely because a manifest is present.
+
+The read-only recheck JSON output exposes
+`expected_keyset_checked` (boolean) and `expected_keys_sha256` (digest or
+null). A Library candidate consumer requiring a reviewed sampling design
+should require `consistent: true`, `comparison_recomputed: true`,
+`expected_keyset_checked: true`, the independently expected manifest digest,
+and the appropriate recorded status. The reviewed claim, statement and count
+must still be supplied separately. Unbound older CLI records are compatible:
+without a manifest, the recheck can succeed, but `expected_keyset_checked`
+is false and `expected_keys_sha256` is null. Do not equate that outcome with
+a sample-design-verified comparison.
+
+A manifest cannot establish data provenance, sampling independence, scientific
+validity or correctness of the original data transformation. It only
+constrains which keyed observations were included in this replay.
