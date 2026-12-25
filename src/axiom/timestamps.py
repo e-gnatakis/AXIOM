@@ -12,3 +12,16 @@ def parse_timestamp(value: str) -> datetime:
     if not isinstance(value, str) or not _TIMESTAMP.fullmatch(value):
         raise ValueError("expected an ISO date-time with a UTC offset")
     return datetime.fromisoformat(value.upper().replace("Z", "+00:00"))
+
+
+def timestamp_order_key(value: str) -> tuple[datetime, str]:
+    """Order offset-aware timestamps without rounding/truncating fractions.
+
+    datetime.fromisoformat truncates fractional seconds beyond six digits.
+    Compare the validated whole second and the original fractional digit
+    string instead. Trimming trailing zeros makes equivalent decimals equal;
+    lexicographic order otherwise gives their exact numeric fractional order.
+    """
+    parsed = parse_timestamp(value)
+    fraction = re.search(r"\.([0-9]+)", value)
+    return parsed.replace(microsecond=0), (fraction[1].rstrip("0") if fraction else "")

@@ -8,7 +8,7 @@ import stat
 from jsonschema import Draft202012Validator, ValidationError
 
 from axiom.exact import SCHEMA, digest, encoded, run
-from axiom.timestamps import parse_timestamp
+from axiom.timestamps import timestamp_order_key
 
 FORMAT = "AXIOM-KEYED-BYTES/0.1"
 KEYS_FORMAT = "AXIOM-EXPECTED-KEYS/0.1"
@@ -106,6 +106,13 @@ def execute(reference_bytes, candidate_bytes, *, expected_count, statement, clai
         del record["record_id"]
         record["record_id"] = "cvr:exact:" + digest(encoded(record))
         Draft202012Validator(json.loads(SCHEMA.read_bytes())).validate(record)
+    # Even small UTF-8 inputs can expand substantially when their keys are
+    # escaped in the deterministic ASCII JSON report/record. Never produce
+    # an archive that this CLI's own bounded replay cannot read.
+    if len(report) > MAX_FILE_BYTES:
+        raise ValueError("generated report exceeds local file size limit")
+    if len(encoded(record)) > MAX_FILE_BYTES:
+        raise ValueError("generated record exceeds local file size limit")
     return record, report
 
 
@@ -114,6 +121,8 @@ def recheck(record_bytes, report_bytes, reference_bytes, candidate_bytes, *,
             source_commit=None, report_sha256=None, expect_status=None,
             expected_keys_bytes=None):
     """Independently recompute the comparison; recorded times are not authenticated."""
+    if len(report_bytes) > MAX_FILE_BYTES:
+        raise ValueError("report exceeds local file size limit")
     record = load_json(record_bytes)
     Draft202012Validator(json.loads(SCHEMA.read_bytes())).validate(record)
     if report_sha256 is not None and digest(report_bytes) != report_sha256:
@@ -128,7 +137,7 @@ def recheck(record_bytes, report_bytes, reference_bytes, candidate_bytes, *,
     # to reconstruct the historical wall-clock execution.
     verification = record["verification"]
     start, end = verification["started_at"], verification["completed_at"]
-    if parse_timestamp(start) > parse_timestamp(end) or record["created_at"] != end:
+    if timestamp_order_key(start) > timestamp_order_key(end) or record["created_at"] != end:
         raise ValueError("inconsistent recorded timestamps")
     expected["verification"]["started_at"] = start
     expected["verification"]["completed_at"] = end

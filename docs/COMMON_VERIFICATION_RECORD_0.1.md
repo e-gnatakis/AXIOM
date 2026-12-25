@@ -196,7 +196,10 @@ lowercase, even-length hex strings. Order is irrelevant; there is no
 normalization, numerical coercion, tolerance or executable mapping. Duplicate
 JSON members, unknown fields, duplicate observation keys, missing or extra
 observations and mismatched key sets fail closed without a verdict. The CLI
-accepts local regular files up to 16 MiB each. Explicit expected count,
+accepts local regular files up to 16 MiB each. Generated record and report
+bytes must also fit that limit; oversized outputs fail before the output
+directory is created, so the CLI never creates an inherently unreplayable
+archive because of JSON escaping. Explicit expected count,
 claim reference and independently reviewed statement bytes are caller inputs.
 
 ```sh
@@ -219,7 +222,8 @@ Inspect the recorded backend status separately.
 
 Recheck regenerates the keyed projections independently from the archived
 bytes, recomputes the report and entire CVR, including the record ID, and
-validates that the recorded times are ordered and the creation time equals
+validates exact chronological ordering of the recorded times, including
+submicrosecond fractions and UTC offsets, and that creation time equals
 completion. The run timestamps are historical claims; recheck does not verify
 when the original execution occurred. It compares all fields, not just
 hashes, so editing the report and recomputing its record hash cannot turn

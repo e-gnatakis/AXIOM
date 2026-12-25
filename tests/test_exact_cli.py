@@ -195,3 +195,78 @@ class ExactCliTests(unittest.TestCase):
             result = cli("recheck", *args, *replay)
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, "")
+
+    def test_exact_timestamp_precision_rejects_reversed_submicroseconds(self):
+        record, report = execute(self.left, self.same, **self.options)
+        def timestamped(start, end):
+            record["verification"]["started_at"] = start
+            record["verification"]["completed_at"] = end
+            record["created_at"] = end
+            del record["record_id"]
+            record["record_id"] = "cvr:exact:" + digest(encoded(record))
+            return encoded(record)
+        reversed_times = timestamped("2026-01-01T00:00:00.0000009+00:00",
+                                     "2026-01-01T00:00:00.0000001+00:00")
+        with self.assertRaisesRegex(ValueError, "timestamps"):
+            recheck(reversed_times, report, self.left, self.same, **self.options)
+        # Exact ordering also honors UTC offsets and permits trailing zero
+        # variants that denote the same instant.
+        for start, end in (
+            ("2026-01-01T02:00:00.0000001+02:00", "2026-01-01T00:00:00.0000009Z"),
+            ("2026-01-01T00:00:00.123456789Z", "2026-01-01T00:00:00.1234567890+00:00"),
+        ):
+            with self.subTest(start=start, end=end):
+                result = recheck(timestamped(start, end), report, self.left, self.same,
+                                 **self.options)
+                self.assertTrue(result["consistent"])
+
+    def test_cli_rejects_expanding_report_before_creating_output_dir(self):
+        from axiom.exact_cli import MAX_FILE_BYTES
+        # The mismatched enormous multibyte key appears in first_difference.
+        # Its ASCII JSON escape expands the report past the replay limit,
+        # although both original files are well below that limit.
+        key = "😀" * 1_400_000
+        def file_bytes(value):
+            return json.dumps({"format": FORMAT, "rows": [{"key": key, "hex": value}]},
+                              ensure_ascii=False).encode("utf-8")
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for filename, value in (("left", "00"), ("right", "01")):
+                raw = file_bytes(value)
+                self.assertLess(len(raw), MAX_FILE_BYTES)
+                (root/filename).write_bytes(raw)
+            (root/"statement").write_bytes(self.options["statement"])
+            run = subprocess.run([
+                sys.executable, "-m", "axiom.exact_cli", "run", "left", "right",
+                "--statement", "statement", "--claim-id", "fixture", "--expected-count", "1",
+                "--output-dir", "out"], cwd=root, capture_output=True, text=True)
+            self.assertEqual(run.returncode, 2, run.stderr)
+            self.assertIn("generated report exceeds local file size limit", run.stderr)
+            self.assertEqual(run.stdout, "")
+            self.assertFalse((root/"out").exists())
+
+            # A normal non-ASCII mismatch still yields a replayable report.
+            key = "😀" * 100
+            for filename, value in (("left", "00"), ("right", "01")):
+                (root/filename).write_bytes(file_bytes(value))
+            common = ["left", "right", "--statement", "statement",
+                      "--claim-id", "fixture", "--expected-count", "1"]
+            run = subprocess.run([sys.executable, "-m", "axiom.exact_cli", "run",
+                                  *common, "--output-dir", "out"], cwd=root,
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            replay = subprocess.run([sys.executable, "-m", "axiom.exact_cli", "recheck",
+                                     *common, "--record", "out/record.json", "--report",
+                                     "out/report.json", "--expect-status", "REJECTED"],
+                                    cwd=root, capture_output=True, text=True)
+            self.assertEqual(replay.returncode, 0, replay.stderr)
+            self.assertTrue(json.loads(replay.stdout)["consistent"])
+
+    def test_record_size_preflight(self):
+        from unittest.mock import patch
+        record, report = execute(self.left, self.same, **self.options)
+        limit = len(encoded(record)) - 1
+        self.assertLess(len(report), limit)
+        with patch("axiom.exact_cli.MAX_FILE_BYTES", limit):
+            with self.assertRaisesRegex(ValueError, "generated record exceeds local file size limit"):
+                execute(self.left, self.same, **self.options)
