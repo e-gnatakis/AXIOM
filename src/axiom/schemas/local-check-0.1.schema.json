@@ -23,13 +23,17 @@
     "method": {
       "enum": [
         "validate-bundle",
-        "replay-exact"
+        "replay-exact",
+        "check-smt2"
       ]
     },
     "status": {
       "enum": [
         "VALIDATED",
-        "CONSISTENT"
+        "CONSISTENT",
+        "SAT",
+        "UNSAT",
+        "UNKNOWN"
       ]
     },
     "producer": {
@@ -60,12 +64,13 @@
         "backend": {
           "enum": [
             "AXIOM claim bundle validator",
-            "AXIOM exact-pairs recheck"
+            "AXIOM exact-pairs recheck",
+            "AXIOM Z3 SMT-LIB check"
           ]
         },
         "inputs": {
           "type": "array",
-          "minItems": 2,
+          "minItems": 1,
           "uniqueItems": true,
           "items": {
             "type": "object",
@@ -84,7 +89,8 @@
                   "statement",
                   "expected_keys",
                   "record",
-                  "report"
+                  "report",
+                  "smt2"
                 ]
               },
               "sha256": {
@@ -217,8 +223,17 @@
             "additionalProperties": false
           }
         }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "method": {
+            "const": "replay-exact"
+          }
+        }
       },
-      "else": {
+      "then": {
         "properties": {
           "status": {
             "const": "CONSISTENT"
@@ -337,6 +352,139 @@
               }
             },
             "additionalProperties": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "method": {
+            "const": "check-smt2"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "status": {
+            "enum": [
+              "SAT",
+              "UNSAT",
+              "UNKNOWN"
+            ]
+          },
+          "provenance": {
+            "properties": {
+              "backend": {
+                "const": "AXIOM Z3 SMT-LIB check"
+              },
+              "inputs": {
+                "minItems": 1,
+                "maxItems": 1,
+                "prefixItems": [
+                  {
+                    "properties": {
+                      "role": {
+                        "const": "smt2"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "result": {
+            "type": "object",
+            "required": [
+              "backend_version",
+              "status",
+              "expected_status",
+              "input_sha256",
+              "input_bytes",
+              "timeout_ms",
+              "wall_timeout_ms",
+              "reason_unknown",
+              "axiom_outcome",
+              "semantics"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "backend_version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "enum": [
+                  "SAT",
+                  "UNSAT",
+                  "UNKNOWN"
+                ]
+              },
+              "expected_status": {
+                "enum": [
+                  "SAT",
+                  "UNSAT",
+                  "UNKNOWN"
+                ]
+              },
+              "input_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "input_bytes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 60000
+              },
+              "wall_timeout_ms": {
+                "type": "integer",
+                "minimum": 5001,
+                "maximum": 65000
+              },
+              "reason_unknown": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "axiom_outcome": {
+                "type": "null"
+              },
+              "semantics": {
+                "const": "Status applies only to the exact encoded SMT-LIB formula. UNSAT does not by itself prove a natural-language claim; SAT is a counterexample only when the submitted formula encodes the negation of that claim."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "status": {
+                      "const": "UNKNOWN"
+                    }
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "reason_unknown": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                },
+                "else": {
+                  "properties": {
+                    "reason_unknown": {
+                      "type": "null"
+                    }
+                  }
+                }
+              }
+            ]
           }
         }
       }

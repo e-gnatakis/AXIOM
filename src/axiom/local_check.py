@@ -2,11 +2,15 @@
 import argparse
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
 
 from axiom import __version__
+from axiom.backends.z3 import MAX_INPUT_BYTES
+from axiom.safe_read import open_regular
 from axiom.exact import digest, encoded
 from axiom.exact_cli import CLAIM_KINDS, MAX_FILE_BYTES, _read_local, load_json, recheck
 from axiom.validate import BundleValidationError, SCHEMA_PATH, validate_bundle
@@ -48,6 +52,11 @@ def validate_result_envelope(report):
             raise ValueError("manifest digest differs between result and provenance")
         if result["evidence_files"] != len(result["verified_evidence_ids"]):
             raise ValueError("verified evidence count differs from result IDs")
+    elif report["method"] == "check-smt2":
+        if (hashes["smt2"] != result["input_sha256"] or report["status"] != result["status"] or
+                result["status"] != result["expected_status"] or
+                result["wall_timeout_ms"] != result["timeout_ms"] + 5000):
+            raise ValueError("SMT input digest or status differs from envelope")
     elif hashes["expected_keys"] != result["expected_keys_sha256"]:
         raise ValueError("expected key manifest digest differs between result and provenance")
     return report
@@ -86,6 +95,38 @@ def check_exact(args, pins=None):
     return envelope("replay-exact", "CONSISTENT", {
         "backend": "AXIOM exact-pairs recheck",
         "inputs": [{"role": role, "sha256": digest(raw)} for role, raw in files.items()],
+    }, result)
+
+
+def check_smt(args):
+    """Run only the existing Z3 adapter in a fixed bounded-time worker."""
+    if not 1 <= args.timeout_ms <= 60_000:
+        raise ValueError("timeout must be 1..60000 ms")
+    if not re.fullmatch(r"[0-9a-f]{64}", args.input_sha256):
+        raise ValueError("expected lowercase SHA-256 pin")
+    with open_regular(args.smt2) as stream:
+        raw = stream.read(MAX_INPUT_BYTES + 1)
+    if len(raw) > MAX_INPUT_BYTES or not raw.strip():
+        raise ValueError("expected nonempty SMT-LIB within 1000000-byte limit")
+    if digest(raw) != args.input_sha256:
+        raise ValueError("SMT-LIB input differs from independently pinned digest")
+    wall_ms = args.timeout_ms + 5000
+    try:
+        worker = subprocess.run([sys.executable, "-m", "axiom.smt_worker", str(args.timeout_ms)],
+                                input=raw, capture_output=True, timeout=wall_ms / 1000)
+    except subprocess.TimeoutExpired as exc:
+        raise ValueError("SMT worker exceeded wall-clock limit; no solver result") from exc
+    if worker.returncode != 0:
+        raise ValueError("SMT worker failed: " + worker.stderr[:2048].decode("utf-8", "replace"))
+    result = load_json(worker.stdout)
+    if (result["input_sha256"] != args.input_sha256 or result["input_bytes"] != len(raw)
+            or result["timeout_ms"] != args.timeout_ms or result["status"] != args.expect_status):
+        raise ValueError("SMT result differs from input pin, timeout or expected status")
+    result["wall_timeout_ms"] = wall_ms
+    result["expected_status"] = args.expect_status
+    return envelope("check-smt2", result["status"], {
+        "backend": "AXIOM Z3 SMT-LIB check",
+        "inputs": [{"role": "smt2", "sha256": args.input_sha256}],
     }, result)
 
 
@@ -160,10 +201,17 @@ def main(argv=None):
                              help="compare saved result to independent backend replay")
         command.add_argument("--pin", action="append", default=[], metavar="ROLE=SHA256",
                              help="independently reviewed artifact digest (repeat all roles)")
+    smt = methods.add_parser("check-smt2", help="check one pinned local SMT-LIB assertion context")
+    smt.add_argument("smt2", type=Path)
+    smt.add_argument("--input-sha256", required=True)
+    smt.add_argument("--timeout-ms", required=True, type=int)
+    smt.add_argument("--expect-status", required=True, choices=("SAT", "UNSAT", "UNKNOWN"))
     args = parser.parse_args(argv)
     try:
         # Argparse rejects unknown methods before any artifact or backend runs.
-        if args.compare_envelope is not None:
+        if args.method == "check-smt2":
+            result = check_smt(args)
+        elif args.compare_envelope is not None:
             result = recheck_saved(args)
         else:
             if args.pin or getattr(args, "expect_bundle_id", None) is not None:

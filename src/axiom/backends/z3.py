@@ -31,6 +31,7 @@ def _check_commands(source: str) -> None:
     """Check command boundaries, leaving term syntax and types to Z3."""
     depth = position = 0
     head = terminal = False
+    tokens = 0
     if "\x00" in source:
         raise Z3AdapterError("invalid SMT-LIB input: NUL character")
     while position < len(source):
@@ -41,6 +42,9 @@ def _check_commands(source: str) -> None:
         position = match.end()
         if token.isspace() or token.startswith(";"):
             continue
+        tokens += 1
+        if tokens > 100_000:
+            raise Z3AdapterError('SMT-LIB token limit exceeded')
         if terminal and depth == 0:
             raise Z3AdapterError("unsupported SMT-LIB script: check-sat must be last")
         if head:
@@ -54,6 +58,8 @@ def _check_commands(source: str) -> None:
         elif token == "(":
             head = depth == 0
             depth += 1
+            if depth > 256:
+                raise Z3AdapterError('SMT-LIB nesting limit exceeded')
         elif token == ")" and depth:
             depth -= 1
         elif depth == 0:
@@ -67,6 +73,7 @@ def solve_smt2(
     *,
     timeout_ms: int = 1_000,
     max_input_bytes: int = MAX_INPUT_BYTES,
+    include_model: bool = True,
 ) -> dict[str, Any]:
     """Solve one SMT-LIB 2 document and return a provenance-bearing result.
 
@@ -128,7 +135,7 @@ def solve_smt2(
         ),
     }
 
-    if status == "SAT":
+    if status == "SAT" and include_model:
         model_text = str(solver.model())
         result["model_sha256"] = hashlib.sha256(model_text.encode("utf-8")).hexdigest()
         if len(model_text) <= MAX_MODEL_CHARS:
@@ -137,7 +144,7 @@ def solve_smt2(
             result["model_truncated"] = True
     elif status == "UNKNOWN":
         result["reason_unknown"] = solver.reason_unknown()
-    elif status not in {"UNSAT"}:
+    elif status not in {"UNSAT", "SAT"}:
         raise Z3AdapterError(f"Z3 returned an unsupported status: {status}")
 
     return result
