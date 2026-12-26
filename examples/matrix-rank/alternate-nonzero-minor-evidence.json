@@ -1,0 +1,83 @@
+{
+  "assertion_sha256": "0addb83037dbb474583f5154ae4234cb728e67d5509b09570b48d4c6946394a7",
+  "format": "AXIOM-MATRIX-RANK-EVIDENCE/0.1",
+  "left_factor": [
+    [
+      {
+        "den": 1,
+        "num": 1
+      },
+      {
+        "den": 1,
+        "num": 0
+      }
+    ],
+    [
+      {
+        "den": 1,
+        "num": 0
+      },
+      {
+        "den": 1,
+        "num": 1
+      }
+    ],
+    [
+      {
+        "den": 2,
+        "num": 1
+      },
+      {
+        "den": 1,
+        "num": -2
+      }
+    ]
+  ],
+  "minor_columns": [
+    1,
+    2
+  ],
+  "minor_rows": [
+    0,
+    1
+  ],
+  "rank": 2,
+  "right_factor": [
+    [
+      {
+        "den": 1,
+        "num": 0
+      },
+      {
+        "den": 3,
+        "num": 2
+      },
+      {
+        "den": 1,
+        "num": 1
+      },
+      {
+        "den": 1,
+        "num": -1
+      }
+    ],
+    [
+      {
+        "den": 5,
+        "num": 3
+      },
+      {
+        "den": 1,
+        "num": 0
+      },
+      {
+        "den": 1,
+        "num": 2
+      },
+      {
+        "den": 4,
+        "num": 1
+      }
+    ]
+  ]
+}

@@ -121,6 +121,13 @@
       "scope_and_requirements": "Fixed 127.0.0.1, caller-supplied token environment; v1 resolution/linear evidence, v2 four pure independent certificate checks, v3 two fixed source mapping checks; byte-only native parity client, not public/authenticated multi-tenant deployment."
     },
     {
+      "command": "axiom-matrix-rank",
+      "entrypoint": "axiom.matrix_rank:main",
+      "family": "formal",
+      "purpose": "Independently verify bounded exact rational matrix rank using nonzero minor and factorization",
+      "scope_and_requirements": "Nonempty matrices up to 8x8; explicit independently pinned assertion and optional certificate, exact Bareiss minor and A=UV, rank-zero convention, resource exhaustion or invalid evidence inconclusive; no numerical conditioning or automatic solver."
+    },
+    {
       "command": "axiom-noema-claim",
       "entrypoint": "axiom.noema_claim:main",
       "family": "source-mapping",
@@ -563,6 +570,22 @@
       "role": "output",
       "candidate_commands": [
         "axiom-local-api"
+      ]
+    },
+    {
+      "format": "AXIOM-MATRIX-RANK-EVIDENCE/0.1",
+      "schema": "matrix-rank-evidence-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-matrix-rank"
+      ]
+    },
+    {
+      "format": "AXIOM-MATRIX-RANK/0.1",
+      "schema": "matrix-rank-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-matrix-rank"
       ]
     },
     {

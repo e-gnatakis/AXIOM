@@ -187,10 +187,13 @@ to 10,000 assignments using exact arithmetic and returns a concrete
 counterexample when the assertion fails. It never generalizes beyond those
 domains or treats an empty applicable domain as accepted.
 
+The [exact matrix rank checker](docs/MATRIX_RANK_0.1.md) verifies a nonzero minor and an exact rational factorization A=UV to establish both rank bounds on matrices up to 8×8. A valid certificate can establish or refute the explicitly claimed rank; absent, invalid or resource-limited evidence is inconclusive. This is exact algebra, not numerical rank estimation.
+
 ## Verification tools
 
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
+| Exact rational matrix rank | `axiom-matrix-rank` | Nonzero minor and exact factorization establish rank or refute claimed rank; bounded proof only |
 | Finite portable record | `axiom-finite-record`, `axiom-check replay-finite-record` | Complete CVR export, independently pinned finite report/record replay |
 | Polynomial portable record | `axiom-polynomial-record`, `axiom-check replay-polynomial-record` | Exact nonlinear report CVR export and independently pinned raw record/report replay |
 | Finite polynomial grid | `axiom-polynomial-check` | Exact bounded nonlinear products/powers, rational counterexamples and saved-report replay |
