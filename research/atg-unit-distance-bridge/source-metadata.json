@@ -134,12 +134,19 @@
       "r^2=2",
       "r irrational"
     ],
-    "expected_squared_distance_interval": [
-      0,
-      4
-    ],
+    "expected_squared_distance_interval": {
+      "lower": {
+        "num": 1,
+        "den": 2
+      },
+      "upper": {
+        "num": 5,
+        "den": 1
+      }
+    },
     "expected_classification": "INCONCLUSIVE",
-    "reason": "The relaxed interval contains 1 and nonunit values."
+    "reason": "With r^2=2 dropped, use the original unreduced squared distance. Completing the square gives 1/2+(r+1)^2/2, with minimum at r=-1 and maximum at r=2; the interval contains 1 and nonunit values.",
+    "original_squared_distance_formula": "(1+r/2)^2+(r/2)^2 = 1+r+r^2/2"
   },
   "finite_controls": {
     "wrong_edge_count": 13,

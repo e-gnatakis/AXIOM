@@ -6,6 +6,7 @@ the formal residual identity in the declared polynomial ring.
 """
 import argparse
 from copy import deepcopy
+from fractions import Fraction as F
 from itertools import combinations, product
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ from axiom.identity_certificate import (
     certificate_verification_report, CERT_SCHEMA, FORMAT,
 )
 
-SOURCE_PIN = "0b55a4cd7f4312c5b7680a6c225b0b52e1884e05e9cc2eee3c644ac5682ab423"
+SOURCE_PIN = "9ee5626546ab41cb9c4fe29adf45e743b7444b34311291d78fbeb0f4405fa6e9"
 SCHEMA_PIN = "90570c13b8f23206efb35671e95f3d021575b8513a6598793356777fa5a3beb2"
 CERT_SCHEMA_PIN = "a32cf479c230963f7e0ec8d3c9d5f280ba2aebe33538b7cbf49e4699bdffa4cb"
 CLAIM_ID = "atg-unit-distance-bridge-01"
@@ -185,17 +186,36 @@ def finite_case(meta):
             max(dims) > controls["insufficient_maximum_local_dimension"],
             "false finite claim unexpectedly holds")
     coarse = meta["coarse_control"]
-    A, B = coefficients(coarse["da"], coarse["db"])
-    endpoints = [A+B*r for r in coarse["r_interval"]]
-    require([min(endpoints), max(endpoints)] == coarse["expected_squared_distance_interval"] and
-            min(endpoints) < 1 < max(endpoints), "coarse interval does not overlap unit value")
+    da, db = coarse["da"], coarse["db"]
+    lo, hi = map(F, coarse["r_interval"])
+    # Do NOT use the reduced A+B*r expression after relaxing r^2=2.
+    # The original norm for real r is its unreduced convex quadratic.
+    c0, c1, c2 = F(da*da), F(da*db), F(db*db, 2)
+    require(c2 > 0, "coarse quadratic must be strictly convex")
+    center = -c1/(2*c2)
+    require(lo <= center <= hi, "coarse vertex lies outside interval")
+    def original_norm(r):
+        direct = (da+db*r/2)**2+(db*r/2)**2
+        require(direct == c0+c1*r+c2*r*r, "unreduced norm mismatch")
+        return direct
+    minimum = original_norm(center)
+    ends = [(r, original_norm(r)) for r in (lo, hi)]
+    maximizing_r, maximum = max(ends, key=lambda x: x[1])
+    def wire(value):
+        return {"num": value.numerator, "den": value.denominator}
+    bounds = {"lower": wire(minimum), "upper": wire(maximum)}
+    require(bounds == coarse["expected_squared_distance_interval"] and
+            minimum < 1 < maximum and lo <= 0 <= hi and original_norm(F(0)) == 1,
+            "coarse interval does not overlap unit value")
     return {"points": [list(x) for x in points], "pairs": rows, "unit_edges_plus": plus,
             "unit_edges_minus": minus, "unit_edge_count": len(plus), "degree_sequence": degrees,
             "local_dimensions": dims, "maximum_local_dimension": max(dims),
             "edge_wire_cost_conditional": len(plus), "degree_sum": sum(degrees),
             "exact_cut_ranks": ranks, "negative_edge_count_refuted": True,
             "negative_dim_cap_refuted": True,
-            "coarse_squared_distance_interval": [min(endpoints), max(endpoints)],
+            "coarse_squared_distance_interval": bounds,
+            "coarse_minimizing_r": wire(center), "coarse_maximizing_r": wire(maximizing_r),
+            "coarse_unit_witness_r": wire(F(0)),
             "coarse_unit_classification": "INCONCLUSIVE"}
 
 

@@ -1,5 +1,6 @@
 """Exact source-conditioned ATG unit-distance replay and independent finite checks."""
 from hashlib import sha256
+from fractions import Fraction as F
 import importlib.util
 from itertools import combinations, product
 import json
@@ -9,8 +10,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CASE = ROOT / "research/atg-unit-distance-bridge"
-SOURCE_PIN = "0b55a4cd7f4312c5b7680a6c225b0b52e1884e05e9cc2eee3c644ac5682ab423"
-REPORT_PIN = "6348a01b6be1a9a6d8a8b724aadd41f2fcb0a986898f39bb88092b24d5292664"
+SOURCE_PIN = "9ee5626546ab41cb9c4fe29adf45e743b7444b34311291d78fbeb0f4405fa6e9"
+REPORT_PIN = "f9432aa3a2d6944cae597230361cff9b54748199fbf09d6be02df76ad7436f26"
 
 
 class AtgUnitDistanceBridgeTests(unittest.TestCase):
@@ -79,7 +80,16 @@ class AtgUnitDistanceBridgeTests(unittest.TestCase):
             s = set(rank["vertices"])
             self.assertEqual(rank["rank"], 2**sum(len(s.intersection(e)) == 1 for e in expected_edges))
             self.assertTrue(rank["equal_or_disjoint_rows"])
-        self.assertEqual(report["coarse_squared_distance_interval"], [0, 4])
+        # Reconstruct the unreduced distance at the vertex and endpoints.
+        def unreduced(r):
+            return (1+r/2)**2+(r/2)**2
+        self.assertEqual([unreduced(F(r)) for r in (-2, -1, 0, 2)],
+                         [F(1), F(1, 2), F(1), F(5)])
+        self.assertEqual(report["coarse_squared_distance_interval"],
+                         {"lower": {"num": 1, "den": 2}, "upper": {"num": 5, "den": 1}})
+        self.assertEqual(report["coarse_minimizing_r"], {"num": -1, "den": 1})
+        self.assertEqual(report["coarse_maximizing_r"], {"num": 2, "den": 1})
+        self.assertEqual(report["coarse_unit_witness_r"], {"num": 0, "den": 1})
         self.assertEqual(report["coarse_unit_classification"], "INCONCLUSIVE")
         self.assertTrue(report["negative_edge_count_refuted"])
         self.assertTrue(report["negative_dim_cap_refuted"])

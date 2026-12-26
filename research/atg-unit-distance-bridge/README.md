@@ -28,18 +28,18 @@ The classical field argument and graph-specific construction are separate from t
 | Repinned corrupted coefficient map | All three refused by independent native verifier |
 | Exact finite pair coefficients and graph | 36 pairs, identical 12 unit edges, dimensions as recorded |
 | Exact selected sparse flattenings | 3 ranks: 4, 16, 4096 |
-| Coarse r in [-2,2], omission of r²=2 and irrationality | INCONCLUSIVE for unit classification: squared-distance interval [0,4] contains both unit and nonunit values |
+| Coarse r in [-2,2], omission of r²=2 and irrationality | INCONCLUSIVE for unit classification: original squared-distance range [1/2,5] contains both unit and nonunit values |
 
-Formal negative witnesses are substitutions for unrestricted formal variables, not counterexamples satisfying r²=2. The relaxed interval is only an information-losing control; no claim that actual square roots attain all its points.
+Formal negative witnesses are substitutions for unrestricted formal variables, not counterexamples satisfying r²=2. The relaxed interval is only an information-losing control. When the premise r²=2 is omitted, the unreduced squared distance at a=b=1 is (1+r/2)²+(r/2)² = 1+r+r²/2 = 1/2+(r+1)²/2. Its minimum is 1/2 at r=-1 and maximum is 5 at r=2; r=0 gives 1. The earlier unmerged draft mistakenly applied the quotient-reduced expression A+B*r after dropping r²=2, labeling [0,4] as the original norm range. The corrected metadata/report now use the unreduced norm. No claim that actual square roots attain all points in the relaxed range.
 
 ## Reproduce from an authorized checkout
 
-The frozen metadata SHA-256 is `0b55a4cd7f4312c5b7680a6c225b0b52e1884e05e9cc2eee3c644ac5682ab423` (3956 bytes). The [archived report](report.json) SHA-256 is `6348a01b6be1a9a6d8a8b724aadd41f2fcb0a986898f39bb88092b24d5292664` (6559 bytes). An actual read-only in-memory replay from the clean AXIOM source checkpoint `aa6dd5fa90c30fc007edadfdd718fcf741e561ec`, using its exact native source, completed with all three decisive certificates and three rejected corruptions. Three in-memory tests passed using the exact frozen metadata/report bytes and actual native verifier; file-based checkout execution is separately required.
+The frozen metadata SHA-256 is `9ee5626546ab41cb9c4fe29adf45e743b7444b34311291d78fbeb0f4405fa6e9` (4275 bytes). The [archived report](report.json) SHA-256 is `f9432aa3a2d6944cae597230361cff9b54748199fbf09d6be02df76ad7436f26` (6730 bytes). An actual read-only in-memory replay from the clean AXIOM source checkpoint `aa6dd5fa90c30fc007edadfdd718fcf741e561ec`, using its exact native source, completed with all three decisive certificates and three rejected corruptions. Three in-memory tests passed using the exact frozen metadata/report bytes and actual native verifier; file-based checkout execution is separately required.
 
 ```sh
 python -B research/atg-unit-distance-bridge/replay.py \
   --source-metadata research/atg-unit-distance-bridge/source-metadata.json \
-  --source-metadata-sha256 0b55a4cd7f4312c5b7680a6c225b0b52e1884e05e9cc2eee3c644ac5682ab423 \
+  --source-metadata-sha256 9ee5626546ab41cb9c4fe29adf45e743b7444b34311291d78fbeb0f4405fa6e9 \
   | cmp - research/atg-unit-distance-bridge/report.json
 python -B -m unittest discover -s tests -p test_atg_unit_distance_bridge.py -v
 ```
