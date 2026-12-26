@@ -36,6 +36,11 @@ PLAN_SCHEMA_05 = SCHEMA_PATH.with_name("check-plan-0.5.schema.json")
 PLAN_FORMAT_06 = "AXIOM-CHECK-PLAN/0.6"
 RESULT_FORMAT_06 = "AXIOM-CHECK-PLAN-RESULT/0.6"
 PLAN_SCHEMA_06 = SCHEMA_PATH.with_name("check-plan-0.6.schema.json")
+PLAN_FORMAT_07 = "AXIOM-CHECK-PLAN/0.7"
+RESULT_FORMAT_07 = "AXIOM-CHECK-PLAN-RESULT/0.7"
+PLAN_SCHEMA_07 = SCHEMA_PATH.with_name("check-plan-0.7.schema.json")
+FORMAL_METHODS = frozenset(("verify-identity-certificate", "verify-interval-certificate", "verify-box-certificate",
+                            "verify-rational-function-certificate", "check-linear-evidence", "check-box-nonnegativity"))
 MAX_PLAN_BYTES = 256 * 1024
 
 
@@ -66,7 +71,7 @@ def checked_artifact(root, spec):
     return path
 
 
-def load_plan(path, expected_sha):
+def load_plan(path, expected_sha, plan_schema_sha256=None):
     if re.fullmatch(r"[a-f0-9]{64}", expected_sha) is None:
         raise ValueError("expected lowercase SHA-256 plan digest")
     with open_regular(path) as file:
@@ -88,7 +93,15 @@ def load_plan(path, expected_sha):
             schema_path = PLAN_SCHEMA_05
         elif plan.get("format") == PLAN_FORMAT_06:
             schema_path = PLAN_SCHEMA_06
-    schema = load_json(schema_path.read_bytes())
+        elif plan.get("format") == PLAN_FORMAT_07:
+            schema_path = PLAN_SCHEMA_07
+    schema_raw = schema_path.read_bytes()
+    if schema_path == PLAN_SCHEMA_07:
+        if plan_schema_sha256 is None or digest(schema_raw) != plan_schema_sha256:
+            raise ValueError("plan 0.7 requires independently pinned exact schema")
+    elif plan_schema_sha256 is not None:
+        raise ValueError("independent plan schema argument is reserved for 0.7")
+    schema = load_json(schema_raw)
     Draft202012Validator(schema).validate(plan)
     ids = set()
     for step in plan["steps"]:
@@ -116,6 +129,8 @@ OUTCOMES = {
     "replay-finite-record": {"ACCEPTED", "REJECTED", "INCONCLUSIVE"},
     "replay-rational-record": {"ACCEPTED", "REJECTED", "INCONCLUSIVE"},
     "replay-polynomial-record": {"ACCEPTED", "REJECTED", "INCONCLUSIVE"},
+    **{method: {"ACCEPTED", "REJECTED"} if method.startswith("verify-") else
+       {"ACCEPTED", "REJECTED", "INCONCLUSIVE"} for method in FORMAL_METHODS},
 }
 
 
@@ -148,7 +163,9 @@ def dependency_order(steps):
 
 
 def decision_status(method, result):
-    if method.startswith("replay-"):
+    if method in FORMAL_METHODS:
+        status = result["decision_status"]
+    elif method.startswith("replay-"):
         status = result["result"]["recorded_status"]
     else:
         status = result["status"]
@@ -160,6 +177,9 @@ def decision_status(method, result):
 def prepare_step(step, root):
     """Preflight pinned inputs for all steps before performing a single check."""
     method = step["method"]
+    if method in FORMAL_METHODS:
+        from axiom.formal_plan import prepare_formal
+        return prepare_formal(step, root, rooted_path)
     if method == "validate-bundle":
         bundle = rooted_path(root, step["bundle"], directory=True)
         pins = {"bundle_manifest": step["manifest_sha256"], "schema": step["schema_sha256"]}
@@ -241,20 +261,25 @@ def prepare_step(step, root):
     raise ValueError("unsupported explicit method")
 
 
-def run_plan(path, root, expected_sha, compare_report=None):
+def run_plan(path, root, expected_sha, compare_report=None, *, plan_schema_sha256=None, report_sha256=None):
     """Collect actual local check envelopes only after every expectation succeeds."""
     if root.is_symlink() or not root.is_dir():
         raise ValueError("expected a local root directory")
     root = root.resolve(strict=True)
-    plan = load_plan(path, expected_sha)
+    plan = load_plan(path, expected_sha, plan_schema_sha256)
+    formal = plan["format"] == PLAN_FORMAT_07
+    if formal and (compare_report is None) != (report_sha256 is None):
+        raise ValueError("plan 0.7 saved report requires independent raw digest")
+    if not formal and report_sha256 is not None:
+        raise ValueError("raw plan report pin is reserved for 0.7")
     # Check every path and pin before executing an SMT worker or any other method.
-    dependent = plan["format"] == PLAN_FORMAT_06
+    dependent = plan["format"] in (PLAN_FORMAT_06, PLAN_FORMAT_07)
     steps = dependency_order(plan["steps"]) if dependent else plan["steps"]
     prepared = []
     for step in steps:
         try:
             prepared.append(prepare_step(step, root))
-        except (ValueError, OSError) as exc:
+        except (ValueError, OSError, TypeError, KeyError, ValidationError, RecursionError) as exc:
             raise ValueError(f"step {step['id']} preflight: {exc}") from exc
     entries = []
     outcomes = {}
@@ -271,9 +296,14 @@ def run_plan(path, root, expected_sha, compare_report=None):
                 entries.append({"id": step["id"], "state": "NOT_RUN",
                                 "decision_status": "NOT_RUN", "requires": step["requires"],
                                 "blocked_by": blockers, "envelope": None})
+                if formal:
+                    entries[-1].update(method=method, preflight_pins=pins, preflight_status="PIN_CHECKED")
                 continue
         try:
-            if method == "validate-bundle":
+            if method in FORMAL_METHODS:
+                from axiom.formal_plan import execute_formal
+                result = execute_formal(step, arg, pins)
+            elif method == "validate-bundle":
                 result = check_bundle(arg, pins)
                 if result["result"]["bundle_id"] != step["expected_bundle_id"]:
                     raise ValueError("bundle identity differs from reviewed plan")
@@ -295,7 +325,8 @@ def run_plan(path, root, expected_sha, compare_report=None):
                 result = check_polynomial_record(arg)
             else:
                 raise ValueError("unsupported explicit method")
-            validate_result_envelope(result)
+            if method not in FORMAL_METHODS:
+                validate_result_envelope(result)
             if dependent:
                 outcome = decision_status(method, result)
             if provenance_hashes(result) != pins:
@@ -307,10 +338,12 @@ def run_plan(path, root, expected_sha, compare_report=None):
             entries.append({"id": step["id"], "state": "EXECUTED",
                             "decision_status": outcome, "requires": step["requires"],
                             "blocked_by": [], "envelope": result})
+            if formal:
+                entries[-1].update(method=method, preflight_pins=pins, preflight_status="PIN_CHECKED")
         else:
             entries.append({"id": step["id"], "envelope": result})
     report = {
-        "format": {PLAN_FORMAT_02: RESULT_FORMAT_02, PLAN_FORMAT_03: RESULT_FORMAT_03, PLAN_FORMAT_04: RESULT_FORMAT_04, PLAN_FORMAT_05: RESULT_FORMAT_05, PLAN_FORMAT_06: RESULT_FORMAT_06}.get(plan["format"], RESULT_FORMAT),
+        "format": {PLAN_FORMAT_02: RESULT_FORMAT_02, PLAN_FORMAT_03: RESULT_FORMAT_03, PLAN_FORMAT_04: RESULT_FORMAT_04, PLAN_FORMAT_05: RESULT_FORMAT_05, PLAN_FORMAT_06: RESULT_FORMAT_06, PLAN_FORMAT_07: RESULT_FORMAT_07}.get(plan["format"], RESULT_FORMAT),
         "plan_id": plan["plan_id"],
         "plan_sha256": expected_sha,
         "status": "ALL_EXPECTATIONS_MET",
@@ -324,13 +357,21 @@ def run_plan(path, root, expected_sha, compare_report=None):
         skipped = sum(value == "NOT_RUN" for value in outcomes.values())
         report["status"] = "COMPLETED_WITH_NOT_RUN" if skipped else "ALL_EXPECTATIONS_MET"
         report["counts"] = {"executed": len(entries) - skipped, "not_run": skipped}
+    if formal:
+        report["plan_schema_sha256"] = plan_schema_sha256
     # The pretty-printed CLI output must fit its own bounded report reader.
     if len(serialized(report).encode("utf-8")) + 1 > MAX_FILE_BYTES:
         raise ValueError("plan report exceeds local file size limit")
     if compare_report is not None:
-        saved = load_json(_read_local(compare_report))
-        if encoded(saved) != encoded(report):
-            raise ValueError("saved report differs from independently recomputed plan")
+        if formal:
+            from axiom.plan_receipt import pinned_bytes
+            saved = pinned_bytes(compare_report, report_sha256, MAX_FILE_BYTES)
+            if saved != (serialized(report) + "\n").encode("utf-8"):
+                raise ValueError("saved raw report differs from independently recomputed plan 0.7")
+        else:
+            saved = load_json(_read_local(compare_report))
+            if encoded(saved) != encoded(report):
+                raise ValueError("saved report differs from independently recomputed plan")
     return report
 
 
@@ -344,9 +385,12 @@ def main(argv=None):
     parser.add_argument("--root", type=Path, required=True, help="trusted local artifact directory")
     parser.add_argument("--plan-sha256", required=True, help="independently reviewed digest of raw plan bytes")
     parser.add_argument("--compare-report", type=Path, help="require equality with a separately received report")
+    parser.add_argument("--plan-schema-sha256", help="required independent exact plan schema pin for 0.7")
+    parser.add_argument("--report-sha256", help="required independent raw saved report pin for 0.7 replay")
     args = parser.parse_args(argv)
     try:
-        report = run_plan(args.plan, args.root, args.plan_sha256, args.compare_report)
+        report = run_plan(args.plan, args.root, args.plan_sha256, args.compare_report,
+                          plan_schema_sha256=args.plan_schema_sha256, report_sha256=args.report_sha256)
         output = serialized(report)
     except ValidationError as exc:
         pointer = "/".join(map(str, exc.absolute_path))

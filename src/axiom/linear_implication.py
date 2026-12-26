@@ -61,12 +61,10 @@ def combine(premises, weights, slack, width, budget):
     return tuple(result)
 
 
-def verify(raw, schema, evidence_raw, evidence_schema):
-    for blob in (raw, schema, evidence_schema):
-        if not 0 < len(blob) <= MAX_INPUT:
-            raise ValueError("linear implication input/schema size limit")
-    if evidence_raw is not None and not 0 < len(evidence_raw) <= MAX_INPUT:
-        raise ValueError("linear implication evidence size limit")
+def prepare_assertion(raw, schema):
+    """Bounded structural/rational preflight only; no proof or witness evaluation."""
+    if not 0 < len(raw) <= MAX_INPUT or not 0 < len(schema) <= MAX_INPUT:
+        raise ValueError("linear implication assertion/schema size limit")
     document = load_json(raw)
     Draft202012Validator(load_json(schema)).validate(document)
     if document["format"] != FORMAT or document["domain"] != DOMAIN or not CLAIM.fullmatch(document["claim_id"]):
@@ -76,6 +74,16 @@ def verify(raw, schema, evidence_raw, evidence_schema):
         raise ValueError("invalid declared formal variables")
     premises = tuple(affine(node, names) for node in document["premises"])
     conclusion = affine(document["conclusion"], names)
+    return document, names, premises, conclusion
+
+
+def verify(raw, schema, evidence_raw, evidence_schema):
+    for blob in (raw, schema, evidence_schema):
+        if not 0 < len(blob) <= MAX_INPUT:
+            raise ValueError("linear implication input/schema size limit")
+    if evidence_raw is not None and not 0 < len(evidence_raw) <= MAX_INPUT:
+        raise ValueError("linear implication evidence size limit")
+    document, names, premises, conclusion = prepare_assertion(raw, schema)
     evidence = None if evidence_raw is None else load_json(evidence_raw)
     if evidence_raw is not None:
         Draft202012Validator(load_json(evidence_schema)).validate(evidence)
