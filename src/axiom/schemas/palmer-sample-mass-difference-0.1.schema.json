@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM complete-case Palmer sample mass difference 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "claim_id",
+    "source_sha256",
+    "source_profile",
+    "species",
+    "measurement",
+    "statistic",
+    "missing_policy",
+    "unit",
+    "expected_difference_g"
+  ],
+  "properties": {
+    "format": {
+      "const": "AXIOM-PALMER-SAMPLE-MASS-DIFFERENCE/0.1"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "source_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_profile": {
+      "const": "PALMER-RAW-CSV-0.1"
+    },
+    "species": {
+      "enum": [
+        "Adelie Penguin (Pygoscelis adeliae)",
+        "Chinstrap penguin (Pygoscelis antarctica)",
+        "Gentoo penguin (Pygoscelis papua)"
+      ]
+    },
+    "measurement": {
+      "const": "Body Mass (g)"
+    },
+    "statistic": {
+      "const": "male_minus_female_arithmetic_sample_mean"
+    },
+    "missing_policy": {
+      "const": "exclude_if_sex_or_mass_NA_no_imputation"
+    },
+    "unit": {
+      "const": "g"
+    },
+    "expected_difference_g": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": -1000000000,
+          "maximum": 1000000000
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      }
+    }
+  }
+}
