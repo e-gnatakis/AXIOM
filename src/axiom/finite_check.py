@@ -23,8 +23,9 @@ OPS = {"eq": operator.eq, "ne": operator.ne, "lt": operator.lt,
        "le": operator.le, "gt": operator.gt, "ge": operator.ge}
 
 
-def validate_assertion(raw):
-    schema_raw = FINITE_SCHEMA.read_bytes()
+def validate_assertion(raw, schema_raw=None):
+    if schema_raw is None:
+        schema_raw = FINITE_SCHEMA.read_bytes()
     schema = load_json(schema_raw)
     doc = load_json(raw)
     Draft202012Validator(schema).validate(doc)
@@ -59,11 +60,18 @@ def check_assertion(path, pin, expect_status=None):
         raise ValueError("expected lowercase SHA-256 assertion pin")
     with open_regular(path) as stream:
         raw = stream.read(MAX_INPUT + 1)
+    return check_assertion_bytes(raw, pin, expect_status)
+
+
+def check_assertion_bytes(raw, pin, expect_status=None, *, schema_raw=None):
+    """Same native checker on already obtained bytes; optional trusted schema bytes."""
+    if not re.fullmatch(r"[a-f0-9]{64}", pin):
+        raise ValueError("expected lowercase SHA-256 assertion pin")
     if len(raw) > MAX_INPUT:
         raise ValueError("assertion exceeds local size limit")
     if digest(raw) != pin:
         raise ValueError("assertion digest differs from independent pin")
-    doc, domain_count, schema_digest = validate_assertion(raw)
+    doc, domain_count, schema_digest = validate_assertion(raw, schema_raw)
     names = [var["name"] for var in doc["variables"]]
     domains = [range(var["min"], var["max"] + 1) for var in doc["variables"]]
     applicable = satisfying = violating = 0

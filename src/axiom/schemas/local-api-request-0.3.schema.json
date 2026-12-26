@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM local source mapping verification request 0.3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "method",
+    "mapping_b64",
+    "mapping_sha256",
+    "source_b64",
+    "source_sha256",
+    "assertion_b64",
+    "assertion_sha256",
+    "mapping_schema_sha256",
+    "assertion_schema_sha256",
+    "expected_status"
+  ],
+  "properties": {
+    "format": {
+      "const": "AXIOM-LOCAL-VERIFY-REQUEST/0.3"
+    },
+    "method": {
+      "enum": [
+        "annual-mean-difference",
+        "palmer-sample-mass-difference"
+      ]
+    },
+    "mapping_b64": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 21848,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+    },
+    "mapping_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "source_b64": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 349528,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "assertion_b64": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 21848,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+    },
+    "assertion_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "mapping_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "assertion_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "expected_status": {
+      "enum": [
+        "ACCEPTED",
+        "REJECTED"
+      ]
+    }
+  }
+}

@@ -32,7 +32,7 @@ class CatalogTests(unittest.TestCase):
             installed=installation(data)
         self.assertTrue(installed["installation_metadata_matches"])
         self.assertEqual(len(installed["entrypoints"]),35)
-        self.assertEqual(len(installed["schemas"]),42)
+        self.assertEqual(len(installed["schemas"]),45)
         self.assertTrue(all(x["status"]=="SCHEMA_PRESENT" for x in installed["schemas"]))
         # The catalog also agrees with the actual wheel script declarations in the source tree.
         # TOML is only read in development (3.10 lacks tomllib).

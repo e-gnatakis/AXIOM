@@ -1,0 +1,54 @@
+{
+  "assumptions": [],
+  "claim_id": "palmer-gentoo-synthetic-negative",
+  "conclusion": {
+    "op": "eq",
+    "rhs": {
+      "den": 1769,
+      "num": 1424213
+    },
+    "terms": {
+      "female_sum": {
+        "den": 58,
+        "num": -1
+      },
+      "male_sum": {
+        "den": 61,
+        "num": 1
+      }
+    }
+  },
+  "format": "AXIOM-FINITE-RATIONAL-ASSERTION/0.1",
+  "variables": [
+    {
+      "max": {
+        "den": 1,
+        "num": 334575
+      },
+      "min": {
+        "den": 1,
+        "num": 334575
+      },
+      "name": "male_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    },
+    {
+      "max": {
+        "den": 1,
+        "num": 271425
+      },
+      "min": {
+        "den": 1,
+        "num": 271425
+      },
+      "name": "female_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    }
+  ]
+}

@@ -117,8 +117,8 @@
       "command": "axiom-local-api",
       "entrypoint": "axiom.local_api:main",
       "family": "local-service",
-      "purpose": "Run or call the bounded token-controlled loopback verification API (v1 and v2)",
-      "scope_and_requirements": "Fixed 127.0.0.1, caller-supplied token environment; v1 resolution/linear evidence, v2 four pure independent certificate checks; byte-only native parity client, not public/authenticated multi-tenant deployment."
+      "purpose": "Run or call the bounded token-controlled loopback verification API (v1, v2 and v3)",
+      "scope_and_requirements": "Fixed 127.0.0.1, caller-supplied token environment; v1 resolution/linear evidence, v2 four pure independent certificate checks, v3 two fixed source mapping checks; byte-only native parity client, not public/authenticated multi-tenant deployment."
     },
     {
       "command": "axiom-noema-claim",
@@ -152,7 +152,7 @@
       "command": "axiom-plan",
       "entrypoint": "axiom.verification_plan:main",
       "family": "workflow",
-      "purpose": "Execute explicit pinned typed plan 0.1–0.7",
+      "purpose": "Execute explicit pinned typed plan 0.1\u20130.7",
       "scope_and_requirements": "Caller-owned local artifacts/root; dependency expectations, NOT_RUN and outcomes preserved; 0.7 also independently executes formal evidence and bounded producer checks."
     },
     {
@@ -230,7 +230,7 @@
       "entrypoint": "axiom.resolution_synthesis:main",
       "family": "formal",
       "purpose": "Synthesize bounded exact CNF resolution proof or satisfying assignment and independently verify it",
-      "scope_and_requirements": "At most8 vars/24 source clauses, bounded deterministic Davis–Putnam projection and total reconstruction; independent resolution verifier must confirm evidence; no general SAT or completeness claim."
+      "scope_and_requirements": "At most8 vars/24 source clauses, bounded deterministic Davis\u2013Putnam projection and total reconstruction; independent resolution verifier must confirm evidence; no general SAT or completeness claim."
     },
     {
       "command": "axiom-source-plan",
@@ -255,7 +255,8 @@
       "candidate_commands": [
         "axiom-annual-claim",
         "axiom-source-plan",
-        "axiom-noema-claim"
+        "axiom-noema-claim",
+        "axiom-local-api"
       ]
     },
     {
@@ -469,6 +470,14 @@
       ]
     },
     {
+      "format": "AXIOM-LOCAL-CAPABILITIES/0.3",
+      "schema": "local-api-capabilities-0.3.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-local-api"
+      ]
+    },
+    {
       "format": "AXIOM-LOCAL-CHECK/0.1",
       "schema": "local-check-0.1.schema.json",
       "role": "output",
@@ -525,6 +534,14 @@
       ]
     },
     {
+      "format": "AXIOM-LOCAL-VERIFY-REQUEST/0.3",
+      "schema": "local-api-request-0.3.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-local-api"
+      ]
+    },
+    {
       "format": "AXIOM-LOCAL-VERIFY-RESPONSE/0.1",
       "schema": "local-api-response-0.1.schema.json",
       "role": "output",
@@ -535,6 +552,14 @@
     {
       "format": "AXIOM-LOCAL-VERIFY-RESPONSE/0.2",
       "schema": "local-api-response-0.2.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-local-api"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-VERIFY-RESPONSE/0.3",
+      "schema": "local-api-response-0.3.schema.json",
       "role": "output",
       "candidate_commands": [
         "axiom-local-api"
@@ -557,7 +582,8 @@
       "candidate_commands": [
         "axiom-palmer-claim",
         "axiom-source-plan",
-        "axiom-noema-claim"
+        "axiom-noema-claim",
+        "axiom-local-api"
       ]
     },
     {
