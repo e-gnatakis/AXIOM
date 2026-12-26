@@ -1,0 +1,143 @@
+{
+  "record_kind": "bounded workflow observation; not a native AXIOM result or CVR",
+  "actual_execution": true,
+  "ax_revision": "6bab8a86209f77a65c2bfa5748bfdebdbeb9f878",
+  "workflow": {
+    "path": ".github/workflows/experimental-antt.yml",
+    "git_blob": "179d1ab9cd9982304972bc049e333ea93d74eb22",
+    "sha256": "1d7fba2665589a3dd92c1092b91882de03326e4bafc98809d4d2dcbbb649e2e8",
+    "trigger": "workflow_dispatch",
+    "run_id": 51921728060,
+    "job_id": 160535695230,
+    "attempt_scope": "owner/default branch/first attempt condition",
+    "conclusion": "success",
+    "job_setup_observed_utc": "2026-12-26T08:42:55.7521242Z",
+    "proof_step_complete_observed_utc": "2026-12-26T08:55:15.7908650Z"
+  },
+  "upstream": {
+    "repository": "https://github.com/anthropics/rattle",
+    "commit": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "preflight_hash_checks": "all five metadata pins OK; Cargo.lock checked OK again after build",
+    "pinned_file_sha256": {
+      "LICENSE": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
+      "antt/NOTICE.md": "d7a021e63d2d51abc94e7d5afad71bb7f4ee09351abb684a47b2f35fadf0008c",
+      "antt/Cargo.lock": "c8c347f6a3fadb2ff47ae90d5407c86db8d345a13157a2f02df9d7765ea49447",
+      "antt/Cargo.toml": "5fdcac9ccb5a6684828bbef5de4d848dfcf5e3c5d1f896d0183cfcd5700a90fb",
+      "antt/rust-toolchain.toml": "4cfc66a8518864d83e1c3df4a4df61ae5562b0479caff1265d8cbb174ff564dd"
+    }
+  },
+  "runner": {
+    "ubuntu": "24.04.5 LTS",
+    "image_version": "20261129.29.1",
+    "runner_version": "2.338.2",
+    "machine_guard": "x86_64; >=4 logical CPUs",
+    "mem_available_kib": 15514648,
+    "storage_available_kib": 88962488,
+    "token_permissions_observed": "Metadata: read",
+    "proof_phase_network_isolation_established": false
+  },
+  "build": {
+    "profile": "release",
+    "duration_seconds": 723,
+    "rust_toolchain": "nightly-2026-08-15",
+    "rustc": "1.99.0-nightly",
+    "rustc_commit": "d453bdd8f092d099bc336f0bda4163f809ad18e0",
+    "llvm": "23.1.0",
+    "cargo": "1.99.0-nightly (eb98b54bc 2026-08-11)",
+    "binary_bytes_retained_or_independently_rehashed": false,
+    "reported_binary_sha256": {
+      "antt": "53f95ea08f17aef131a7fde69d5d6454e97aac1654556b621ebfde3b280fae3d",
+      "antt-core": "ae3d71fedca66c2726389497fbf188b58f3f9f57fb579f50496e629434b3c3f4"
+    }
+  },
+  "fixture": {
+    "project_sha256": "880abcd39230ead0bf794d491e5dcffc008b92a2d21bf34606eb5c43bb921632",
+    "positive_source_sha256": "5b22c15425849191d56a57d54c0f93ce40e77b3927965dac39446db047ccd0a2",
+    "negative_source_sha256": "3a8d8e3f76a30a3b1c910639e89386cdc354fff1ac633e0c06f9325f0c3cdb90",
+    "cache_scope": "separate freshly created cache directories"
+  },
+  "positive": {
+    "fast": {
+      "exit": 0,
+      "declarations_admitted": 1,
+      "declarations_rejected": 0,
+      "declarations_with_holes": 0,
+      "log_sha256": "7bd729459c5df47e263cd5065e789596a1d8556503078982493caaaca19bb146",
+      "log_bytes": 426
+    },
+    "slow": {
+      "exit": 0,
+      "kernel": "proved",
+      "modules_checked": 8,
+      "items_checked": 1159,
+      "native_extensions_enabled": [],
+      "native_answers": 0,
+      "shown_statement": "\"axiomfixture.nat_add_zero\" : (n : \"std.Nat.ℕ\") → \"std.Path.◌≡◌\" {0} \"std.Nat.ℕ\" (\"std.Nat.◌+◌\" n \"std.Nat.zero\") n",
+      "rests_on_other_items": 6,
+      "axioms": [],
+      "last_line": "passed",
+      "log_sha256": "6d94322d4fc27af454eff9fbb695dd0af316b21fb1f52132c54179f96ff37fb7",
+      "log_bytes": 1102
+    }
+  },
+  "negative": {
+    "fast": {
+      "exit": 1,
+      "diagnostic_kind": "TypeMismatch",
+      "source_locator": "src/Lib.antt:4:18",
+      "named_definition": "nat_add_zero",
+      "expected_normalized_type": "Path ℕ n (suc n)",
+      "found_normalized_type": "Path ℕ n n",
+      "declarations_admitted": 0,
+      "declarations_rejected": 1,
+      "declarations_with_holes": 0,
+      "log_sha256": "6bb8b381cfd5d6c43fe2b60e1e02c900000000177d3a3fcdb3f5b03f043d6fb7",
+      "log_bytes": 571
+    },
+    "slow": {
+      "exit": 1,
+      "kernel": "proved",
+      "modules_checked": 8,
+      "items_checked": 1156,
+      "native_extensions_enabled": [],
+      "native_answers": 0,
+      "named_definition_missing": "axiomfixture.nat_add_zero",
+      "inputs_not_whole": true,
+      "independently_checked_rejected_source_proof": false,
+      "log_sha256": "de1832afe0d6e05e957402ad2867c4c99cde24c588c3c7572b962d04248f3912",
+      "log_bytes": 728
+    }
+  },
+  "log_evidence": {
+    "decoded_job_log_lines": 330,
+    "proof_log_sha256_independent_reconstruction_matches": 4,
+    "raw_job_or_proof_logs_redistributed": false,
+    "decoded_job_log_utf8_bytes": 26846,
+    "decoded_job_log_utf8_sha256": "e1a42c04ceffe4f7abcbbbebb3d97528b7a789d8b49670bacc5090465cc93648",
+    "independent_internal_reviewer_rehash_matches": true,
+    "raw_logs_remain_linked_not_redistributed": true
+  },
+  "scope": {
+    "bounded_trusted_fixture_only": true,
+    "independent_proof_assistant_equivalence_established": false,
+    "full_rattle_compiler_executed": false,
+    "production_backend_established": false,
+    "scientific_truth_established": false,
+    "canonical_promotion_authorized": false
+  },
+  "comparison_with_first": {
+    "first_run_id": 51921719426,
+    "first_normalized_record_sha256": "b072b1319825964d6126cd5b4284f67981eb88ca78e0a3a498a1f1af5b087f66",
+    "same_pinned_workflow_upstream_toolchain_and_fixtures": true,
+    "proof_log_normalization_only": [
+      "elapsed durations printed as in X.XX s",
+      "random suffix of each separate fresh cache directory"
+    ],
+    "all_four_entire_normalized_proof_logs_equal": true,
+    "all_four_raw_proof_logs_differ": true,
+    "both_reported_binary_hashes_differ": true,
+    "byte_reproducible_build_established": false,
+    "reason_for_binary_difference_investigated": false,
+    "independent_proof_assistant_established": false
+  }
+}

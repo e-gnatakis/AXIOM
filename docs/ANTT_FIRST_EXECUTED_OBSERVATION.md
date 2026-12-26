@@ -133,3 +133,6 @@ AnTT backend or new native entry point is created, no scientific truth or
 canonical knowledge admission is established, and the separate isolated
 Lean archive/security/release gates remain unchanged. The owner-only
 manual workflow and its resource and isolation limits remain unchanged.
+
+For the later completed second run and its behavior/build comparison, see
+[the separate second executed observation](ANTT_SECOND_EXECUTED_OBSERVATION.md).
