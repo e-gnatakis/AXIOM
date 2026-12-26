@@ -129,7 +129,10 @@ and executes an integer SMT formula. Each result retains its own meaning; an
 overall successful execution is not a claim-level truth judgement.
 The [0.2 mixed-plan example](docs/CHECK_PLAN_0.2.md) also executes all three
 finite assertion outcomes under independently pinned schema, claim and input
-identity; older 0.1 plans and envelopes remain unchanged.
+identity; older 0.1 plans and envelopes remain unchanged. The
+[0.3 archive-replay example](docs/CHECK_PLAN_0.3.md) also reexecutes portable
+finite CVRs with independently pinned records and reports, keeping recorded
+acceptance, rejection and inconclusive outcomes separate from consistency.
 
 ### Verify a bounded typed mathematical assertion
 
@@ -143,7 +146,7 @@ domains or treats an empty applicable domain as accepted.
 
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
-| Finite portable record | `axiom-finite-record` | Complete CVR export, independently pinned finite report/record replay |
+| Finite portable record | `axiom-finite-record`, `axiom-check replay-finite-record` | Complete CVR export, independently pinned finite report/record replay |
 | Finite integer assertion | `axiom-finite-check`, `axiom-check check-finite` | Exact bounded exhaustive check and counterexample with saved-report replay |
 | Local multi-check plan | `axiom-plan` | Ordered, independently pinned local checks with full saved-report replay; no arbitrary commands |
 | Claim validator | `axiom-validate` | Structure, references and evidence integrity; no theorem execution |

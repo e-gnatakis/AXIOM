@@ -1,5 +1,7 @@
 # Local verification plan 0.2: finite assertion integration
 
+For the compatible extension that replays a portable finite CVR, see [plan 0.3](CHECK_PLAN_0.3.md). The 0.2 contract remains unchanged.
+
 A 0.2 plan retains the three [0.1 check methods](CHECK_PLAN_0.1.md) and
 adds an explicit fourth method, `check-finite`, for the
 [finite integer assertion IR](FINITE_ASSERTION_0.1.md). This is an actual

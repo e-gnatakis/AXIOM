@@ -1,0 +1,125 @@
+{
+  "format": "AXIOM-CHECK-PLAN/0.3",
+  "plan_id": "mixed-archived-finite-001",
+  "steps": [
+    {
+      "id": "bundle",
+      "method": "validate-bundle",
+      "bundle": "minimal",
+      "manifest_sha256": "66dea0d4e7bace5bcd3b332c8f811c4f0bd3e925e9b8fef6c2e8e4a2e8930b07",
+      "schema_sha256": "8d262ab5ec6a1d518a745b5cb1d8b5f92cb4debf12cdcd69d33052631da88c37",
+      "expected_bundle_id": "axiom-minimal-example-001"
+    },
+    {
+      "id": "comparison",
+      "method": "replay-exact",
+      "artifacts": {
+        "reference": {
+          "path": "exact-pairs/reference.json",
+          "sha256": "fcc097630f0a13bd21bc5d6c4c6fe793e51926fc1010485eee59ce30515e8f88"
+        },
+        "candidate": {
+          "path": "exact-pairs/candidate.json",
+          "sha256": "1cd556e1466bbc2c8b4283f917449a96e1f19cd8677c1a047ac34f16da66fa3b"
+        },
+        "statement": {
+          "path": "exact-pairs/statement.txt",
+          "sha256": "9a35cacd24f465b37a819b08e50afc3c7ff22959a9162d9660cb3fbb2bcbaa5c"
+        },
+        "expected_keys": {
+          "path": "exact-pairs/expected-keys.json",
+          "sha256": "3cec87c9dcf562921e5fe4c6dd73a6e977666d58593771546c8b1e7216a3639e"
+        },
+        "record": {
+          "path": "check-plan/archived-rejection/record.json",
+          "sha256": "655c802a3422f4ed1cf727835b9682463db958cdbd48691bf619bd5a34339b33"
+        },
+        "report": {
+          "path": "check-plan/archived-rejection/report.json",
+          "sha256": "bf2e314cc517bf3dd3a4ce92b8bd3538d79bd646c55a1a20e49634bbf620936c"
+        }
+      },
+      "claim_id": "exact-fixture",
+      "claim_kind": "axiom_claim",
+      "expected_count": 2,
+      "expected_status": "REJECTED"
+    },
+    {
+      "id": "accepted",
+      "method": "check-finite",
+      "artifact": {
+        "path": "finite-assertion/accepted.json",
+        "sha256": "d61202d4f4b768893d75e570a1686221a9270ca2100a120acb48f831735ba1a4"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "claim_id": "integer-double-nonnegative",
+      "expected_status": "ACCEPTED"
+    },
+    {
+      "id": "archive-accepted",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "finite-assertion/accepted.json",
+        "sha256": "d61202d4f4b768893d75e570a1686221a9270ca2100a120acb48f831735ba1a4"
+      },
+      "record": {
+        "path": "check-plan/finite-cvr/accepted/record.json",
+        "sha256": "d2fba6c4395f97a639c74b5df1d2c6a7fd9f6cabbc6727a9add7647df9a88e5b"
+      },
+      "report": {
+        "path": "check-plan/finite-cvr/accepted/report.json",
+        "sha256": "481566d5bed18094735417240cd51de5a1cd466f6fb32caddc01020088e8ffba"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "integer-double-nonnegative",
+      "claim_kind": "axiom_claim",
+      "expected_status": "ACCEPTED",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f"
+    },
+    {
+      "id": "archive-rejected",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "finite-assertion/rejected.json",
+        "sha256": "37a70604070857aa110e83bf8a3792d35538502f3df9df55fc656d210f0befb7"
+      },
+      "record": {
+        "path": "check-plan/finite-cvr/rejected/record.json",
+        "sha256": "c761f3ed248068aaf357017d7bc53bae69e5453be011d2da7ea3806a7c6481d3"
+      },
+      "report": {
+        "path": "check-plan/finite-cvr/rejected/report.json",
+        "sha256": "915fb4fe0e8c47f459a0edcb089099b3c8e8384d51ed76826bdf15128a7ff8bf"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "integer-double-positive",
+      "claim_kind": "axiom_claim",
+      "expected_status": "REJECTED",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f"
+    },
+    {
+      "id": "archive-inconclusive",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "finite-assertion/inconclusive.json",
+        "sha256": "83ec10d074030171e93a821237e68303b1115b93d6ad4ca84139696782ea96c5"
+      },
+      "record": {
+        "path": "check-plan/finite-cvr/inconclusive/record.json",
+        "sha256": "b10493e6b3c0db1adf20d9a8b1005fa325d2f344a38d9fff1991fb9eb3b01c2f"
+      },
+      "report": {
+        "path": "check-plan/finite-cvr/inconclusive/report.json",
+        "sha256": "211ccfb2d83c592b55108ae03bc9888b385dfed7745b9fe6315dff4fc22a9d38"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "impossible-assumptions",
+      "claim_kind": "axiom_claim",
+      "expected_status": "INCONCLUSIVE",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f"
+    }
+  ]
+}
