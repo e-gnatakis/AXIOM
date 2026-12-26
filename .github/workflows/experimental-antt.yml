@@ -1,0 +1,142 @@
+name: AnTT trusted fixture experiment
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: antt-trusted-fixture
+  cancel-in-progress: false
+
+jobs:
+  compare:
+    if: github.repository == 'e-gnatakis/AXIOM' && github.ref == 'refs/heads/main' && github.actor == 'e-gnatakis' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      PIN: 3237c1496bb7566637d2bacf51c67d8c984d4e56
+      TOOLCHAIN: nightly-2026-08-15
+      CARGO_NET_RETRY: "0"
+      RUSTUP_MAX_RETRIES: "0"
+    steps:
+      - name: Confirm bounded standard public runner
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test "$(nproc)" -ge 4
+          awk '/^MemAvailable:/{ok = $2 >= 12582912} END{exit !ok}' /proc/meminfo
+          df -Pk "$RUNNER_TEMP" | awk 'END{exit !($4 >= 10485760)}'
+          command -v rustup
+          command -v cc
+          command -v git
+          echo "MemAvailable KiB:"
+          awk '/^MemAvailable:/{print $2}' /proc/meminfo
+          echo "Available storage KiB:"
+          df -Pk "$RUNNER_TEMP" | awk 'END{print $4}'
+      - name: Fetch and verify pinned public source
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir "$RUNNER_TEMP/antt-experiment"
+          cd "$RUNNER_TEMP/antt-experiment"
+          git init upstream
+          cd upstream
+          git remote add origin https://github.com/anthropics/rattle.git
+          git -c credential.helper= fetch --no-tags --depth=1 --filter=blob:none origin "$PIN"
+          git sparse-checkout set --cone antt
+          git -c credential.helper= checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$PIN"
+          sha256sum --strict -c <<'PINS'
+          a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2  LICENSE
+          d7a021e63d2d51abc94e7d5afad71bb7f4ee09351abb684a47b2f35fadf0008c  antt/NOTICE.md
+          c8c347f6a3fadb2ff47ae90d5407c86db8d345a13157a2f02df9d7765ea49447  antt/Cargo.lock
+          5fdcac9ccb5a6684828bbef5de4d848dfcf5e3c5d1f896d0183cfcd5700a90fb  antt/Cargo.toml
+          4cfc66a8518864d83e1c3df4a4df61ae5562b0479caff1265d8cbb174ff564dd  antt/rust-toolchain.toml
+          PINS
+      - name: Build exact checker and slow kernel
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/antt-experiment/upstream/antt"
+          export CARGO_HOME="$RUNNER_TEMP/antt-experiment/cargo-home"
+          mkdir "$CARGO_HOME"
+          rustup toolchain install "$TOOLCHAIN" --profile minimal
+          rustc "+$TOOLCHAIN" -Vv
+          cargo "+$TOOLCHAIN" -V
+          cargo "+$TOOLCHAIN" fetch --locked
+          cargo "+$TOOLCHAIN" build --locked --offline --release -p antt -p antt-core
+          sha256sum --strict -c <<'PINS'
+          c8c347f6a3fadb2ff47ae90d5407c86db8d345a13157a2f02df9d7765ea49447  Cargo.lock
+          PINS
+          sha256sum target/release/antt target/release/antt-core
+      - name: Check fixed public theorem and wrong proof
+        timeout-minutes: 7
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RUNNER_TEMP/antt-experiment"
+          mkdir -p positive/src negative/src
+          for p in positive negative; do
+            printf '%s\n' '{"name":"axiomfixture","mounts":{"std":"../upstream/antt/lib"}}' > "$p/antt-project.json"
+          done
+          cat > positive/src/Lib.antt <<'POSITIVE'
+          from std.Nat use ℕ, zero, suc, ◌+◌
+          from std.Path use refl, ◌≡◌
+          pub nat_add_zero : (n : ℕ) → n + zero ≡ n
+          nat_add_zero n = refl
+          POSITIVE
+          cat > negative/src/Lib.antt <<'NEGATIVE'
+          from std.Nat use ℕ, zero, suc, ◌+◌
+          from std.Path use refl, ◌≡◌
+          pub nat_add_zero : (n : ℕ) → n + zero ≡ suc n
+          nat_add_zero n = refl
+          NEGATIVE
+          sha256sum positive/antt-project.json positive/src/Lib.antt negative/antt-project.json negative/src/Lib.antt
+          # Each check receives a distinct empty cache. No enabled native extensions,
+          # admitted axioms, holes or reused interface/cache data.
+          antt="$PWD/upstream/antt/target/release/antt"
+          core="$PWD/upstream/antt/target/release/antt-core"
+          positive_cache="$(mktemp -d "$PWD/positive-cache.XXXXXX")"
+          negative_cache="$(mktemp -d "$PWD/negative-cache.XXXXXX")"
+          show_log() {
+            local log="$1"
+            test "$(stat -c %s "$log")" -le 1048576
+            sha256sum "$log"
+            cat "$log"
+          }
+
+          rc=0
+          (cd positive && ANTT_CACHE_DIR="$positive_cache" timeout --kill-after=5s 90s "$antt" check src) > positive-fast.log 2>&1 || rc=$?
+          echo "positive fast exit=$rc"
+          show_log positive-fast.log
+          test "$rc" = 0
+
+          rc=0
+          timeout --kill-after=5s 120s "$core" --kernel proved --show axiomfixture.nat_add_zero "$positive_cache" > positive-slow.log 2>&1 || rc=$?
+          echo "positive slow exit=$rc"
+          show_log positive-slow.log
+          test "$rc" = 0
+          test "$(tail -n1 positive-slow.log)" = passed
+          grep -F 'axiomfixture.nat_add_zero' positive-slow.log
+
+          rc=0
+          (cd negative && ANTT_CACHE_DIR="$negative_cache" timeout --kill-after=5s 90s "$antt" check src) > negative-fast.log 2>&1 || rc=$?
+          echo "negative fast exit=$rc"
+          show_log negative-fast.log
+          test "$rc" = 1
+          grep -E 'Lib\.antt:[0-9]+:[0-9]+: TypeMismatch:' negative-fast.log
+          grep -F 'nat_add_zero' negative-fast.log
+
+          rc=0
+          timeout --kill-after=5s 90s "$core" --kernel proved --show axiomfixture.nat_add_zero "$negative_cache" > negative-slow.log 2>&1 || rc=$?
+          echo "negative slow exit=$rc"
+          show_log negative-slow.log
+          # Require refusal, not resource/usage error, crash or mere failure to start.
+          test "$rc" = 1
+          grep -F 'axiomfixture.nat_add_zero' negative-slow.log
+          echo "Candidate execution complete; independent review of full statement, assumptions and negative diagnostics REQUIRED."
