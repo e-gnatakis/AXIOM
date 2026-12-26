@@ -1,5 +1,6 @@
 """Frozen actual loopback protocol controls and pinned native report parity."""
 import base64
+import errno
 from contextlib import contextmanager,redirect_stderr,redirect_stdout
 from hashlib import sha256
 import io
@@ -8,6 +9,7 @@ from pathlib import Path
 import socket
 import socketserver
 import threading
+import sys
 import time
 import unittest
 from unittest.mock import patch
@@ -16,7 +18,7 @@ from axiom.exact import digest,encoded
 from axiom.exact_cli import load_json
 from axiom.resolution import ASSERTION_SCHEMA as CNF_SCHEMA,EVIDENCE_SCHEMA as CNF_EVIDENCE
 from axiom.linear_implication import ASSERTION_SCHEMA as LINEAR_SCHEMA,EVIDENCE_SCHEMA as LINEAR_EVIDENCE
-from axiom.local_api import create_server,client_verify,client_capabilities,client_exchange,verify_request,MAX_BODY
+from axiom.local_api import create_server,client_verify,client_capabilities,client_exchange,verify_request,MAX_BODY,LoopbackServer
 
 ROOT=Path(__file__).resolve().parents[1]/"examples"
 # Synthetic test-only token; never a user credential.
@@ -53,14 +55,28 @@ def serve():
 def raw_response(port,data,half_close=True):
     with socket.create_connection(("127.0.0.1",port),timeout=3) as sock:
         sock.sendall(data)
-        if half_close:sock.shutdown(socket.SHUT_WR)
+        early_close=False
+        if half_close:
+            try:sock.shutdown(socket.SHUT_WR)
+            except OSError as exc:
+                # A rejecting peer may send its response then close with unread
+                # request bytes before our optional test half-close. Linux can
+                # report ENOTCONN or ECONNRESET here; this is not itself proof
+                # of rejection. Require a complete explicit error below.
+                if exc.errno not in (errno.ENOTCONN,errno.ECONNRESET):raise
+                early_close=True
         chunks=[]
         while True:
             try:part=sock.recv(65536)
             except ConnectionResetError:break
             if not part:break
             chunks.append(part)
-        return b"".join(chunks)
+        raw=b"".join(chunks)
+        if early_close:
+            status,body=parse_response(raw)
+            assert 400<=status<500 and isinstance(body,dict) and set(body)=={"format","code"}
+            assert body["format"]=="AXIOM-LOCAL-ERROR/0.1" and isinstance(body["code"],str) and body["code"]
+        return raw
 
 def parse_response(raw):
     head,body=raw.split(b"\r\n\r\n",1)
@@ -77,6 +93,56 @@ def post(port,body,extra=b"",host=None,token=TOKEN):
             f"Content-Type: application/json\r\nContent-Length: {len(body)}\r\n".encode()+extra+b"\r\n"+body)
 
 class LocalAPITests(unittest.TestCase):
+    def test_real_early_reject_close_precedes_test_half_close(self):
+        closed=threading.Event();original_close=LoopbackServer.close_request;connect=socket.create_connection
+        seen=[]
+        def close_after(self,request):
+            original_close(self,request);closed.set()
+        class DelayedHalfClose:
+            def __init__(self,sock):self.sock=sock
+            def __enter__(self):return self
+            def __exit__(self,*args):self.sock.close()
+            def __getattr__(self,key):return getattr(self.sock,key)
+            def shutdown(self,mode):
+                if not closed.wait(3):raise AssertionError("peer did not close before test half-close")
+                try:return self.sock.shutdown(mode)
+                except OSError as exc:
+                    seen.append(exc.errno);raise
+        with serve() as port,patch.object(LoopbackServer,"close_request",close_after),              patch("socket.create_connection",side_effect=lambda *a,**kw:DelayedHalfClose(connect(*a,**kw))),              patch("axiom.local_api.verify_request",side_effect=AssertionError("malformed request reached native")) as backend:
+            # Enough buffered body bytes remain unread when the unsupported
+            # header is rejected, reproducing the real TCP early-close race.
+            status,body=parse_response(raw_response(port,post(port,b"x"*8192,b"Origin: https://untrusted.invalid\r\n")))
+            self.assertEqual(status,400);self.assertEqual(body,{"format":"AXIOM-LOCAL-ERROR/0.1","code":"UNSUPPORTED_HEADER"})
+            backend.assert_not_called()
+        self.assertTrue(closed.is_set())
+        # Linux CI's observed behavior is an actual shutdown error; other
+        # operating systems may permit half-close after a peer FIN.
+        if sys.platform.startswith("linux"):self.assertTrue(seen)
+        self.assertTrue(all(x in (errno.ENOTCONN,errno.ECONNRESET) for x in seen))
+
+    def test_early_close_requires_complete_explicit_rejection(self):
+        def response(status,body):
+            payload=encoded(body)+b"\n"
+            return (f"HTTP/1.1 {status} status\r\nContent-Length: {len(payload)}\r\nConnection: close\r\n\r\n".encode()+payload)
+        rejected=response(400,{"format":"AXIOM-LOCAL-ERROR/0.1","code":"UNSUPPORTED_HEADER"})
+        succeeded=response(200,{"format":"AXIOM-LOCAL-VERIFY-RESPONSE/0.1","report":{}})
+        class ClosedPeer:
+            def __init__(self,payload,error):self.payload=payload;self.error=error
+            def __enter__(self):return self
+            def __exit__(self,*args):pass
+            def sendall(self,data):pass
+            def shutdown(self,mode):raise OSError(self.error,"synthetic half-close failure")
+            def recv(self,n):result=self.payload;self.payload=b"";return result
+        for error in (errno.ENOTCONN,errno.ECONNRESET):
+            with patch("socket.create_connection",return_value=ClosedPeer(rejected,error)):
+                self.assertEqual(raw_response(1,b"request"),rejected)
+            for payload in (b"",rejected[:-1],succeeded,response(400,{"report":{}}),response(500,{"format":"AXIOM-LOCAL-ERROR/0.1","code":"LOCAL_CHECK_FAILED"})):
+                with patch("socket.create_connection",return_value=ClosedPeer(payload,error)),self.assertRaises((AssertionError,ValueError)):
+                    raw_response(1,b"request")
+        with patch("socket.create_connection",return_value=ClosedPeer(rejected,errno.EINVAL)),self.assertRaises(OSError) as exc:
+            raw_response(1,b"request")
+        self.assertEqual(exc.exception.errno,errno.EINVAL)
+
     def test_actual_native_report_parity(self):
         buffer=io.StringIO()
         with redirect_stdout(buffer),redirect_stderr(buffer),serve() as port:

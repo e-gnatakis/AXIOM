@@ -84,7 +84,7 @@ class FormalAPITests(unittest.TestCase):
 
     def test_wrong_version_pair_scope_and_auth_raw(self):
         req=cert_request(CASES[0]);body=encoded(req)
-        with serve() as port,patch("axiom.local_api.verify_certificate_request",side_effect=AssertionError("bad route/framing reached certificate verifier")):
+        with serve() as port,patch("axiom.local_api.verify_certificate_request",side_effect=AssertionError("bad route/framing reached certificate verifier")) as backend:
             controls=[post_v2(port,body,b"Content-Length: 1\r\n"),
                       post_v2(port,body,b"malformed\r\nTransfer-Encoding: chunked\r\n"),
                       post_v2(port,body,b"Origin: https://untrusted.invalid\r\n"),
@@ -96,6 +96,7 @@ class FormalAPITests(unittest.TestCase):
                 code,data=parse_response(raw_response(port,raw))
                 self.assertGreaterEqual(code,400)
                 self.assertNotIn("report",data)
+            backend.assert_not_called()
         with serve() as port:
             for raw in (post(port,body),post_v2(port,encoded(request(V1_CASES[0])))):
                 code,data=parse_response(raw_response(port,raw))
