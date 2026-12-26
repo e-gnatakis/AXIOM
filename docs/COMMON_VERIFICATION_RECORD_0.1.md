@@ -293,3 +293,10 @@ assertion execution, complete report export and independently pinned actual
 replay across ACCEPTED, REJECTED and INCONCLUSIVE outcomes. Its method is
 `test` and its backend is `AXIOM finite integer enumeration`. All existing
 CVR transport and consumer safeguards apply.
+
+## Finite rational assertion export and replay
+
+See [rational portable CVR 0.1](RATIONAL_RECORD_0.1.md) for an independently
+pinned, exact finite rational assertion and canonical full rational report,
+including precise witness rational values. Backend is AXIOM finite rational grid
+enumeration, method `test`. The existing CVR schema and trust boundaries remain unchanged.

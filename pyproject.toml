@@ -23,6 +23,7 @@ axiom-check = "axiom.local_check:main"
 axiom-plan = "axiom.verification_plan:main"
 axiom-finite-check = "axiom.finite_check:main"
 axiom-rational-check = "axiom.rational_check:main"
+axiom-rational-record = "axiom.rational_record:main"
 axiom-finite-record = "axiom.finite_record:main"
 
 [tool.setuptools.packages.find]
