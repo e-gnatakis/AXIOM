@@ -1,0 +1,443 @@
+{
+  "canonical_promotion_authorized": false,
+  "controls": {
+    "false_numeric_comparison_rejected": true,
+    "reversed_minor_sign_rejected": true,
+    "witness_fails_upper_31_over_100": true
+  },
+  "full_atg_verified": false,
+  "inertia_trace_and_compactness_native_verified": false,
+  "max_residual_numerator": 3164,
+  "metric": "max absolute additive squared-distance error among ten labelled pairs",
+  "native": [
+    {
+      "assertion_sha256": "701183aa7c31ab5d9d2ac2684c768f8643127080a3fa1dbedcf4d8cad34738dc",
+      "evidence_sha256": "8aec9cc4e37c70dddc4f4d4af1309d282e8479df2b7e5e668eb22ba561210309",
+      "label": "n0-distortion-127-minor-1",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": 1246
+      },
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "d5324b93a3a0709c85065ecc348fd318749831caa785c6a91363ac5276e32a6c",
+      "verified_rank": 1
+    },
+    {
+      "assertion_sha256": "8f1486bdd1aa637c9b4ea26bdabd185104ddb73ad802225fb47ea43b498876a0",
+      "evidence_sha256": "9a8fa50ea3de2a85d1b0f569372226b59bfb1889c0e03a8f40dbfdfe35c74693",
+      "label": "n0-distortion-127-minor-2",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": 10509387
+      },
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "919b96923964a249c3afc04304ffe79666df2abd8449549527a68cff7e0bf65b",
+      "verified_rank": 2
+    },
+    {
+      "assertion_sha256": "11e7a8996e4beab7d7aafc3f6ef39773ade7c8fb07538a5deac9c857b84d2a4a",
+      "evidence_sha256": "2fcbde7e418e639eeb0854b709458a5fd99ec4072cec627070b1d8829f24f31b",
+      "label": "n0-distortion-127-minor-3",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": -28025032
+      },
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "ed0f318db5edc6222d3b348ba95547c13094966976e151ca18001ece1776a704",
+      "verified_rank": 3
+    },
+    {
+      "assertion_sha256": "1adc3bdc2346b9789124528b4cc1f9251479c17f4d677ff81309845ddbb270e0",
+      "evidence_sha256": "1dc6ee1668bfd7d086e6048e178a442590f7d123abdc13aef1bc16441f2860bf",
+      "label": "n0-distortion-127-minor-4",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": -110328795
+      },
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "adfc37f4250c1985950b66f1175f822676a290000d1c637bcf7423a1dc9e1869",
+      "verified_rank": 4
+    },
+    {
+      "assertion_sha256": "1b61d3dc0f3ffd25ad7de619beb6e708b56a12b3a56a1237015af56ee4c3eea4",
+      "evidence_sha256": "0e6f9a75b8d3e21c2a2f21b1e0e63a589f29900529e573fadfb1eb29452dec2d",
+      "label": "n0-distortion-157-minor-1",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": 2686
+      },
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "a731585c7c524b26d9c1dc7d39401be050d7597bf48b708812566faf413d8352",
+      "verified_rank": 1
+    },
+    {
+      "assertion_sha256": "fce666383cffd4a81e9a3784baa9b9e9bef39b7ad1a0e4086d4e78ded840ec48",
+      "evidence_sha256": "4bb2b5eba7346458a76d6e96d11232403cf0644a73f5da2248b3a6cf7e0f4ee8",
+      "label": "n0-distortion-157-minor-2",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": 45700947
+      },
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "17cea7e26b18a6e9a2175d62eb09cd70fe57e26588b7b2256dd3848e2da4bafa",
+      "verified_rank": 2
+    },
+    {
+      "assertion_sha256": "eb97119a3932173754181a148b6a84d5cc948b78043900f004abfc21ebdd12ad",
+      "evidence_sha256": "6da4dd478a674e134070202535f7a441dc8843d0872cec904a777d6039d5e6ed",
+      "label": "n0-distortion-157-minor-3",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": 5666917428
+      },
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "512fbf31a91d3908620457b6f147485e3bb80f83df198ebd4d48b352fbd97c1f",
+      "verified_rank": 3
+    },
+    {
+      "assertion_sha256": "60f7211d8e1becbad14218d470a40d3850aeb8789c1d1d4a88afd1c7ec9982f2",
+      "evidence_sha256": "dc16cca91378a6b286126fc21bb226654de4ab5a641d7afe76623d1b98ec3aa3",
+      "label": "n0-distortion-157-minor-4",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": 69937132005
+      },
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "4c9ee22377cdd993a0ad4cc5bf0bf3e16dd7f40034abce22afedaff7401bd774",
+      "verified_rank": 4
+    },
+    {
+      "assertion_sha256": "b66f097d42c3b1622f8011c701d3314c55e5df8cb40b4cd8f7c886f5edc12ee5",
+      "evidence_sha256": "e061fa3d3dea356eb366cccc781c33e6c8c2a85742a52572d0bf9edde48584e3",
+      "label": "n0-distortion-false-rank3",
+      "missing_status": "INCONCLUSIVE",
+      "signed_minor": {
+        "den": 1,
+        "num": -110328795
+      },
+      "status": "REJECTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "a8024837f0021aad735fe7f035f856c2f375fd5b94c1ded2cd430d9e75a113d1",
+      "verified_rank": 4
+    }
+  ],
+  "native_scope": "exact rational matrix rank and signed full-rank minor determinant only",
+  "optimality_claimed": false,
+  "physics_derived": false,
+  "planar_points_numerator": [
+    [
+      0,
+      0
+    ],
+    [
+      -123,
+      111
+    ],
+    [
+      221,
+      365
+    ],
+    [
+      33,
+      161
+    ],
+    [
+      422,
+      -8
+    ]
+  ],
+  "planar_squared_distance_numerator": [
+    [
+      0,
+      27450,
+      182066,
+      27010,
+      178148
+    ],
+    [
+      27450,
+      0,
+      182852,
+      26836,
+      311186
+    ],
+    [
+      182066,
+      182852,
+      0,
+      76960,
+      179530
+    ],
+    [
+      27010,
+      26836,
+      76960,
+      0,
+      179882
+    ],
+    [
+      178148,
+      311186,
+      179530,
+      179882,
+      0
+    ]
+  ],
+  "point_denominator": 100,
+  "residual_numerator": [
+    [
+      0,
+      -2550,
+      2066,
+      -2990,
+      -1852
+    ],
+    [
+      -2550,
+      0,
+      2852,
+      -3164,
+      1186
+    ],
+    [
+      2066,
+      2852,
+      0,
+      -3040,
+      -470
+    ],
+    [
+      -2990,
+      -3164,
+      -3040,
+      0,
+      -118
+    ],
+    [
+      -1852,
+      1186,
+      -470,
+      -118,
+      0
+    ]
+  ],
+  "rh_grh_verified": false,
+  "signed_minor_checks": [
+    {
+      "ldl_pivots": [
+        [
+          1246,
+          1
+        ],
+        [
+          16869,
+          2
+        ],
+        [
+          -8,
+          3
+        ],
+        [
+          110328795,
+          28025032
+        ]
+      ],
+      "matrix": [
+        [
+          1246,
+          623,
+          623,
+          -2627
+        ],
+        [
+          623,
+          8746,
+          3123,
+          4373
+        ],
+        [
+          623,
+          3123,
+          1246,
+          623
+        ],
+        [
+          -2627,
+          4373,
+          623,
+          8746
+        ]
+      ],
+      "minors": [
+        1246,
+        10509387,
+        -28025032,
+        -110328795
+      ],
+      "pivot_signs": [
+        1,
+        1,
+        -1,
+        1
+      ]
+    },
+    {
+      "ldl_pivots": [
+        [
+          2686,
+          1
+        ],
+        [
+          34029,
+          2
+        ],
+        [
+          124,
+          1
+        ],
+        [
+          7770792445,
+          629657492
+        ]
+      ],
+      "matrix": [
+        [
+          2686,
+          1343,
+          1343,
+          -5157
+        ],
+        [
+          1343,
+          17686,
+          6343,
+          8843
+        ],
+        [
+          1343,
+          6343,
+          2686,
+          1343
+        ],
+        [
+          -5157,
+          8843,
+          1343,
+          17686
+        ]
+      ],
+      "minors": [
+        2686,
+        45700947,
+        5666917428,
+        69937132005
+      ],
+      "pivot_signs": [
+        1,
+        1,
+        1,
+        1
+      ]
+    }
+  ],
+  "source_authenticated": false,
+  "source_base": "96af1ba9774158ae03ee2ee2cfad27008aa82675",
+  "source_distance_squared": [
+    [
+      0,
+      3,
+      18,
+      3,
+      18
+    ],
+    [
+      3,
+      0,
+      18,
+      3,
+      31
+    ],
+    [
+      18,
+      18,
+      0,
+      8,
+      18
+    ],
+    [
+      3,
+      3,
+      8,
+      0,
+      18
+    ],
+    [
+      18,
+      31,
+      18,
+      18,
+      0
+    ]
+  ],
+  "source_report_sha256": "4950e201dd7ba93a5f64ce119da602c6af7d998ee5d6536d909a1318c8670983",
+  "source_twice_gram": [
+    [
+      6,
+      3,
+      3,
+      -10
+    ],
+    [
+      3,
+      36,
+      13,
+      18
+    ],
+    [
+      3,
+      13,
+      6,
+      3
+    ],
+    [
+      -10,
+      18,
+      3,
+      36
+    ]
+  ],
+  "squared_distance_denominator": 10000,
+  "strict_lower": [
+    1,
+    6
+  ],
+  "upper": [
+    791,
+    2500
+  ]
+}
