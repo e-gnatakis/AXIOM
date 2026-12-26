@@ -4,11 +4,11 @@
 
 **Make claims inspectable, checks reproducible, and conclusions explicit.**
 
-AXIOM is an early prototype for an independent verification layer for software, AI agents and scientific systems. It gives a verifier a common way to describe a claim, check the exact inputs, and produce a record another person or agent can inspect.
+AXIOM is a working controlled local research toolkit and a prototype for a broader independent verification layer for software, AI agents and scientific systems. It gives a verifier a common way to describe a claim, check the exact inputs, and produce a record another person or agent can inspect.
 
 > Verification must be independent of the claimant. A successful check is not automatically scientific truth.
 
-[Quickstart](#quickstart) · [Verification tools](#verification-tools) · [For agents and integrators](#for-agents-and-integrators) · [Project status](#project-status)
+[Quickstart](#quickstart) · [Verification tools](#verification-tools) · [For agents and integrators](#for-agents-and-integrators) · [Project status](#project-status) · [Acceptance and release status](docs/ACCEPTANCE_AND_RELEASE_STATUS.md)
 
 ## Why AXIOM?
 
@@ -22,6 +22,8 @@ An AI agent can report that a program works, a theorem is proved, or two experim
 | Two preserved sets of keyed bytes | Exact comparison and an independently replayable record |
 | An encoded logical constraint | A scoped Z3 solver result |
 | Bounded finite, symbolic or interval mathematics | Exact scoped checked result, counterexample, or explicit inconclusive outcome |
+| An explicit rational linear system or complete affine basis | Independently checked particular/dual/rank/family evidence; automatic bounded certificate synthesis and receiver bundle replay |
+| A pinned NOAA/Palmer source and explicit supported mapping | Exact source-derived assertion and arithmetic result, not scientific interpretation |
 | A trusted Lean challenge and solution | A comparator result only with the separately required toolchain and working isolation |
 
 Each method has a specific scope. AXIOM does not replace scientific peer review or grant trust in the submitter.
@@ -197,6 +199,9 @@ The [exact affine solution-basis checker](docs/AFFINE_BASIS_0.1.md) verifies a s
 
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
+| Decisive affine bundle recheck | `axiom-affine-bundle-verify` | Exact original source binding, actual independent family/dual proof and original claim disposition |
+| Exact affine synthesis | `axiom-affine-synthesize` | Verified complete family or independently verified inconsistency, one decisive bundle |
+| Exact linear-system or rank synthesis | `axiom-system-synthesize`, `axiom-rank-synthesize` | Actual independently reverified rational evidence, no artifact on nonproof |
 | Exact rational affine basis | `axiom-affine-basis` | Direct particular/nullspace checks and independent rank/nullity establish or refute complete affine family |
 | Exact rational linear system | `axiom-linear-system` | Particular or dual witness, two distinct solutions, or independent full-column-rank proof for uniqueness |
 | Exact rational matrix rank | `axiom-matrix-rank` | Nonzero minor and exact factorization establish rank or refute claimed rank; bounded proof only |
@@ -221,7 +226,7 @@ For archived Lean executions, [export the CVR](docs/COMMON_VERIFICATION_RECORD_0
 
 ## For agents and integrators
 
-Start with the exact versioned contract, not the repository description. These are local CLI/Python interfaces, not a deployed API.
+Start with the exact versioned contract, not the repository description. These are local CLI/Python interfaces and selected bounded loopback routes, not a public deployed API.
 
 | Contract | Versioned format / specification |
 | --- | --- |
@@ -257,7 +262,7 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 
 ## Project status
 
-**Implemented in the prototype**
+**Working in the controlled local research toolkit**
 
 - Versioned schemas and local validation with evidence digest checks.
 - Exact-pairs run/recheck, including reviewed expected-key manifests.
@@ -265,10 +270,12 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - Typed local check plans with pinned inputs, explicit result expectations and saved-report replay.
 - Typed finite integer universal assertion subset with exact exhaustive verification and counterexample evidence. [Finite rational grids](docs/RATIONAL_ASSERTION_0.1.md) extend standalone exact checking to rational coordinates and coefficients without unit scaling; [portable rational CVRs](docs/RATIONAL_RECORD_0.1.md) preserve full rational witnesses and scoped outcomes. [Portable finite CVRs](docs/FINITE_RECORD_0.1.md) can be independently replayed without canonical admission.
 - Standalone [bounded polynomial-grid assertions](docs/POLYNOMIAL_ASSERTION_0.1.md) support exact nonlinear rational terms without generalization beyond the declared finite grid. [Portable polynomial CVRs](docs/POLYNOMIAL_RECORD_0.1.md) preserve actual exact monomial witnesses and replay evidence.
-- Separate sandboxed Lean comparator adapter; live isolated archive replay remains blocked in the tested CI environment.
+- Real pinned Lean comparator CI on trusted examples, including valid theorem acceptance, custom axiom rejection and Library importer roundtrip; **separate** fresh nested isolated archive replay remains blocked in the tested CI environment.
 - Exact symbolic polynomial and common-domain rational-function identities, sufficient whole-interval and bivariate rectangle nonnegativity, independent integer/polynomial certificate verification, and scoped portable formal records where explicitly supported.
-- Actual NOAA/Palmer source mapping, literal NOEMA quantity bridge, dependency-aware workflows, and independently replayed Library-bound plan receipts.
-- Installed native profile catalog, pinned format-only inspection and fixed local doctor smoke checks.
+- Exact rational linear implication and propositional resolution proof/refutation, rational matrix rank, system consistency/inconsistency/uniqueness and complete affine solution-basis verification; bounded exact synthesis independently checks every decisive candidate.
+- Actual NOAA/Palmer source mapping, literal NOEMA quantity bridge, dependency-aware workflows, and independently replayed Library-bound plan receipts. Standalone affine decisive bundle verification independently checks original source and native proof, without rerunning synthesis.
+- Installed native profile catalog (42 commands, 51 packaged schemas, 4 additional known format identifiers), pinned format-only inspection and fixed local doctor smoke checks.
+- Token-controlled bounded loopback API v1/v2/v3 for explicitly supported resolution/linear evidence, independent certificates and fixed NOAA/Palmer source-only mappings; actual live local socket/native parity, not a public service.
 - Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
 **Still open**
@@ -277,7 +284,9 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - General typed claim semantics beyond the supported finite, exact symbolic and source-specific subsets; orchestration beyond local bounded dependency plans and a production verification service. See the [updated acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
 - Trusted producer authentication, independent scientific interpretation, and a general-purpose evidence registry.
 
-AXIOM is not a hostile-input multitenant service, deployed verification API or universal proof engine. Source provenance, producer identity, sampling independence, scientific interpretation and the exact statement-to-claim correspondence require separate review.
+See the [acceptance and release status](docs/ACCEPTANCE_AND_RELEASE_STATUS.md) for the actual merged CI, exact independently rerun workflows, source integration boundaries and the outstanding license, release, dependency/security and portability gates. No completion percentage or production release is asserted.
+
+AXIOM is not a hostile-input multitenant service, deployed public verification API or universal proof engine. Source provenance, producer identity, sampling independence, scientific interpretation and the exact statement-to-claim correspondence require separate review.
 
 ## Development and reuse
 
