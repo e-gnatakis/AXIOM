@@ -1,0 +1,19 @@
+{
+  "challenge_module": "FamilyChallenge",
+  "solution_module": "FamilySolution",
+  "theorem_names": [
+    "WeightedIncidence.row_length",
+    "WeightedIncidence.pair_predicates_length",
+    "WeightedIncidence.union_member_iff",
+    "WeightedIncidence.pair_eval_count",
+    "WeightedIncidence.individual_mass_bridge",
+    "WeightedIncidence.union_mass_bridge",
+    "WeightedIncidence.pair_mass_bridge",
+    "WeightedIncidence.column_weighted_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

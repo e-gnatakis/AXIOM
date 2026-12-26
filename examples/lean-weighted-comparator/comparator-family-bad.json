@@ -1,0 +1,12 @@
+{
+  "challenge_module": "FamilyChallenge",
+  "solution_module": "FamilySolutionBad",
+  "theorem_names": [
+    "WeightedIncidence.column_weighted_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
