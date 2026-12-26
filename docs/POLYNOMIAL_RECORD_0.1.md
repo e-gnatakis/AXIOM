@@ -99,4 +99,4 @@ writes to a new directory only and never overwrites existing output; an I/O
 failure can leave incomplete output, not a valid archive to ingest.
 The CVR method is not a general proof certificate. Scientific interpretation,
 producer authentication and canonical admission remain unestablished.
-Polynomial mixed-plan integration is a separate versioned contract.
+[Plan 0.5](CHECK_PLAN_0.5.md) also supports portable polynomial archive replay; this does not promote a plan report to a scientific verification record.
