@@ -79,3 +79,25 @@ jobs:
           sha256sum "$report"
           test "$status" -eq 1
           python -c "import json,sys; r=json.load(open(sys.argv[1])); s=r['comparator_report']['report']; assert r['status']=='REJECTED' and r['exit_code']==1 and r['claim_outcome'] is None and s['compare_statements']['judgement']=='success' and s['check_axioms']['judgement']=='failure'" "$report"
+
+      - name: Accept rational weighted incidence theorem and signed counterexample
+        run: |
+          rm -rf examples/lean-weighted-comparator/.lake
+          report="$RUNNER_TEMP/rational-weighted-accepted.json"
+          status=0
+          axiom-lean-verify examples/lean-weighted-comparator --config comparator-rational.json --timeout-seconds 300 > "$report" || status=$?
+          cat "$report"
+          sha256sum "$report"
+          test "$status" -eq 0
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['status']=='ACCEPTED' and r['exit_code']==0 and r['claim_outcome'] is None and r['axiom_outcome'] is None and r['comparator_report']['sandboxed'] is True" "$report"
+
+      - name: Reject rational proof using unpermitted axiom
+        run: |
+          rm -rf examples/lean-weighted-comparator/.lake
+          report="$RUNNER_TEMP/rational-weighted-rejected.json"
+          status=0
+          axiom-lean-verify examples/lean-weighted-comparator --config comparator-rational-bad.json --timeout-seconds 300 > "$report" || status=$?
+          cat "$report"
+          sha256sum "$report"
+          test "$status" -eq 1
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); s=r['comparator_report']['report']; assert r['status']=='REJECTED' and r['exit_code']==1 and r['claim_outcome'] is None and s['compare_statements']['judgement']=='success' and s['check_axioms']['judgement']=='failure'" "$report"
