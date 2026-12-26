@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PrimeCancellation.two_divisor_prime",
+    "PrimeCancellation.gcd_one_cancel",
+    "PrimeCancellation.divisor_prime_gcd_one",
+    "PrimeCancellation.divisor_prime_cancel",
+    "PrimeCancellation.gcd_one_bezout_signed",
+    "PrimeCancellation.divisor_prime_bezout_signed",
+    "PrimeCancellation.sub_prime_nat_not_dvd",
+    "PrimeCancellation.divisor_prime_subrange_power_gcd_one",
+    "PrimeCancellation.divisor_prime_product_gcd_one",
+    "PrimeCancellation.divisor_prime_product_cancel",
+    "PrimeCancellation.composite_cancellation_counterexample"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
