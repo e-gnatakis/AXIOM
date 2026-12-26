@@ -87,6 +87,18 @@ class ArchivePreflightTests(unittest.TestCase):
             args=self.evidence()
             with self.assertRaises(ValueError):prepare_archive(args,self.work/f"invalid-manifest-{i}")
 
+    def test_failure_diagnostic_is_bounded_and_redacted(self):
+        from axiom.lean_archive_replay import inconclusive_diagnostic
+        report={"error":"backend failed","exit_code":2,"stderr":str(self.work)+"/private token=PRIVATE https://example.invalid/long?secret=hidden",
+                "comparator_report":{"report":{"resolve_dependencies":{"judgement":"failure","message":"cannot mount"},"build_challenge":{"judgement":"skipped"}}}}
+        diagnostic=inconclusive_diagnostic(report,self.work)
+        self.assertIn("cannot mount",diagnostic)
+        self.assertIn("failure",diagnostic)
+        self.assertNotIn("PRIVATE",diagnostic)
+        self.assertNotIn(str(self.work),diagnostic)
+        self.assertNotIn("example.invalid",diagnostic)
+        self.assertLessEqual(len(diagnostic),6500)
+
     def test_worker_import_path_not_inherited_from_ambient_environment(self):
         from axiom.lean_archive_replay import trusted_worker_pythonpath
         from axiom import lean_archive_replay

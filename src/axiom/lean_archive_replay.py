@@ -165,6 +165,39 @@ def trusted_worker_pythonpath():
     return os.pathsep.join(map(str, roots))
 
 
+def inconclusive_diagnostic(report, scratch):
+    """Bound and redact failure diagnostics; never create a success envelope."""
+    def clipped(value, limit=500):
+        text = str(value)[:limit]
+        for path, replacement in ((str(scratch), "<scratch>"),
+                                  (str(report.get("lake_executable_path", "")), "<lake>")):
+            if path:
+                text = text.replace(path, replacement)
+        text = re.sub(r"https?://[^\s\"]+", "<url>", text)
+        text = re.sub(r"(?i)(authorization|token|password|secret)([=:]\s*)[^\s,;]+",
+                      r"\1\2<redacted>", text)
+        return text
+    data = {"error": clipped(report.get("error")),
+            "exit_code": report.get("exit_code"),
+            "stderr": clipped(report.get("stderr"), 1600)}
+    comparator = report.get("comparator_report")
+    stages = comparator.get("report") if isinstance(comparator, dict) else None
+    if isinstance(stages, dict):
+        marks, failed = {}, {}
+        for name in (*PREPARATION, "compare_statements", "check_axioms"):
+            stage = stages.get(name)
+            if isinstance(stage, dict):
+                marks[name] = stage.get("judgement")
+                if stage.get("judgement") not in ("success", "skipped"):
+                    failed[name] = clipped(json.dumps(stage, ensure_ascii=True), 1200)
+        kernels = stages.get("kernel_reports")
+        if isinstance(kernels, dict):
+            marks["kernel_reports"] = {name: kernels[name].get("judgement")
+                for name in sorted(PARANOID_KERNELS) if isinstance(kernels.get(name), dict)}
+        data.update(judgements=marks, failed_stages=failed)
+    return json.dumps(data, ensure_ascii=True)[:6500]
+
+
 def run_isolated(args, project, config):
     """Run an actual comparator inside a network-isolated outer bubblewrap process."""
     if type(args.timeout_seconds) is not int or not 1 <= args.timeout_seconds <= MAX_TIMEOUT_SECONDS:
@@ -217,7 +250,7 @@ def run_isolated(args, project, config):
         raise ValueError("INCONCLUSIVE: invalid installed toolchain version report from isolated worker")
     report = worker["adapter_report"]
     if report["status"] not in ("ACCEPTED", "REJECTED"):
-        raise ValueError("INCONCLUSIVE: no decisive live comparator result")
+        raise ValueError("INCONCLUSIVE: no decisive live comparator result: " + inconclusive_diagnostic(report, scratch))
     return report, {"lean": worker["lean_version"], "lake": worker["lake_version"]}
 
 
