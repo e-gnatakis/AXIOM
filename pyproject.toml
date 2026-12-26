@@ -20,6 +20,7 @@ axiom-lean-recheck = "axiom.lean_recheck:main"
 axiom-lean-export = "axiom.lean_record:main"
 axiom-exact-pairs = "axiom.exact_cli:main"
 axiom-check = "axiom.local_check:main"
+axiom-plan = "axiom.verification_plan:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

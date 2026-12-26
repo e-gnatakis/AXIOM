@@ -1,0 +1,188 @@
+"""Orchestrate explicitly pinned local AXIOM checks; never infer or execute a method."""
+import argparse
+import json
+from pathlib import Path
+import re
+from types import SimpleNamespace
+
+from jsonschema import Draft202012Validator, ValidationError
+
+from axiom.exact import digest, encoded
+from axiom.exact_cli import _read_local, load_json, MAX_FILE_BYTES
+from axiom.local_check import check_bundle, check_exact, check_smt, provenance_hashes, validate_result_envelope
+from axiom.safe_read import open_regular
+from axiom.validate import BundleValidationError, SCHEMA_PATH
+
+FORMAT = "AXIOM-CHECK-PLAN/0.1"
+RESULT_FORMAT = "AXIOM-CHECK-PLAN-RESULT/0.1"
+PLAN_SCHEMA = SCHEMA_PATH.with_name("check-plan-0.1.schema.json")
+MAX_PLAN_BYTES = 256 * 1024
+
+
+def rooted_path(root, relative, *, directory=False):
+    """Reject lexical escapes and every symlink component below a trusted root."""
+    parts = relative.split("/")
+    if (any(p in ("", ".", "..") or "\\" in p or ":" in p for p in parts)
+            or any(ord(c) < 32 for c in relative)):
+        raise ValueError("unsafe relative artifact path")
+    current = root
+    for i, part in enumerate(parts):
+        current = current / part
+        if current.is_symlink():
+            raise ValueError("symlink artifact path")
+        if i < len(parts) - 1 or directory:
+            if not current.is_dir():
+                raise ValueError("expected artifact directory")
+        elif not current.is_file():
+            raise ValueError("expected regular artifact file")
+    current.resolve(strict=True).relative_to(root)
+    return current
+
+
+def checked_artifact(root, spec):
+    path = rooted_path(root, spec["path"])
+    if digest(_read_local(path)) != spec["sha256"]:
+        raise ValueError("artifact digest differs from reviewed plan")
+    return path
+
+
+def load_plan(path, expected_sha):
+    if re.fullmatch(r"[a-f0-9]{64}", expected_sha) is None:
+        raise ValueError("expected lowercase SHA-256 plan digest")
+    with open_regular(path) as file:
+        raw = file.read(MAX_PLAN_BYTES + 1)
+    if len(raw) > MAX_PLAN_BYTES:
+        raise ValueError("plan exceeds local file size limit")
+    if digest(raw) != expected_sha:
+        raise ValueError("plan digest differs from independent expectation")
+    plan = load_json(raw)
+    schema = load_json(PLAN_SCHEMA.read_bytes())
+    Draft202012Validator(schema).validate(plan)
+    ids = set()
+    for step in plan["steps"]:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", step["id"]):
+            raise ValueError("invalid step identifier")
+        if step["id"] in ids:
+            raise ValueError("duplicate step identifier")
+        ids.add(step["id"])
+        for field in ("expected_count", "timeout_ms"):
+            if field in step and type(step[field]) is not int:
+                raise ValueError("expected a JSON integer for " + field)
+        if "source_commit" in step and not re.fullmatch(r"[a-f0-9]{7,64}", step["source_commit"]):
+            raise ValueError("invalid source commit")
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", plan["plan_id"]):
+        raise ValueError("invalid plan identifier")
+    return plan
+
+
+def prepare_step(step, root):
+    """Preflight pinned inputs for all steps before performing a single check."""
+    method = step["method"]
+    if method == "validate-bundle":
+        bundle = rooted_path(root, step["bundle"], directory=True)
+        pins = {"bundle_manifest": step["manifest_sha256"], "schema": step["schema_sha256"]}
+        checked_artifact(root, {"path": step["bundle"] + "/bundle.json",
+                                "sha256": pins["bundle_manifest"]})
+        if digest(SCHEMA_PATH.read_bytes()) != pins["schema"]:
+            raise ValueError("built-in schema differs from reviewed plan")
+        return bundle, pins
+    if method == "replay-exact":
+        paths = {role: checked_artifact(root, spec) for role, spec in step["artifacts"].items()}
+        pins = {role: spec["sha256"] for role, spec in step["artifacts"].items()}
+        args = SimpleNamespace(**paths, expected_count=step["expected_count"],
+                               claim_id=step["claim_id"], claim_kind=step["claim_kind"],
+                               source_commit=step.get("source_commit"),
+                               report_sha256=pins["report"], expect_status=step["expected_status"])
+        return args, pins
+    if method == "check-smt2":
+        path = checked_artifact(root, step["artifact"])
+        args = SimpleNamespace(smt2=path, input_sha256=step["artifact"]["sha256"],
+                               timeout_ms=step["timeout_ms"], expect_status=step["expected_status"],
+                               expect_solver_version=step["solver_version"])
+        return args, {"smt2": args.input_sha256}
+    raise ValueError("unsupported explicit method")
+
+
+def run_plan(path, root, expected_sha, compare_report=None):
+    """Collect actual local check envelopes only after every expectation succeeds."""
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("expected a local root directory")
+    root = root.resolve(strict=True)
+    plan = load_plan(path, expected_sha)
+    # Check every path and pin before executing an SMT worker or any other method.
+    prepared = []
+    for step in plan["steps"]:
+        try:
+            prepared.append(prepare_step(step, root))
+        except (ValueError, OSError) as exc:
+            raise ValueError(f"step {step['id']} preflight: {exc}") from exc
+    entries = []
+    for step, (arg, pins) in zip(plan["steps"], prepared):
+        method = step["method"]
+        try:
+            if method == "validate-bundle":
+                result = check_bundle(arg, pins)
+                if result["result"]["bundle_id"] != step["expected_bundle_id"]:
+                    raise ValueError("bundle identity differs from reviewed plan")
+            elif method == "replay-exact":
+                result = check_exact(arg, pins)
+                if result["result"]["recorded_status"] != step["expected_status"]:
+                    raise ValueError("recorded status differs from reviewed plan")
+            elif method == "check-smt2":
+                result = check_smt(arg)
+                if result["status"] != step["expected_status"]:
+                    raise ValueError("SMT status differs from reviewed plan")
+            else:
+                raise ValueError("unsupported explicit method")
+            validate_result_envelope(result)
+            if provenance_hashes(result) != pins:
+                raise ValueError("recomputed provenance differs from reviewed plan")
+        except (ValueError, OSError, TypeError, KeyError, ValidationError, BundleValidationError, RecursionError) as exc:
+            raise ValueError(f"step {step['id']} failed: {exc}") from exc
+        entries.append({"id": step["id"], "envelope": result})
+    report = {
+        "format": RESULT_FORMAT,
+        "plan_id": plan["plan_id"],
+        "plan_sha256": expected_sha,
+        "status": "ALL_EXPECTATIONS_MET",
+        "steps": entries,
+        "claim_outcome": None,
+        "truth_established": False,
+        "producer_authenticated": False,
+        "canonical_promotion_authorized": False,
+    }
+    # The pretty-printed CLI output must fit its own bounded report reader.
+    if len(serialized(report).encode("utf-8")) + 1 > MAX_FILE_BYTES:
+        raise ValueError("plan report exceeds local file size limit")
+    if compare_report is not None:
+        saved = load_json(_read_local(compare_report))
+        if encoded(saved) != encoded(report):
+            raise ValueError("saved report differs from independently recomputed plan")
+    return report
+
+
+def serialized(report):
+    return json.dumps(report, indent=2, allow_nan=False)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("plan", type=Path)
+    parser.add_argument("--root", type=Path, required=True, help="trusted local artifact directory")
+    parser.add_argument("--plan-sha256", required=True, help="independently reviewed digest of raw plan bytes")
+    parser.add_argument("--compare-report", type=Path, help="require equality with a separately received report")
+    args = parser.parse_args(argv)
+    try:
+        report = run_plan(args.plan, args.root, args.plan_sha256, args.compare_report)
+        output = serialized(report)
+    except ValidationError as exc:
+        pointer = "/".join(map(str, exc.absolute_path))
+        parser.error(f"plan schema validation failed at {pointer or '<root>'}")
+    except (OSError, ValueError, TypeError, KeyError, BundleValidationError, RecursionError) as exc:
+        parser.error(f"plan failed: {exc}")
+    print(output)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

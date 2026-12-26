@@ -120,10 +120,19 @@ version and a SAT/UNSAT expectation. See the [local check contract](docs/LOCAL_C
 and [result schema](src/axiom/schemas/local-check-0.1.schema.json) for exact arguments
 and fail-closed behavior. No method is inferred from a claim.
 
+### Run a typed multi-check plan
+
+With the [check plan](docs/CHECK_PLAN_0.1.md), choose multiple explicit checks
+in one versioned JSON manifest and pin the manifest independently. A real
+three-step example checks bundle integrity, replays a rejected exact comparison
+and executes an integer SMT formula. Each result retains its own meaning; an
+overall successful execution is not a claim-level truth judgement.
+
 ## Verification tools
 
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
+| Local multi-check plan | `axiom-plan` | Ordered, independently pinned local checks with full saved-report replay; no arbitrary commands |
 | Claim validator | `axiom-validate` | Structure, references and evidence integrity; no theorem execution |
 | Exact pairs | `axiom-exact-pairs run`, `recheck` | Exact keyed-byte comparison, Common Verification Record (CVR), independently recomputed report |
 | Z3 SMT | `axiom-check check-smt2`, `axiom.backends.z3.solve_smt2` | `SAT`, `UNSAT`, or `UNKNOWN` for one encoded assertion context |
@@ -179,13 +188,14 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - Versioned schemas and local validation with evidence digest checks.
 - Exact-pairs run/recheck, including reviewed expected-key manifests.
 - Explicit local router for bundle, exact-pairs and bounded optional Z3 SMT checks; independently pinned saved-envelope rechecks (SAT/UNSAT only for SMT).
+- Typed local check plans with pinned inputs, explicit result expectations and saved-report replay.
 - Separate sandboxed Lean comparator adapter.
 - Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
 **Still open**
 
 - Broader verification backends such as AnTT and Rocq; method selection remains explicit.
-- Typed specification and intermediate representation, orchestration, and a production verification service.
+- Typed claim-semantics specification, dependency-aware orchestration and a production verification service. The local plan is only their first bounded IR; see [acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
 - Trusted producer authentication, independent scientific interpretation, and a general-purpose evidence registry.
 
 AXIOM is not a hostile-input multitenant service, deployed verification API or universal proof engine. Source provenance, producer identity, sampling independence, scientific interpretation and the exact statement-to-claim correspondence require separate review.
