@@ -106,6 +106,43 @@ class LeanRecordTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "manifest"):
             recheck(**good)
 
+    def test_external_input_pair_recheck_is_explicit_and_additive(self):
+        run = self.run_adapter()
+        good = self.evidence(run)
+        pair = dict(expected_project_manifest_sha256=run["project_source_manifest_sha256"],
+                    expected_config_sha256=run["comparator_config"]["sha256"])
+        original = recheck(**good)
+        with patch("subprocess.Popen", side_effect=AssertionError):
+            checked = recheck(**good, **pair)
+        self.assertEqual(checked, dict(original, external_input_pins_checked=True,
+            external_input_pins={"project_source_manifest_sha256": pair["expected_project_manifest_sha256"],
+                                 "config_sha256": pair["expected_config_sha256"]}))
+        for bad in ({"expected_project_manifest_sha256": pair["expected_project_manifest_sha256"]},
+                    {"expected_config_sha256": pair["expected_config_sha256"]},
+                    dict(pair, expected_config_sha256="F"*64),
+                    dict(pair, expected_project_manifest_sha256="0"*64),
+                    dict(pair, expected_config_sha256="0"*64)):
+            with self.subTest(bad=bad), patch("subprocess.Popen", side_effect=AssertionError), self.assertRaises(ValueError):
+                recheck(**good, **bad)
+
+    def test_external_input_pair_refuses_coordinated_changed_solution(self):
+        original_run = self.run_adapter()
+        original = self.evidence(original_run)
+        pair = dict(expected_project_manifest_sha256=original_run["project_source_manifest_sha256"],
+                    expected_config_sha256=original_run["comparator_config"]["sha256"])
+        path = self.root / "Solution.lean"
+        path.write_bytes(path.read_bytes() + b"\n-- alternate submitted solution\n")
+        changed_run = self.run_adapter()
+        self.assertNotEqual(changed_run["project_source_manifest_sha256"], pair["expected_project_manifest_sha256"])
+        self.assertEqual(changed_run["comparator_config"]["sha256"], pair["expected_config_sha256"])
+        changed = dict(self.evidence(changed_run), bindings_bytes=original["bindings_bytes"], report_sha256=None)
+        with patch("subprocess.Popen", side_effect=AssertionError):
+            self.assertTrue(recheck(**changed)["consistent"])
+            with self.assertRaisesRegex(ValueError, "project source manifest differs from external digest"):
+                recheck(**changed, **pair)
+            with self.assertRaisesRegex(ValueError, "project does not match the recorded source manifest"):
+                recheck(**original, **pair)
+
     def test_recheck_refuses_rehashed_summary(self):
         good = self.evidence(self.run_adapter())
         run = json.loads(good["report_bytes"])
