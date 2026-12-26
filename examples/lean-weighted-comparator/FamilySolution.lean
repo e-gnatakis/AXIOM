@@ -212,6 +212,7 @@ theorem union_mass_bridge {α : Type u} {ι : Type v} [Zero α] [Add α] [LE α]
           genericTotal covered (incidenceRows rest family) =
         selectWeight w.val (unionMember family x) + mass rest (unionMember family)
       rw [covered_eq_union, repeatAdd_indicator laws, ih]
+      simp only [unionMass]
 
 theorem pair_mass_bridge {α : Type u} {ι : Type v} [Zero α] [Add α] [LE α]
     (laws : OrderedAdditiveLaws α) (points : List (WeightedPoint α ι))
