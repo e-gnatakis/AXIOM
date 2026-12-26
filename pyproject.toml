@@ -14,6 +14,7 @@ dependencies = ["jsonschema>=4.23,<5"]
 z3 = ["z3-solver>=4.13,<5"]
 
 [project.scripts]
+axiom = "axiom.catalog:main"
 axiom-validate = "axiom.validate:main"
 axiom-lean-verify = "axiom.backends.lean:main"
 axiom-lean-recheck = "axiom.lean_recheck:main"
@@ -48,4 +49,4 @@ axiom-finite-record = "axiom.finite_record:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-axiom = ["schemas/*.json"]
+axiom = ["schemas/*.json", "profile_catalog.json", "smoke/*.json", "smoke/*.smt2"]

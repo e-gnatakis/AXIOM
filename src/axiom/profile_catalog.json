@@ -1,0 +1,514 @@
+{
+  "format": "AXIOM-PROFILE-CATALOG/0.1",
+  "profiles": [
+    {
+      "command": "axiom",
+      "entrypoint": "axiom.catalog:main",
+      "family": "discovery",
+      "purpose": "List native profiles, identify pinned JSON formats, diagnose this installation",
+      "scope_and_requirements": "No validation or claim inference; smoke exercises only packaged fixtures."
+    },
+    {
+      "command": "axiom-annual-claim",
+      "entrypoint": "axiom.annual_claim:main",
+      "family": "source-mapping",
+      "purpose": "Exact annual aggregate means from pinned NOAA CSV",
+      "scope_and_requirements": "Specific period/units, exact raw and assertion/schema pins; not population or causal conclusion."
+    },
+    {
+      "command": "axiom-box-certificate",
+      "entrypoint": "axiom.box_certificate:main",
+      "family": "formal-certificate",
+      "purpose": "Independently verify bivariate tensor cover/refutation",
+      "scope_and_requirements": "Exact full dyadic cover and original witness; pinned source/schema/cert."
+    },
+    {
+      "command": "axiom-box-nonnegativity",
+      "entrypoint": "axiom.bernstein_box:main",
+      "family": "formal",
+      "purpose": "Sufficient bivariate polynomial nonnegativity on closed rectangle",
+      "scope_and_requirements": "Exact tensor Bernstein complete cover; unresolved not proof."
+    },
+    {
+      "command": "axiom-box-record",
+      "entrypoint": "axiom.box_record:main",
+      "family": "formal-archive",
+      "purpose": "Export/recheck independent bivariate certificate CVR",
+      "scope_and_requirements": "Noncanonical evidence scoped to exact closed rectangle."
+    },
+    {
+      "command": "axiom-check",
+      "entrypoint": "axiom.local_check:main",
+      "family": "router",
+      "purpose": "Explicit bundle, exact replay, finite/archive replay and optional Z3 methods",
+      "scope_and_requirements": "Choose method, caller-owned artifacts, independent expectations and pins; solver results scoped to encoded formula."
+    },
+    {
+      "command": "axiom-exact-pairs",
+      "entrypoint": "axiom.exact_cli:main",
+      "family": "exact-comparison",
+      "purpose": "Compare or replay finite keyed byte observations",
+      "scope_and_requirements": "Requires reviewed statement, expected keys/count and local inputs; no empirical generalization."
+    },
+    {
+      "command": "axiom-finite-check",
+      "entrypoint": "axiom.finite_check:main",
+      "family": "finite",
+      "purpose": "Exhaustively check finite integer assertion",
+      "scope_and_requirements": "Bounded domain; pin source and review expected outcome; no general theorem."
+    },
+    {
+      "command": "axiom-finite-record",
+      "entrypoint": "axiom.finite_record:main",
+      "family": "archive",
+      "purpose": "Export or replay exact finite integer CVR",
+      "scope_and_requirements": "Independent record, statement, source/schema/report pins; no canonical admission."
+    },
+    {
+      "command": "axiom-identity-certificate",
+      "entrypoint": "axiom.identity_certificate:main",
+      "family": "formal-certificate",
+      "purpose": "Create/verify independent polynomial identity certificate",
+      "scope_and_requirements": "Integer verifier with independently pinned source/schema/certificate; no proof from exhaustion."
+    },
+    {
+      "command": "axiom-identity-record",
+      "entrypoint": "axiom.identity_record:main",
+      "family": "formal-archive",
+      "purpose": "Export/recheck independently verified identity evidence",
+      "scope_and_requirements": "Noncanonical CVR only; limited to supported formal identity."
+    },
+    {
+      "command": "axiom-lean-export",
+      "entrypoint": "axiom.lean_record:main",
+      "family": "lean-archive",
+      "purpose": "Export archived Lean comparator CVR",
+      "scope_and_requirements": "Historical execution evidence only, not a fresh kernel run."
+    },
+    {
+      "command": "axiom-lean-recheck",
+      "entrypoint": "axiom.lean_recheck:main",
+      "family": "lean-archive",
+      "purpose": "Offline archived Lean evidence recheck",
+      "scope_and_requirements": "Requires independent statement/configuration bindings; not a new kernel run."
+    },
+    {
+      "command": "axiom-lean-verify",
+      "entrypoint": "axiom.backends.lean:main",
+      "family": "lean-live",
+      "purpose": "Run configured Lean comparator",
+      "scope_and_requirements": "Separate pinned Lean toolchain and working sandbox required; live isolated archive replay blocked in tested CI; not confirmed by doctor."
+    },
+    {
+      "command": "axiom-noema-claim",
+      "entrypoint": "axiom.noema_claim:main",
+      "family": "source-mapping",
+      "purpose": "Bind literal supported normalized NOEMA quantity reports to exact source check",
+      "scope_and_requirements": "Only two reviewed source profiles; not arbitrary natural-language interpretation."
+    },
+    {
+      "command": "axiom-nonnegativity-certificate",
+      "entrypoint": "axiom.bernstein_certificate:main",
+      "family": "formal-certificate",
+      "purpose": "Independently verify interval coefficient cover/refutation",
+      "scope_and_requirements": "Exact full coverage and original witness; pinned source/schema/cert."
+    },
+    {
+      "command": "axiom-nonnegativity-record",
+      "entrypoint": "axiom.interval_record:main",
+      "family": "formal-archive",
+      "purpose": "Export/recheck independent interval certificate CVR",
+      "scope_and_requirements": "Noncanonical evidence scoped to exact closed interval."
+    },
+    {
+      "command": "axiom-palmer-claim",
+      "entrypoint": "axiom.palmer_claim:main",
+      "family": "source-mapping",
+      "purpose": "Exact complete-case sample mean mass contrast",
+      "scope_and_requirements": "Specific raw CSV/species/missingness, pinned artifacts; not population or causal conclusion."
+    },
+    {
+      "command": "axiom-plan",
+      "entrypoint": "axiom.verification_plan:main",
+      "family": "workflow",
+      "purpose": "Execute explicit pinned typed plan 0.1–0.6",
+      "scope_and_requirements": "Caller-owned local artifacts/root; dependency expectations, NOT_RUN and outcomes preserved."
+    },
+    {
+      "command": "axiom-plan-receipt",
+      "entrypoint": "axiom.plan_receipt:main",
+      "family": "workflow",
+      "purpose": "Create or independently recheck a portable workflow receipt",
+      "scope_and_requirements": "Pin plan, report, schemas and receipt; fresh local replay, not claim truth."
+    },
+    {
+      "command": "axiom-polynomial-check",
+      "entrypoint": "axiom.polynomial_check:main",
+      "family": "finite",
+      "purpose": "Exhaustively check exact polynomial grid",
+      "scope_and_requirements": "Bounded nonlinear grid; no proof beyond enumerated domain."
+    },
+    {
+      "command": "axiom-polynomial-identity",
+      "entrypoint": "axiom.polynomial_identity:main",
+      "family": "formal",
+      "purpose": "Exact formal polynomial coefficient equality or rational witness",
+      "scope_and_requirements": "Bounded AST/degree/terms and exact arithmetic; no general theorem prover."
+    },
+    {
+      "command": "axiom-polynomial-nonnegativity",
+      "entrypoint": "axiom.bernstein_interval:main",
+      "family": "formal",
+      "purpose": "Sufficient exact polynomial nonnegativity on closed rational interval",
+      "scope_and_requirements": "Bernstein whole-interval bound; unresolved is inconclusive, rejection exact negative witness."
+    },
+    {
+      "command": "axiom-polynomial-record",
+      "entrypoint": "axiom.polynomial_record:main",
+      "family": "archive",
+      "purpose": "Export or replay polynomial grid CVR",
+      "scope_and_requirements": "Independent record/source/schema/report pins; exact bounded scope."
+    },
+    {
+      "command": "axiom-rational-check",
+      "entrypoint": "axiom.rational_check:main",
+      "family": "finite",
+      "purpose": "Exhaustively check exact rational grid",
+      "scope_and_requirements": "Bounded grid and literal rational arithmetic; pin source/schema and status."
+    },
+    {
+      "command": "axiom-rational-function-certificate",
+      "entrypoint": "axiom.rational_function_certificate:main",
+      "family": "formal-certificate",
+      "purpose": "Independently verify common-domain rational-function certificate",
+      "scope_and_requirements": "Integer maps and original defined witness; no cert for empty domain or exhaustion."
+    },
+    {
+      "command": "axiom-rational-function-identity",
+      "entrypoint": "axiom.rational_function_identity:main",
+      "family": "formal",
+      "purpose": "Exact rational-function equality on nonempty common rational domain",
+      "scope_and_requirements": "Both original denominators nonzero; no pole/domain equality or vacuous proof."
+    },
+    {
+      "command": "axiom-rational-record",
+      "entrypoint": "axiom.rational_record:main",
+      "family": "archive",
+      "purpose": "Export or replay exact rational grid CVR",
+      "scope_and_requirements": "Independent record/source/schema/report pins; exact bounded scope."
+    },
+    {
+      "command": "axiom-source-plan",
+      "entrypoint": "axiom.source_plan:main",
+      "family": "workflow",
+      "purpose": "Recompile pinned source-bound assertions and run plan",
+      "scope_and_requirements": "Only covered NOAA/Palmer claim mappings, caller-owned roots and exact file/schema pins."
+    },
+    {
+      "command": "axiom-validate",
+      "entrypoint": "axiom.validate:main",
+      "family": "bundle",
+      "purpose": "Validate bundle structure, reference and evidence integrity",
+      "scope_and_requirements": "Not proof execution or producer authentication."
+    }
+  ],
+  "artifacts": [
+    {
+      "format": "AXIOM-ANNUAL-MEAN-DIFFERENCE/0.1",
+      "schema": "annual-mean-difference-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-annual-claim",
+        "axiom-source-plan",
+        "axiom-noema-claim"
+      ]
+    },
+    {
+      "format": "AXIOM-BIVARIATE-NONNEGATIVITY-CERTIFICATE/0.1",
+      "schema": "bivariate-nonnegativity-certificate-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-box-certificate",
+        "axiom-box-record"
+      ]
+    },
+    {
+      "format": "AXIOM-BIVARIATE-NONNEGATIVITY/0.1",
+      "schema": "bivariate-nonnegativity-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-box-nonnegativity",
+        "axiom-box-certificate",
+        "axiom-box-record"
+      ]
+    },
+    {
+      "format": "AXIOM-CHECK-PLAN/0.1",
+      "schema": "check-plan-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-plan"
+      ]
+    },
+    {
+      "format": "AXIOM-CHECK-PLAN/0.2",
+      "schema": "check-plan-0.2.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-plan"
+      ]
+    },
+    {
+      "format": "AXIOM-CHECK-PLAN/0.3",
+      "schema": "check-plan-0.3.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-plan"
+      ]
+    },
+    {
+      "format": "AXIOM-CHECK-PLAN/0.4",
+      "schema": "check-plan-0.4.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-plan"
+      ]
+    },
+    {
+      "format": "AXIOM-CHECK-PLAN/0.5",
+      "schema": "check-plan-0.5.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-plan"
+      ]
+    },
+    {
+      "format": "AXIOM-CHECK-PLAN/0.6",
+      "schema": "check-plan-0.6.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-plan",
+        "axiom-plan-receipt",
+        "axiom-source-plan"
+      ]
+    },
+    {
+      "format": "AXIOM-CLAIM-BUNDLE/0.1",
+      "schema": "claim-bundle-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-validate",
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-EXPECTED-KEYS/0.1",
+      "schema": null,
+      "role": "input",
+      "candidate_commands": [
+        "axiom-exact-pairs",
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-FINITE-ASSERTION/0.1",
+      "schema": "finite-assertion-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-finite-check",
+        "axiom-finite-record",
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-FINITE-POLYNOMIAL-ASSERTION/0.1",
+      "schema": "finite-polynomial-assertion-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-polynomial-check",
+        "axiom-polynomial-record"
+      ]
+    },
+    {
+      "format": "AXIOM-FINITE-POLYNOMIAL-RESULT/0.1",
+      "schema": "finite-polynomial-result-0.1.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-polynomial-record"
+      ]
+    },
+    {
+      "format": "AXIOM-FINITE-RATIONAL-ASSERTION/0.1",
+      "schema": "finite-rational-assertion-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-rational-check",
+        "axiom-rational-record"
+      ]
+    },
+    {
+      "format": "AXIOM-FINITE-RATIONAL-RESULT/0.1",
+      "schema": "finite-rational-result-0.1.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-rational-record"
+      ]
+    },
+    {
+      "format": "AXIOM-KEYED-BYTES/0.1",
+      "schema": null,
+      "role": "input",
+      "candidate_commands": [
+        "axiom-exact-pairs",
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-CHECK/0.1",
+      "schema": "local-check-0.1.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-CHECK/0.2",
+      "schema": "local-check-0.2.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-CHECK/0.3",
+      "schema": "local-check-0.3.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-CHECK/0.4",
+      "schema": "local-check-0.4.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-CHECK/0.5",
+      "schema": "local-check-0.5.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-NONNEGATIVITY-CERTIFICATE/0.1",
+      "schema": "polynomial-nonnegativity-certificate-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-nonnegativity-certificate",
+        "axiom-nonnegativity-record"
+      ]
+    },
+    {
+      "format": "AXIOM-PALMER-SAMPLE-MASS-DIFFERENCE/0.1",
+      "schema": "palmer-sample-mass-difference-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-palmer-claim",
+        "axiom-source-plan",
+        "axiom-noema-claim"
+      ]
+    },
+    {
+      "format": "AXIOM-PLAN-RECEIPT/0.1",
+      "schema": "plan-receipt-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-plan-receipt"
+      ]
+    },
+    {
+      "format": "AXIOM-POLYNOMIAL-IDENTITY-CERTIFICATE/0.1",
+      "schema": "polynomial-identity-certificate-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-identity-certificate",
+        "axiom-identity-record"
+      ]
+    },
+    {
+      "format": "AXIOM-POLYNOMIAL-IDENTITY/0.1",
+      "schema": "polynomial-identity-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-polynomial-identity",
+        "axiom-identity-certificate",
+        "axiom-identity-record"
+      ]
+    },
+    {
+      "format": "AXIOM-POLYNOMIAL-NONNEGATIVITY/0.1",
+      "schema": "polynomial-nonnegativity-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-polynomial-nonnegativity",
+        "axiom-nonnegativity-certificate",
+        "axiom-nonnegativity-record"
+      ]
+    },
+    {
+      "format": "AXIOM-RATIONAL-FUNCTION-IDENTITY-CERTIFICATE/0.1",
+      "schema": "rational-function-identity-certificate-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-rational-function-certificate"
+      ]
+    },
+    {
+      "format": "AXIOM-RATIONAL-FUNCTION-IDENTITY/0.1",
+      "schema": "rational-function-identity-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-rational-function-identity",
+        "axiom-rational-function-certificate"
+      ]
+    },
+    {
+      "format": "AXIOM-SOURCE-BOUND-PLAN/0.1",
+      "schema": "source-bound-plan-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-source-plan"
+      ]
+    },
+    {
+      "format": "AXIOM-VERIFICATION-RECORD/0.1",
+      "schema": "verification-record-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-exact-pairs",
+        "axiom-lean-recheck",
+        "axiom-finite-record",
+        "axiom-rational-record",
+        "axiom-polynomial-record",
+        "axiom-identity-record",
+        "axiom-nonnegativity-record",
+        "axiom-box-record",
+        "axiom-check"
+      ]
+    },
+    {
+      "format": "NOEMA-DISCOURSE/0.2",
+      "schema": null,
+      "role": "input",
+      "candidate_commands": [
+        "axiom-noema-claim"
+      ]
+    }
+  ],
+  "execution_authorized": false,
+  "scientific_truth_established": false
+}

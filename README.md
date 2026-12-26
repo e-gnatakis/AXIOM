@@ -21,7 +21,8 @@ An AI agent can report that a program works, a theorem is proved, or two experim
 | A claim bundle and evidence files | Structural validation and SHA-256 integrity checks |
 | Two preserved sets of keyed bytes | Exact comparison and an independently replayable record |
 | An encoded logical constraint | A scoped Z3 solver result |
-| A trusted Lean challenge and solution | A formal comparator result within the configured axiom policy |
+| Bounded finite, symbolic or interval mathematics | Exact scoped checked result, counterexample, or explicit inconclusive outcome |
+| A trusted Lean challenge and solution | A comparator result only with the separately required toolchain and working isolation |
 
 Each method has a specific scope. AXIOM does not replace scientific peer review or grant trust in the submitter.
 
@@ -31,10 +32,21 @@ Requires Python 3.10+ and a local checkout. Install the base package (including 
 
 ```sh
 python -m pip install -e .
+axiom profiles
+axiom doctor --smoke
 axiom-check validate-bundle examples/minimal
 ```
 
-The resulting JSON reports `VALIDATED` for the bundle structure, references and evidence SHA-256 integrity. It does not execute proofs.
+The first two commands discover installed methods and exercise a fixed, package-owned set of real local checks (including refutations and inconclusive outcomes). They do not execute your files or establish every backend's readiness. The final resulting JSON reports `VALIDATED` only for bundle structure, references and evidence SHA-256 integrity; it does not execute proofs.
+
+If someone sends you a JSON artifact, independently review its exact SHA-256 pin first, then identify its declared format without running it:
+
+```sh
+axiom inspect examples/rational-function-identity/removable-pole.json \
+  --input-sha256 b73c1aa7f14ef5ff89d88f88fe799317cc552d70efb26cba6422292f6d56ad4c
+```
+
+This reports candidate native tools and their requirements. Identification is **not** schema validation, proof or authorization. See the [installation and discovery guide](docs/CLI_DISCOVERY_0.1.md) for machine-readable catalog, diagnostics, fixture scope and offline wheel use.
 
 ### Compare and replay an actual example
 
@@ -232,13 +244,16 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - Typed local check plans with pinned inputs, explicit result expectations and saved-report replay.
 - Typed finite integer universal assertion subset with exact exhaustive verification and counterexample evidence. [Finite rational grids](docs/RATIONAL_ASSERTION_0.1.md) extend standalone exact checking to rational coordinates and coefficients without unit scaling; [portable rational CVRs](docs/RATIONAL_RECORD_0.1.md) preserve full rational witnesses and scoped outcomes. [Portable finite CVRs](docs/FINITE_RECORD_0.1.md) can be independently replayed without canonical admission.
 - Standalone [bounded polynomial-grid assertions](docs/POLYNOMIAL_ASSERTION_0.1.md) support exact nonlinear rational terms without generalization beyond the declared finite grid. [Portable polynomial CVRs](docs/POLYNOMIAL_RECORD_0.1.md) preserve actual exact monomial witnesses and replay evidence.
-- Separate sandboxed Lean comparator adapter.
+- Separate sandboxed Lean comparator adapter; live isolated archive replay remains blocked in the tested CI environment.
+- Exact symbolic polynomial and common-domain rational-function identities, sufficient whole-interval and bivariate rectangle nonnegativity, independent integer/polynomial certificate verification, and scoped portable formal records where explicitly supported.
+- Actual NOAA/Palmer source mapping, literal NOEMA quantity bridge, dependency-aware workflows, and independently replayed Library-bound plan receipts.
+- Installed native profile catalog, pinned format-only inspection and fixed local doctor smoke checks.
 - Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
 **Still open**
 
 - Broader verification backends such as AnTT and Rocq; method selection remains explicit.
-- Broader typed claim-semantics specification beyond the bounded finite integer, rational and polynomial subsets, orchestration beyond local bounded dependency plans and a production verification service. The local plan is only their first bounded IR; see [acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
+- General typed claim semantics beyond the supported finite, exact symbolic and source-specific subsets; orchestration beyond local bounded dependency plans and a production verification service. See the [updated acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
 - Trusted producer authentication, independent scientific interpretation, and a general-purpose evidence registry.
 
 AXIOM is not a hostile-input multitenant service, deployed verification API or universal proof engine. Source provenance, producer identity, sampling independence, scientific interpretation and the exact statement-to-claim correspondence require separate review.
