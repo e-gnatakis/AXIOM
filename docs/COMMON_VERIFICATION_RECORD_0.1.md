@@ -300,3 +300,11 @@ See [rational portable CVR 0.1](RATIONAL_RECORD_0.1.md) for an independently
 pinned, exact finite rational assertion and canonical full rational report,
 including precise witness rational values. Backend is AXIOM finite rational grid
 enumeration, method `test`. The existing CVR schema and trust boundaries remain unchanged.
+
+## Finite polynomial assertion export and replay
+
+See [polynomial portable CVR 0.1](POLYNOMIAL_RECORD_0.1.md) for a pinned,
+exact finite polynomial-grid assertion and its canonical complete report,
+including precise rational counterexample values. Backend is AXIOM finite
+polynomial grid enumeration; method `test`. CVR schema and existing trust
+boundaries remain unchanged.

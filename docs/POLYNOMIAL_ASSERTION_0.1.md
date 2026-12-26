@@ -102,5 +102,5 @@ matched, including REJECTED and INCONCLUSIVE; invalid input, excess resources,
 incorrect expectation and mismatching saved report exit 2 with no stdout.
 Saved replay requires independently specified expected status and reexecutes
 all exact arithmetic before comparing every JSON field. This standalone
-polynomial capability is not yet a mixed-plan or portable CVR backend:
-a separately reviewed versioned contract is required before such integration.
+polynomial capability supports [portable polynomial CVR export and replay](POLYNOMIAL_RECORD_0.1.md).
+Mixed-plan integration still requires a separately reviewed versioned contract.
