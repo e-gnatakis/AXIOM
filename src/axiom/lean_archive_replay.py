@@ -1,6 +1,7 @@
 """Rerun an independently pinned, dependency-free Lean archive without network."""
 import argparse
 import json
+from importlib.util import find_spec
 import os
 from pathlib import Path, PurePosixPath
 import re
@@ -147,6 +148,23 @@ def prepare_archive(args, target):
     return archived, offline
 
 
+def trusted_worker_pythonpath():
+    """Use only the resolved parent interpreter's installed AXIOM/dependency roots."""
+    roots = [Path(__file__).resolve().parent.parent]
+    # The caller already trusts the installed Python runtime and package dependencies;
+    # clearing HOME hides a pip user-site install in the isolated worker.
+    for name in ("jsonschema", "attr", "attrs", "referencing", "rpds",
+                 "jsonschema_specifications", "typing_extensions"):
+        spec = find_spec(name)
+        if spec is None or spec.origin in (None, "built-in", "frozen"):
+            continue
+        origin = Path(spec.origin).resolve(strict=True)
+        root = origin.parent.parent if spec.submodule_search_locations is not None else origin.parent
+        if root not in roots:
+            roots.append(root)
+    return os.pathsep.join(map(str, roots))
+
+
 def run_isolated(args, project, config):
     """Run an actual comparator inside a network-isolated outer bubblewrap process."""
     if type(args.timeout_seconds) is not int or not 1 <= args.timeout_seconds <= MAX_TIMEOUT_SECONDS:
@@ -167,9 +185,8 @@ def run_isolated(args, project, config):
                "--proc", "/proc", "--dev", "/dev", "--clearenv",
                "--setenv", "PATH", str(lake.parent) + ":/usr/bin:/bin",
                "--setenv", "HOME", str(scratch), "--setenv", "TMPDIR", str(scratch),
-               "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1"]
-    if os.environ.get("PYTHONPATH"):
-        command += ["--setenv", "PYTHONPATH", os.environ["PYTHONPATH"]]
+               "--setenv", "LANG", "C.UTF-8", "--setenv", "PYTHONDONTWRITEBYTECODE", "1",
+               "--setenv", "PYTHONNOUSERSITE", "1", "--setenv", "PYTHONPATH", trusted_worker_pythonpath()]
     command += ["--chdir", str(project), sys.executable, "-m", "axiom.lean_archive_worker",
                 str(project), str(lake), config, str(args.timeout_seconds)]
     with tempfile.TemporaryFile(dir=scratch) as out, tempfile.TemporaryFile(dir=scratch) as err:

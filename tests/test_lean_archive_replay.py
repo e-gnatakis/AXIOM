@@ -1,6 +1,7 @@
 """Offline-only preflight tests; real kernel executions are in Lean CI."""
 import hashlib
 import json
+import os
 from pathlib import Path
 import shutil
 import tempfile
@@ -85,6 +86,15 @@ class ArchivePreflightTests(unittest.TestCase):
             lock.write_text(json.dumps({**source,"version":"1.3.0",**update}))
             args=self.evidence()
             with self.assertRaises(ValueError):prepare_archive(args,self.work/f"invalid-manifest-{i}")
+
+    def test_worker_import_path_not_inherited_from_ambient_environment(self):
+        from axiom.lean_archive_replay import trusted_worker_pythonpath
+        from axiom import lean_archive_replay
+        with patch.dict(os.environ, {"PYTHONPATH":"/not-reviewed/ambient"}, clear=False):
+            paths=trusted_worker_pythonpath().split(os.pathsep)
+        self.assertIn(str(Path(lean_archive_replay.__file__).resolve().parent.parent),paths)
+        self.assertNotIn("/not-reviewed/ambient",paths)
+        self.assertTrue(all(Path(path).is_absolute() and Path(path).exists() for path in paths))
 
     def test_outer_network_failure_does_not_fall_back(self):
         from axiom.lean_archive_replay import run_isolated

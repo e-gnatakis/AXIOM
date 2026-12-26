@@ -29,7 +29,9 @@ Use Python 3.11+ for strict TOML parsing, Linux nonroot, an installed trusted
 Lean 4.37.0 direct binary toolchain and bubblewrap. The new worker checks
 actual Lean and Lake version outputs, executes the existing
 [paranoid comparator contract](LEAN_ADAPTER_0.1.md), and additionally requires
-an **outer bubblewrap network namespace** with cleared environment. There
+an **outer bubblewrap network namespace** with cleared environment. The worker imports only the trusted caller's resolved
+installed AXIOM and known dependency roots; ambient PYTHONPATH and user-site
+lookup are not inherited. There
 is no fallback to run without the outer isolation or without the inner Lake
 sandbox. No toolchain or dependency is downloaded by the rerun.
 An unavailable binary, denied namespace, failed build/kernel, timeout or
