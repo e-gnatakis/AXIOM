@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM exact annual mean difference claim 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "claim_id",
+    "source_sha256",
+    "source_profile",
+    "measurement",
+    "statistic",
+    "unit",
+    "early",
+    "later",
+    "expected_difference_millippm"
+  ],
+  "properties": {
+    "format": {
+      "const": "AXIOM-ANNUAL-MEAN-DIFFERENCE/0.1"
+    },
+    "claim_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "source_sha256": {
+      "type": "string",
+      "minLength": 64,
+      "maxLength": 64,
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "source_profile": {
+      "const": "NOAA-ANNUAL-CSV-0.1"
+    },
+    "measurement": {
+      "const": "published_annual_co2_mean"
+    },
+    "statistic": {
+      "const": "equal_weight_arithmetic_mean_difference_later_minus_early"
+    },
+    "unit": {
+      "const": "millippm"
+    },
+    "early": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9999
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9999
+        }
+      }
+    },
+    "later": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9999
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 9999
+        }
+      }
+    },
+    "expected_difference_millippm": {
+      "type": "integer",
+      "minimum": -1000000000,
+      "maximum": 1000000000
+    }
+  }
+}
