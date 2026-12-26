@@ -117,7 +117,7 @@ class BoxCertificateTests(unittest.TestCase):
         for i in range(40):
             box=tuple((Fraction(rng.randrange(-7,0),rng.randrange(1,5)),Fraction(rng.randrange(1,8),rng.randrange(1,5))) for _ in range(2))
             (a,b),(d,e)=box;cx=(a+b)/2;cy=(d+e)/2
-            poly=add(power(add(v("x"),c(-cx.numerator,cx.denominator)),2),power(add(v("y"),c(-cy.numerator,cy.denominator)),2),c(0 if i%2 else -1,4))
+            poly=add(power(add(v("x"),c(-cx.numerator,cx.denominator)),2),power(add(v("y"),c(-cy.numerator,cy.denominator)),2),(c(0) if i%2 else c(-1,4)))
             doc={"format":"AXIOM-BIVARIATE-NONNEGATIVITY/0.1","claim_id":"oracle","variables":["x","y"],
                  "box":[{"lower":wire(a),"upper":wire(b)} for a,b in box],"polynomial":poly}
             raw=json.dumps(doc).encode();r=producer(raw,s)
