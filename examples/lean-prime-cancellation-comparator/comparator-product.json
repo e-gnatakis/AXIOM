@@ -1,0 +1,17 @@
+{
+  "challenge_module": "ProductChallenge",
+  "solution_module": "ProductSolution",
+  "theorem_names": [
+    "PrimeCancellation.distinct_divisor_primes_nondiv",
+    "PrimeCancellation.distinct_prime_product_dvd",
+    "PrimeCancellation.primeProduct_eq_cast",
+    "PrimeCancellation.prime_product_pos",
+    "PrimeCancellation.distinct_prime_product_abs_le",
+    "PrimeCancellation.repeated_prime_counterexample"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

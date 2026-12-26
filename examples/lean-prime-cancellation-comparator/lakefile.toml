@@ -1,6 +1,6 @@
 name = "AxiomPrimeCancellationFixture"
 version = "0.1.0"
-defaultTargets = ["Common", "Challenge", "Solution", "SolutionBad"]
+defaultTargets = ["Common", "Challenge", "Solution", "SolutionBad", "ProductCommon", "ProductChallenge", "ProductSolution", "ProductSolutionBad"]
 
 [[lean_lib]]
 name = "Common"
@@ -13,3 +13,15 @@ name = "Solution"
 
 [[lean_lib]]
 name = "SolutionBad"
+
+[[lean_lib]]
+name = "ProductCommon"
+
+[[lean_lib]]
+name = "ProductChallenge"
+
+[[lean_lib]]
+name = "ProductSolution"
+
+[[lean_lib]]
+name = "ProductSolutionBad"
