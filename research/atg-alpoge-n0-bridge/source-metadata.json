@@ -75,5 +75,18 @@
     "planar_control_rank": 2,
     "split_control_rank": 4
   },
-  "scope": "Only fixed planar ATG spatial distance data, not a proof of RH/GRH or any physical theory."
+  "scope": "Only fixed planar ATG spatial distance data, not a proof of RH/GRH or any physical theory.",
+  "atg_source": {
+    "title": "Arithmetic tensor geometry",
+    "author": "OpenAI",
+    "edition": "2026-12-11",
+    "manuscript_title_date": "2026-12-09",
+    "commit": "2c4c41bc28c6b9ea621a8ca587988cfff55c269c",
+    "git_blob": "0a77d073455e0aad605714aed0fc009598b633a6",
+    "url": "https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L125-L193",
+    "locator": "Introduction, subsection Copying an index in the plane, TeX lines 125–193; definitions at lines 168–190",
+    "role": "Fixed Euclidean-plane spatial site placement and segment length as shared-index wire geometry; scope premise only.",
+    "source_binary_sha256": null,
+    "rights": "Metadata and mathematical facts only. No source text redistributed."
+  }
 }

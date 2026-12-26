@@ -63,7 +63,7 @@ def rank_case(label,g,claim,expected):
             "status":check["status"],"verified_rank":check["verified_rank"],"minor":check["minor_determinant"],
             "tampered_status":bad["status"],"tampered_reason":bad["reason"],"missing_status":missing["status"]}
 
-SOURCE_PIN = "740cd791a5fbafd7f95e2014064ecfef01b0239b9028029520f42b921327652a"
+SOURCE_PIN = "d4eba295237093cb6f0906f641e81fa35f29082a9529d2b15be447c56743f34c"
 
 def replay(metadata_raw):
     if sha256(metadata_raw).hexdigest()!=SOURCE_PIN:

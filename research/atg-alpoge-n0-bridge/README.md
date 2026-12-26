@@ -2,7 +2,7 @@
 
 This independent finite replay starts from Michael O. Rubinstein's [outline v1.5.15](https://github.com/mrubinst/alpoge-claude-rh-explained/blob/012038c8a91a873fe0e3b610a8113ab2eba1e9e6/rh-outline.tex#L1636-L1673), Appendix A.6, equation (A.27), dated 11 December 2026. The author's own illustration uses a Hermitian lattice over Q(sqrt(-23)). It is not the full formal proof or its theta-lift calculation. The mathematical input and bibliographic facts are in [source metadata](source-metadata.json); no third-party source text is archived. The [Alpöge announcement](https://alpo.ge/remark.pdf) and [independent MIT machine-check receipts](https://math.mit.edu/~drew/shortgrh/) concern the released RH/Dirichlet-GRH proof; **this replay does not perform those checks**.
 
-The [ATG Dec 11 preprint](https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex) defines the spatial shared-index model with fixed sites in the Euclidean plane. The result here only addresses exact spatial distances of one finite set. It makes no claim about arbitrary extensions of ATG, arithmetic complexity, or physical dimensionality.
+The [ATG Dec 11 preprint](https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L125-L193) defines the spatial shared-index model with fixed sites in the Euclidean plane (Introduction, subsection Copying an index in the plane, lines 125–193, definitions 168–190; observed source Git blob `0a77d073455e0aad605714aed0fc009598b633a6`). The commit/blob and exact locator are frozen in source metadata; they are source identifiers, not a local whole-source-byte verification. The result here only addresses exact spatial distances of one finite set. It makes no claim about arbitrary extensions of ATG, arithmetic complexity, or physical dimensionality.
 
 ## Exact norm and finite shell
 
@@ -36,7 +36,7 @@ Native checks certify **only matrix rank** of the explicit rational matrices. De
 
 ## Replay
 
-Frozen metadata SHA-256 `740cd791a5fbafd7f95e2014064ecfef01b0239b9028029520f42b921327652a`. Expected report SHA-256 `1aa9e04f4d903aa61647f020944f65f9a0ef2e050cf1a906e1511368457d4515`. Actual read-only in-memory replay and three in-memory tests used native AXIOM source commit `42c5bb3ed5c2951b4b512cdc5416faf65612e0da`, tree `88093875ee9b232dd5ac7ff34dee054b648edf0d`. File-based standalone replay is independently required before merge.
+Frozen metadata SHA-256 `d4eba295237093cb6f0906f641e81fa35f29082a9529d2b15be447c56743f34c`. Expected report SHA-256 `4950e201dd7ba93a5f64ce119da602c6af7d998ee5d6536d909a1318c8670983`. Actual read-only in-memory replay and three in-memory tests used native AXIOM source commit `42c5bb3ed5c2951b4b512cdc5416faf65612e0da`, tree `88093875ee9b232dd5ac7ff34dee054b648edf0d`. The source-pin-only correction was rerun on draft head `d5673abd6c99c83a072402d29643a38cf055fed0` after confirming the native source tree is unchanged from the base; the replay report differs only in the metadata SHA-256 field, and all three in-memory tests still pass. File-based standalone replay is independently required before merge.
 
 ```sh
 PYTHONPATH=src python -B research/atg-alpoge-n0-bridge/replay.py \

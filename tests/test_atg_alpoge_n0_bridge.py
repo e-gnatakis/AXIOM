@@ -6,8 +6,8 @@ from pathlib import Path
 import unittest
 
 CASE=Path(__file__).resolve().parents[1]/"research/atg-alpoge-n0-bridge"
-SOURCE_PIN="740cd791a5fbafd7f95e2014064ecfef01b0239b9028029520f42b921327652a"
-REPORT_PIN="1aa9e04f4d903aa61647f020944f65f9a0ef2e050cf1a906e1511368457d4515"
+SOURCE_PIN="d4eba295237093cb6f0906f641e81fa35f29082a9529d2b15be447c56743f34c"
+REPORT_PIN="4950e201dd7ba93a5f64ce119da602c6af7d998ee5d6536d909a1318c8670983"
 
 class AlpogeN0Tests(unittest.TestCase):
     def setUp(self):
@@ -20,6 +20,11 @@ class AlpogeN0Tests(unittest.TestCase):
     def test_exact_native_and_finite_replay(self):
         self.assertEqual(sha256(self.raw).hexdigest(),SOURCE_PIN)
         self.assertEqual(sha256(self.report).hexdigest(),REPORT_PIN)
+        atg=json.loads(self.raw)["atg_source"]
+        self.assertEqual(atg["commit"],"2c4c41bc28c6b9ea621a8ca587988cfff55c269c")
+        self.assertEqual(atg["git_blob"],"0a77d073455e0aad605714aed0fc009598b633a6")
+        self.assertIn(atg["commit"],atg["url"])
+        self.assertTrue(atg["url"].endswith("#L125-L193"))
         result=self.module.replay(self.raw)
         self.assertEqual((json.dumps(result,sort_keys=True,indent=2)+"\n").encode(),self.report)
         self.assertEqual([(x["status"],x["verified_rank"]) for x in result["native"]],
