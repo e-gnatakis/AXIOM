@@ -132,7 +132,13 @@ and validates both against the archive. Success adds
 without the pair, legacy output is unchanged. This measures offline archive
 and input consistency, not proof execution, evidence of execution-time preflight,
 or producer identity. The paired inputs do not pin the raw report itself;
-separately use `--report-sha256` when known.
+separately use `--report-sha256` when known. Paired recheck also rejects
+Lake manifest path dependencies (even internal paths), unknown package types
+and malformed package entries; a path lock identifies a mutable location,
+not a pinned revision. Legacy recheck without the pair remains unchanged,
+including for such historical archives. A separately supplied raw-report
+digest does not relax the paired dependency restriction. Git revision
+metadata is not dependency-byte authentication or full transitive integrity.
 
 When a separate data pipeline generates the theorem, pass
 `--reconstructed-challenge /path/to/generated.lean`. AXIOM compares the
