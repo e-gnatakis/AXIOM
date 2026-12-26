@@ -187,7 +187,7 @@ to 10,000 assignments using exact arithmetic and returns a concrete
 counterexample when the assertion fails. It never generalizes beyond those
 domains or treats an empty applicable domain as accepted.
 
-The [exact matrix rank checker](docs/MATRIX_RANK_0.1.md) verifies a nonzero minor and an exact rational factorization A=UV to establish both rank bounds on matrices up to 8×8. A valid certificate can establish or refute the explicitly claimed rank; absent, invalid or resource-limited evidence is inconclusive. This is exact algebra, not numerical rank estimation.
+The [exact matrix rank checker](docs/MATRIX_RANK_0.1.md) verifies a nonzero minor and an exact rational factorization A=UV to establish both rank bounds on matrices up to 8×8. A valid certificate can establish or refute the explicitly claimed rank; absent, invalid or resource-limited evidence is inconclusive. The [bounded exact certificate synthesis tool](docs/RANK_SYNTHESIS_0.1.md) can construct the minor and factorization automatically, but publishes a certificate only after the independent checker verifies it. This is exact algebra, not numerical rank estimation.
 
 ## Verification tools
 
