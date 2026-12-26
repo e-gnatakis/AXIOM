@@ -1,1 +1,0 @@
-{"claim_id":"paley17-flipped-normalized-false-unsat","clauses":[{"id":"atleast-2-9","literals":[1,2]},{"id":"atleast-2-16","literals":[1,3]},{"id":"atleast-9-16","literals":[2,3]},{"id":"nonedge-2-16","literals":[-3,-1]},{"id":"nonedge-9-16","literals":[-3,-2]}],"domain":"total_boolean_assignments","format":"AXIOM-CNF-UNSAT/0.1","variables":["v2","v9","v16"]}

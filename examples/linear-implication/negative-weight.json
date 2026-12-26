@@ -1,1 +1,0 @@
-{"claim_id":"negative-weight","conclusion":{"coefficients":{"x":{"den":1,"num":-1}},"constant":{"den":1,"num":0},"relation":"ge_zero"},"domain":"rational_assignments_satisfying_all_premises","format":"AXIOM-LINEAR-IMPLICATION/0.1","premises":[{"coefficients":{"x":{"den":1,"num":1}},"constant":{"den":1,"num":0},"relation":"ge_zero"}],"variables":["x"]}

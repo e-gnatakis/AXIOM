@@ -1,1 +1,0 @@
-"""Optional verification backend adapters."""

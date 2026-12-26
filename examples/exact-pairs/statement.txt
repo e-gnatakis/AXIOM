@@ -1,1 +1,0 @@
-Both fixture observations agree byte for byte.

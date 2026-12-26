@@ -1,1 +1,0 @@
-{"claim_id":"positive-and-negative-reconstruction","clauses":[{"id":"c0","literals":[1,2]},{"id":"c1","literals":[-2]},{"id":"c2","literals":[-1,3]}],"domain":"total_boolean_assignments","format":"AXIOM-CNF-UNSAT/0.1","variables":["x","y","z"]}

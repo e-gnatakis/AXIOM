@@ -1,1 +1,0 @@
-{"claim_id":"distributed-contradiction","clauses":[{"id":"c0","literals":[1,2]},{"id":"c1","literals":[-1,2]},{"id":"c2","literals":[-2,1]},{"id":"c3","literals":[-2,-1]}],"domain":"total_boolean_assignments","format":"AXIOM-CNF-UNSAT/0.1","variables":["x","y"]}
