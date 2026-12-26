@@ -261,6 +261,13 @@
       "scope_and_requirements": "Only covered NOAA/Palmer claim mappings, caller-owned roots and exact file/schema pins."
     },
     {
+      "command": "axiom-system-synthesize",
+      "entrypoint": "axiom.system_synthesis:main",
+      "family": "formal",
+      "purpose": "Synthesize bounded exact rational linear-system evidence and independently verify it",
+      "scope_and_requirements": "Up to 8x8; augmented RREF original row transform, exact particular/dual/two-solution or independent rank certificate; only decisive independently verified evidence published, resource/literal limits nonproof."
+    },
+    {
       "command": "axiom-validate",
       "entrypoint": "axiom.validate:main",
       "family": "bundle",
@@ -487,7 +494,8 @@
       "schema": "linear-system-0.1.schema.json",
       "role": "input",
       "candidate_commands": [
-        "axiom-linear-system"
+        "axiom-linear-system",
+        "axiom-system-synthesize"
       ]
     },
     {

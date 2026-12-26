@@ -1,0 +1,1 @@
+{"claim":"INCONSISTENT","claim_id":"dual-literal-exhaustion","field":"Q","format":"AXIOM-LINEAR-SYSTEM/0.1","matrix":[[{"den":1000000000,"num":1}],[{"den":1,"num":1000000000}]],"rhs":[{"den":1,"num":0},{"den":1,"num":1}]}

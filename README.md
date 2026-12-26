@@ -189,7 +189,7 @@ domains or treats an empty applicable domain as accepted.
 
 The [exact matrix rank checker](docs/MATRIX_RANK_0.1.md) verifies a nonzero minor and an exact rational factorization A=UV to establish both rank bounds on matrices up to 8×8. A valid certificate can establish or refute the explicitly claimed rank; absent, invalid or resource-limited evidence is inconclusive. The [bounded exact certificate synthesis tool](docs/RANK_SYNTHESIS_0.1.md) can construct the minor and factorization automatically, but publishes a certificate only after the independent checker verifies it. This is exact algebra, not numerical rank estimation.
 
-The [exact linear-system checker](docs/LINEAR_SYSTEM_0.1.md) verifies explicit Ax=b consistency using a particular solution, inconsistency using a left dual witness, or uniqueness using a particular solution and an independent full-column-rank certificate. Two distinct exact solutions refute uniqueness. It does not claim a complete parametric solution family or approximate numerical rank.
+The [exact linear-system checker](docs/LINEAR_SYSTEM_0.1.md) verifies explicit Ax=b consistency using a particular solution, inconsistency using a left dual witness, or uniqueness using a particular solution and an independent full-column-rank certificate. Two distinct exact solutions refute uniqueness. The [bounded exact system evidence synthesis tool](docs/SYSTEM_SYNTHESIS_0.1.md) constructs these witnesses automatically and publishes them only after independent verification. It does not claim a complete parametric solution family or approximate numerical rank.
 
 ## Verification tools
 
