@@ -7,12 +7,12 @@ import sys
 from jsonschema import Draft202012Validator, ValidationError
 
 from axiom import annual_claim, palmer_claim
-from axiom.exact import encoded
+from axiom.exact import digest, encoded
 from axiom.exact_cli import load_json, MAX_FILE_BYTES
 from axiom.plan_receipt import pinned_bytes, MAX_RECEIPT_BYTES
 from axiom.validate import BundleValidationError
 from axiom.verification_plan import (
-    PLAN_SCHEMA_06, PLAN_FORMAT_06, load_plan, dependency_order, rooted_path, run_plan,
+    PLAN_SCHEMA_06, PLAN_FORMAT_06, load_plan, dependency_order, rooted_path, run_plan, serialized,
 )
 
 FORMAT = "AXIOM-SOURCE-BOUND-PLAN/0.1"
@@ -105,7 +105,8 @@ def execute(args):
               "binding_schema_sha256":args.binding_schema_sha256,"plan_sha256":args.plan_sha256,
               "plan_schema_sha256":args.plan_schema_sha256,"plan_status":plan_report["status"],
               "counts":{"mapped":len(mappings),**plan_report["counts"]},"mappings":mappings,
-              "plan_report":plan_report,"raw_measurement_replication":False,
+              "plan_report":plan_report,"plan_report_sha256":digest((serialized(plan_report)+"\n").encode("utf-8")),
+              "raw_measurement_replication":False,
               "scientific_truth_established":False,"producer_authenticated":False,
               "canonical_promotion_authorized":False}
     raw = encoded(report)+b"\n"

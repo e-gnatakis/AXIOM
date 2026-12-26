@@ -22,7 +22,7 @@ pinned archive **before any backend method executes**, even when a step
 will later be NOT_RUN. The original dependency plan then runs normally
 with the same order, actual backend envelopes and execution status.
 Mappings are checked again after execution to catch changed local inputs.
-The report clearly distinguishes MAPPED from actual backend execution.
+The report clearly distinguishes source mapping validation from actual backend execution and binds the SHA-256 of the original canonical plan CLI report bytes.
 No blocked backend is represented as having run; there is no canonical
 admission, raw field replication, authentication or scientific truth claim.
 Trusted caller-owned local directories are required; this is not a
@@ -42,7 +42,7 @@ P=8b77b870b8d68cf4036d0505c3e4d14cc5530100aa0385feaceecb982e1b5743
 B=5a9797d81f184d3478b41132e26e4f7305a6ccb0d34f788f27047db95243deef
 PS=f41533e99180c7daf1cb203120e20329ccbc94b40eb74c9ea045a264f77a70f4
 BS=2ffa7ae8d58d75b005ea2103ac5cd473f8c759aaea05685305033527e189209f
-R=08d27f8cdc8ab3a1def6d910fbadb7e955d5a6610de1670fa138223a687c4395
+R=1554c9243416ddc23f9421e5ce3aced7e6994579e080ed9e77696eed556867c5
 axiom-source-plan --plan "examples/library-plans/noaa-palmer-$CASE.json" --plan-sha256 "$P" --plan-schema-sha256 "$PS" --bindings "examples/library-plans/noaa-palmer-$CASE-bindings.json" --bindings-sha256 "$B" --binding-schema-sha256 "$BS" --root "$LIBRARY_ROOT" --claim-root . > source-report.json
 ```
 
@@ -58,7 +58,7 @@ For the deliberate blocked-control fixture set:
 CASE=blocked-control
 P=ac71b5d30051add36e7fd33e6bd0b62f0d492c9357f89cccd086064594aaf599
 B=5369016d5774c2a457b4454e99dba15e3cd0124911a886d54068939aa540abd4
-R=1b1240f6a16ffe9ce7f99e13945ab23c8278936229ee0abe9563701cef1937c3
+R=216734f2295d94e287e11731a9701f43f0a93e44b1cffc4b41047a13cf13e141
 ```
 
 The same command maps six assertions but executes only five archive checks.

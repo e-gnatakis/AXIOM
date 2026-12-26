@@ -16,6 +16,7 @@ from axiom import annual_claim, palmer_claim
 from axiom.local_check import FINITE_RESULT_SCHEMA
 from axiom.rational_record import RATIONAL_RESULT_SCHEMA
 from axiom.source_plan import BINDING_SCHEMA, PLAN_SCHEMA_06, execute
+from axiom.verification_plan import run_plan, serialized
 
 ROOT=Path(__file__).resolve().parents[1]
 def sha(path):return hashlib.sha256(path.read_bytes()).hexdigest()
@@ -81,6 +82,9 @@ class SourcePlanTests(unittest.TestCase):
             args=self.args(p)
             raw,code=execute(args);self.assertEqual(code,expected)
             report=json.loads(raw);self.assertEqual(report["counts"],{"mapped":2,"executed":2-expected,"not_run":expected})
+            actual=run_plan(args.plan,args.root,args.plan_sha256)
+            self.assertEqual(report["plan_report"],actual)
+            self.assertEqual(report["plan_report_sha256"],hashlib.sha256((serialized(actual)+"\n").encode()).hexdigest())
             self.assertEqual(report["mappings"][1]["mapping_status"],"MATCHES_PINNED_ASSERTION")
             self.assertEqual(report["mappings"][1]["backend_state"],"NOT_RUN" if expected else "EXECUTED")
             self.assertIsNone(report["plan_report"]["steps"][1]["envelope"]) if expected else self.assertEqual(report["mappings"][1]["backend_decision_status"],"ACCEPTED")
