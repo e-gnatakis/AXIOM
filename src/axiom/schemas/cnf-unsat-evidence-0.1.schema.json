@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM bounded propositional resolution or satisfying assignment evidence 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "assertion_sha256",
+    "kind"
+  ],
+  "properties": {
+    "format": {
+      "const": "AXIOM-CNF-UNSAT-EVIDENCE/0.1"
+    },
+    "assertion_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "kind": {
+      "enum": [
+        "resolution_proof",
+        "satisfying_assignment"
+      ]
+    },
+    "steps": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "$ref": "#/$defs/step"
+      }
+    },
+    "conclusion": {
+      "$ref": "#/$defs/identifier"
+    },
+    "assignment": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 32,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    }
+  },
+  "$defs": {
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,31}$",
+      "minLength": 1,
+      "maxLength": 32
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$",
+      "minLength": 1,
+      "maxLength": 64
+    },
+    "literal": {
+      "type": "integer",
+      "minimum": -32,
+      "maximum": 32,
+      "not": {
+        "const": 0
+      }
+    },
+    "clause": {
+      "type": "array",
+      "maxItems": 64,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/literal"
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "left",
+        "right",
+        "pivot",
+        "resolvent"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "left": {
+          "$ref": "#/$defs/identifier"
+        },
+        "right": {
+          "$ref": "#/$defs/identifier"
+        },
+        "pivot": {
+          "$ref": "#/$defs/name"
+        },
+        "resolvent": {
+          "$ref": "#/$defs/clause"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "resolution_proof"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "steps",
+          "conclusion"
+        ],
+        "not": {
+          "required": [
+            "assignment"
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "assignment"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "steps"
+              ]
+            },
+            {
+              "required": [
+                "conclusion"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
