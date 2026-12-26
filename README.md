@@ -191,10 +191,13 @@ The [exact matrix rank checker](docs/MATRIX_RANK_0.1.md) verifies a nonzero mino
 
 The [exact linear-system checker](docs/LINEAR_SYSTEM_0.1.md) verifies explicit Ax=b consistency using a particular solution, inconsistency using a left dual witness, or uniqueness using a particular solution and an independent full-column-rank certificate. Two distinct exact solutions refute uniqueness. The [bounded exact system evidence synthesis tool](docs/SYSTEM_SYNTHESIS_0.1.md) constructs these witnesses automatically and publishes them only after independent verification. It does not claim a complete parametric solution family or approximate numerical rank.
 
+The [exact affine solution-basis checker](docs/AFFINE_BASIS_0.1.md) verifies a supplied full solution family x=x₀+Nt over Q for a bounded explicit Ax=b. It independently checks the particular and each direction, plus independent rank certificates for A and N establishing the correct nullity and basis independence. Missing or failed certificates are not proof; a valid direct or rank refutation is distinct from nonproof.
+
 ## Verification tools
 
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
+| Exact rational affine basis | `axiom-affine-basis` | Direct particular/nullspace checks and independent rank/nullity establish or refute complete affine family |
 | Exact rational linear system | `axiom-linear-system` | Particular or dual witness, two distinct solutions, or independent full-column-rank proof for uniqueness |
 | Exact rational matrix rank | `axiom-matrix-rank` | Nonzero minor and exact factorization establish rank or refute claimed rank; bounded proof only |
 | Finite portable record | `axiom-finite-record`, `axiom-check replay-finite-record` | Complete CVR export, independently pinned finite report/record replay |

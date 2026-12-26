@@ -9,6 +9,13 @@
       "scope_and_requirements": "No validation or claim inference; smoke exercises only packaged fixtures."
     },
     {
+      "command": "axiom-affine-basis",
+      "entrypoint": "axiom.affine_basis:main",
+      "family": "formal",
+      "purpose": "Independently verify complete exact rational affine solution families with independent nullspace basis",
+      "scope_and_requirements": "Up to 8x8, explicit x0,N, direct Ax0=b and A\u00b7N=0, independent rank(A)=n\u2212k and rank(N)=k, empty basis convention; direct or certified rank refutation, failed/missing evidence nonproof."
+    },
+    {
       "command": "axiom-annual-claim",
       "entrypoint": "axiom.annual_claim:main",
       "family": "source-mapping",
@@ -276,6 +283,22 @@
     }
   ],
   "artifacts": [
+    {
+      "format": "AXIOM-AFFINE-SOLUTION-BASIS-EVIDENCE/0.1",
+      "schema": "affine-solution-basis-evidence-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-affine-basis"
+      ]
+    },
+    {
+      "format": "AXIOM-AFFINE-SOLUTION-BASIS/0.1",
+      "schema": "affine-solution-basis-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-affine-basis"
+      ]
+    },
     {
       "format": "AXIOM-ANNUAL-MEAN-DIFFERENCE/0.1",
       "schema": "annual-mean-difference-0.1.schema.json",
