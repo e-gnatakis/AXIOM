@@ -1,5 +1,7 @@
 # Lean Comparator Adapter 0.1
 
+For actual independently pinned archived proof reruns in an outer network-isolated workspace, see [Lean archive replay](LEAN_ARCHIVE_REPLAY_0.1.md). Historical offline recheck and actual kernel execution are separate.
+
 AXIOM's first formal-proof integration delegates to Lean's own sandboxed Lake comparator rather than trying to reimplement proof checking or parsing Lean proof terms.
 
 ## What it checks
