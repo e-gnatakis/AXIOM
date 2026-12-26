@@ -86,3 +86,7 @@ The actual Library integrations and NOEMA efficiency evaluations are separately 
 ## Later bounded private build observation
 
 The [CPython 3.12 Linux x86_64 private build observation](../release/cpython312-linux-x86_64/README.md) records exact downloaded artifact hashes, separate target-specific builder/base receiver locks, two actual byte-identical wheel builds of merged #87, and an installed native receipt replay. It supersedes the older wheel-hash discrepancy only for that bounded source/environment; project-wide license, broader compatibility, security, independent distribution and release gates remain open. No wheel is published or retained here, and the optional Z3 lock variant was not installed in that private observation.
+
+## Additional narrow interpreter target
+
+The [CPython 3.11 installed base smoke](../release/cpython311-linux-x86_64/README.md) defines one additional exact target and its distinct compatible runtime lock. Consult its actual ordinary CI job before reporting success. Python 3.10 is NOT_RUN in this target, and upstream security support of 3.10 has ended. The declared minimum Python version and broader release/support policy remain unchanged pending a separate owner decision.
