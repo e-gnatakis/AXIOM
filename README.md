@@ -145,6 +145,10 @@ The [literal NOEMA quantity bridge](docs/NOEMA_QUANTITY_BRIDGE_0.1.md) checks tw
 
 The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes exact period means from independently pinned published annual CSV data, compiles the corresponding integer assertion, compares its archived bytes, and executes the finite checker. No rounding or inferred scientific conclusion. The [Palmer complete-case sample mapping](docs/PALMER_SAMPLE_MASS_DIFFERENCE_0.1.md) derives exact rational mean contrasts directly from a pinned raw CSV with explicit species and missingness policy, then rechecks the archived assertions.
 
+### Prove a bounded formal polynomial identity
+
+The [symbolic identity checker](docs/POLYNOMIAL_IDENTITY_0.1.md) establishes coefficient equality over the formal polynomial ring Q[X], or constructs and independently evaluates a concrete counterexample. Unlike finite-grid enumeration, this proves equality for every rational substitution within its supported polynomial expression language; it is not a general theorem prover.
+
 ### Verify a bounded typed mathematical assertion
 
 [Finite assertion 0.1](docs/FINITE_ASSERTION_0.1.md) explicitly declares integer
