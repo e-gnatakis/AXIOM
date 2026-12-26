@@ -10,7 +10,7 @@ from jsonschema import Draft202012Validator, ValidationError
 
 from axiom.exact import digest, encoded
 from axiom.exact_cli import load_json
-from axiom.finite_check import FINITE_SCHEMA, check_assertion, validate_assertion
+from axiom.finite_check import FINITE_SCHEMA, check_assertion_bytes, validate_assertion
 from axiom.plan_receipt import pinned_bytes
 
 FORMAT = "AXIOM-ANNUAL-MEAN-DIFFERENCE/0.1"
@@ -52,7 +52,7 @@ def parse_annual(raw):
     return rows
 
 
-def compile_claim(claim, source):
+def compile_claim(claim, source, assertion_schema_raw=None):
     """Compile explicit period semantics; never trust supplied aggregate values."""
     for period in (claim["early"], claim["later"]):
         if any(type(period[k]) is not int for k in ("start", "end")):
@@ -86,24 +86,41 @@ def compile_claim(claim, source):
                  "assumptions":[],
                  "conclusion":{"terms":{"early":-1,"later":1},"op":"eq","rhs":expected}}
     raw = (json.dumps(assertion, sort_keys=True, indent=2) + "\n").encode()
-    validate_assertion(raw)
+    validate_assertion(raw, assertion_schema_raw)
     return raw, extracted
 
 
 def verify(args):
     schema = pinned_bytes(MAPPING_SCHEMA,args.mapping_schema_sha256,MAX_SOURCE)
-    pinned_bytes(FINITE_SCHEMA,args.assertion_schema_sha256,MAX_SOURCE)
+    assertion_schema = pinned_bytes(FINITE_SCHEMA,args.assertion_schema_sha256,MAX_SOURCE)
     claim_raw = pinned_bytes(args.claim,args.claim_sha256,MAX_CLAIM)
     source = pinned_bytes(args.source,args.source_sha256,MAX_SOURCE)
     archived = pinned_bytes(args.assertion,args.assertion_sha256,MAX_CLAIM)
+    return verify_bytes(claim_raw, source, archived, schema, assertion_schema, args)
+
+
+def verify_bytes(claim_raw, source, archived, schema, assertion_schema, args):
+    """Pure mapping and native replay over independently pinned byte artifacts.
+
+    args carries pins and optional expected status only; no paths are read.
+    Schema bytes must be trusted local schemas, not received request data.
+    """
+    for raw, pin, limit in ((claim_raw,args.claim_sha256,MAX_CLAIM),
+                            (source,args.source_sha256,MAX_SOURCE),
+                            (archived,args.assertion_sha256,MAX_CLAIM),
+                            (schema,args.mapping_schema_sha256,MAX_SOURCE),
+                            (assertion_schema,args.assertion_schema_sha256,MAX_SOURCE)):
+        if (type(raw) is not bytes or not 0 < len(raw) <= limit or
+                type(pin) is not str or re.fullmatch(r"[a-f0-9]{64}",pin) is None or digest(raw) != pin):
+            raise ValueError("invalid bounded byte artifact or independent pin")
     claim = load_json(claim_raw)
     Draft202012Validator(load_json(schema)).validate(claim)
     if claim["source_sha256"] != args.source_sha256:
         raise ValueError("claim source differs from independently reviewed source pin")
-    generated, extracted = compile_claim(claim,source)
+    generated, extracted = compile_claim(claim,source,assertion_schema)
     if generated != archived:
         raise ValueError("archived assertion differs from independently compiled source claim")
-    result = check_assertion(args.assertion,args.assertion_sha256,args.expect_status)
+    result = check_assertion_bytes(archived,args.assertion_sha256,args.expect_status,schema_raw=assertion_schema)
     if result["schema_sha256"] != args.assertion_schema_sha256:
         raise ValueError("finite backend schema differs from independent pin")
     return {"format":"AXIOM-ANNUAL-MEAN-DIFFERENCE-RESULT/0.1",

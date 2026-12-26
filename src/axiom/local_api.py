@@ -2,6 +2,7 @@
 import argparse
 import base64
 import binascii
+import csv
 import hmac
 import os
 from pathlib import Path
@@ -10,13 +11,14 @@ import socket
 import socketserver
 import sys
 import time
+from types import SimpleNamespace
 
 from jsonschema import Draft202012Validator, ValidationError
 
 from axiom.exact import digest, encoded
 from axiom.exact_cli import load_json
 from axiom.plan_receipt import pinned_bytes
-from axiom import resolution, linear_implication
+from axiom import resolution, linear_implication, annual_claim, palmer_claim
 from axiom import polynomial_identity, identity_certificate, bernstein_interval, bernstein_certificate
 from axiom import bernstein_box, box_certificate, rational_function_identity, rational_function_certificate
 from axiom.validate import SCHEMA_PATH
@@ -43,6 +45,12 @@ FORMAL_ROUTES = {"GET": "/v2/capabilities", "POST": "/v2/verify"}
 FORMAL_REQUEST_SCHEMA = SCHEMA_PATH.with_name("local-api-request-0.2.schema.json")
 FORMAL_RESPONSE_SCHEMA = SCHEMA_PATH.with_name("local-api-response-0.2.schema.json")
 FORMAL_CAPABILITY_SCHEMA = SCHEMA_PATH.with_name("local-api-capabilities-0.2.schema.json")
+SOURCE_ROUTES = {"GET": "/v3/capabilities", "POST": "/v3/verify"}
+SOURCE_REQUEST_SCHEMA = SCHEMA_PATH.with_name("local-api-request-0.3.schema.json")
+SOURCE_RESPONSE_SCHEMA = SCHEMA_PATH.with_name("local-api-response-0.3.schema.json")
+SOURCE_CAPABILITY_SCHEMA = SCHEMA_PATH.with_name("local-api-capabilities-0.3.schema.json")
+MAX_MAPPING = 16 * 1024
+MAX_SOURCE = 256 * 1024
 MAX_FORMAL_ASSERTION = 64 * 1024
 MAX_FORMAL_CERTIFICATE = 256 * 1024
 REQUEST_HEADERS = {"host", "authorization", "content-type", "content-length", "connection", "accept",
@@ -65,6 +73,11 @@ FORMAL_METHODS = {
                         bernstein_box.FORMAT, box_certificate.FORMAT),
     "rational-function-certificate": (rational_function_identity.FUNCTION_SCHEMA, rational_function_certificate.CERT_SCHEMA,
                                       rational_function_identity.FORMAT, rational_function_certificate.FORMAT),
+}
+
+SOURCE_METHODS = {
+    "annual-mean-difference": (annual_claim, annual_claim.FINITE_SCHEMA, "AXIOM-FINITE-ASSERTION/0.1"),
+    "palmer-sample-mass-difference": (palmer_claim, palmer_claim.RATIONAL_SCHEMA, "AXIOM-FINITE-RATIONAL-ASSERTION/0.1"),
 }
 
 
@@ -157,7 +170,8 @@ def read_request(sock, port, token):
     require(len(parts) == 3 and parts[2] == b"HTTP/1.1", "BAD_REQUEST_LINE")
     verb, route = parts[:2]
     require((verb, route) in ((b"GET", b"/v1/capabilities"), (b"POST", b"/v1/verify"),
-                               (b"GET", b"/v2/capabilities"), (b"POST", b"/v2/verify")),
+                               (b"GET", b"/v2/capabilities"), (b"POST", b"/v2/verify"),
+                               (b"GET", b"/v3/capabilities"), (b"POST", b"/v3/verify")),
             "UNKNOWN_ROUTE", 404)
     require(set(headers) <= REQUEST_HEADERS, "UNSUPPORTED_HEADER")
     require(headers.get("host") == f"{BIND}:{port}".encode("ascii"), "INVALID_HOST")
@@ -307,6 +321,65 @@ def verify_certificate_request(request):
     return response
 
 
+def source_capabilities():
+    data = {"format": "AXIOM-LOCAL-CAPABILITIES/0.3", "methods": {},
+            "request_schema_sha256": digest(SOURCE_REQUEST_SCHEMA.read_bytes()),
+            "response_schema_sha256": digest(SOURCE_RESPONSE_SCHEMA.read_bytes()), "max_body_bytes": MAX_BODY,
+            "max_response_bytes": MAX_RESPONSE, "token_required": True, "bind_address": BIND,
+            "schema_digests_are_local_measurements_not_independent_trust": True,
+            "producer_authenticated": False, "scientific_truth_established": False,
+            "canonical_promotion_authorized": False, "production_readiness_established": False}
+    for method, (module, assertion_schema, assertion_format) in SOURCE_METHODS.items():
+        data["methods"][method] = {"mapping_format": module.FORMAT, "assertion_format": assertion_format,
+                                  "mapping_schema_sha256": digest(module.MAPPING_SCHEMA.read_bytes()),
+                                  "assertion_schema_sha256": digest(assertion_schema.read_bytes()),
+                                  "max_mapping_bytes": MAX_MAPPING, "max_source_bytes": MAX_SOURCE,
+                                  "max_assertion_bytes": MAX_MAPPING}
+    return data
+
+
+def verify_source_request(request):
+    """Version 0.3 source-specific mapping replay; only bytes and fixed schemas."""
+    try:
+        Draft202012Validator(load_json(SOURCE_REQUEST_SCHEMA.read_bytes())).validate(request)
+    except ValidationError as exc:
+        raise ProtocolError(400, "REQUEST_SCHEMA_INVALID") from exc
+    method = request["method"]
+    require(method in SOURCE_METHODS, "METHOD_NOT_ALLOWED")
+    module, assertion_schema, _ = SOURCE_METHODS[method]
+    try:
+        mapping_schema = pinned_bytes(module.MAPPING_SCHEMA, request["mapping_schema_sha256"], MAX_MAPPING)
+        assertion_schema = pinned_bytes(assertion_schema, request["assertion_schema_sha256"], MAX_MAPPING)
+    except (OSError, ValueError) as exc:
+        raise ProtocolError(400, "SCHEMA_PIN_MISMATCH") from exc
+    mapping = checked_blob(request["mapping_b64"], request["mapping_sha256"], MAX_MAPPING)
+    source = checked_blob(request["source_b64"], request["source_sha256"], MAX_SOURCE)
+    assertion = checked_blob(request["assertion_b64"], request["assertion_sha256"], MAX_MAPPING)
+    pins = SimpleNamespace(claim_sha256=request["mapping_sha256"], source_sha256=request["source_sha256"],
+                           assertion_sha256=request["assertion_sha256"], mapping_schema_sha256=request["mapping_schema_sha256"],
+                           assertion_schema_sha256=request["assertion_schema_sha256"], expect_status=None)
+    try:
+        report = module.verify_bytes(mapping, source, assertion, mapping_schema, assertion_schema, pins)
+    except (ValueError, TypeError, KeyError, ValidationError, RecursionError, csv.Error) as exc:
+        raise ProtocolError(400, "NATIVE_MAPPING_INVALID") from exc
+    require(report["status"] == request["expected_status"], "EXPECTED_STATUS_MISMATCH", 409)
+    require(report["claim_sha256"] == digest(mapping) and report["source_sha256"] == digest(source)
+            and report["assertion_sha256"] == digest(assertion)
+            and report["mapping_schema_sha256"] == digest(mapping_schema)
+            and report["assertion_schema_sha256"] == digest(assertion_schema)
+            and report["assertion_byte_match"] is True and report["raw_measurement_replication"] is False
+            and report["producer_authenticated"] is False and report["scientific_truth_established"] is False
+            and report["causal_inference_performed"] is False and report["canonical_promotion_authorized"] is False,
+            "NATIVE_REPORT_BINDING_MISMATCH", 500)
+    response = {"format": "AXIOM-LOCAL-VERIFY-RESPONSE/0.3", "status": "EXPECTATION_MATCHED",
+                "method": method, "mapping_status": "MATCHES_PINNED_ASSERTION", "decision_status": report["status"],
+                "report_sha256": digest(encoded(report)+b"\n"), "report": report, "local_access_control_checked": True,
+                "producer_authenticated": False, "scientific_truth_established": False,
+                "canonical_promotion_authorized": False, "production_readiness_established": False}
+    Draft202012Validator(load_json(SOURCE_RESPONSE_SCHEMA.read_bytes())).validate(response)
+    return response
+
+
 def send_response(sock, status, data, secret):
     raw = encoded(data) + b"\n"
     # A caller could accidentally place the access token inside an artifact's
@@ -336,12 +409,19 @@ class Handler(socketserver.BaseRequestHandler):
                 data = capabilities()
             elif route == FORMAL_ROUTES["GET"]:
                 data = formal_capabilities()
+            elif route == SOURCE_ROUTES["GET"]:
+                data = source_capabilities()
             else:
                 try:
                     request = load_json(body)
                 except (ValueError, TypeError, RecursionError) as exc:
                     raise ProtocolError(400, "MALFORMED_JSON") from exc
-                data = verify_request(request) if route == ROUTES["POST"] else verify_certificate_request(request)
+                if route == ROUTES["POST"]:
+                    data = verify_request(request)
+                elif route == FORMAL_ROUTES["POST"]:
+                    data = verify_certificate_request(request)
+                else:
+                    data = verify_source_request(request)
             send_response(self.request, 200, data, self.server.token)
         except ProtocolError as exc:
             send_response(self.request, exc.status, {"format": "AXIOM-LOCAL-ERROR/0.1", "code": exc.code}, self.server.token)
@@ -372,7 +452,7 @@ def client_exchange(port, token, verb, route, body=None):
     """Minimal strict loopback-only client, validates response bytes and EOF."""
     require(type(port) is int and 1 <= port <= 65535, "INVALID_PORT")
     value = token_value(token)
-    require(verb in ROUTES and route in (ROUTES[verb], FORMAL_ROUTES[verb]), "UNKNOWN_ROUTE")
+    require(verb in ROUTES and route in (ROUTES[verb], FORMAL_ROUTES[verb], SOURCE_ROUTES[verb]), "UNKNOWN_ROUTE")
     require((verb == "GET" and body is None) or (verb == "POST" and type(body) is bytes and 0 < len(body) <= MAX_BODY),
             "CLIENT_BODY_INVALID")
     command = (f"{verb} {route} HTTP/1.1\r\nHost: {BIND}:{port}\r\n".encode("ascii") +
@@ -441,6 +521,39 @@ def client_verify_certificate(port, token, request):
     return report
 
 
+def client_source_capabilities(port, token):
+    status, raw = client_exchange(port, token, "GET", SOURCE_ROUTES["GET"])
+    require(status == 200, "CAPABILITY_REQUEST_FAILED")
+    actual = load_json(raw)
+    Draft202012Validator(load_json(SOURCE_CAPABILITY_SCHEMA.read_bytes())).validate(actual)
+    require(raw == encoded(source_capabilities()) + b"\n", "LOCAL_CAPABILITY_PARITY_MISMATCH")
+    return actual
+
+
+def client_verify_source(port, token, request):
+    status, raw = client_exchange(port, token, "POST", SOURCE_ROUTES["POST"], encoded(request)+b"\n")
+    require(status == 200, "LOCAL_VERIFICATION_REQUEST_FAILED")
+    actual = load_json(raw)
+    Draft202012Validator(load_json(SOURCE_RESPONSE_SCHEMA.read_bytes())).validate(actual)
+    expected = verify_source_request(request)
+    require(raw == encoded(expected)+b"\n", "LOCAL_NATIVE_REPORT_PARITY_MISMATCH")
+    report = encoded(expected["report"]) + b"\n"
+    require(digest(report) == expected["report_sha256"], "NATIVE_REPORT_DIGEST_MISMATCH")
+    return report
+
+
+def local_source_request(args):
+    data = {"format": "AXIOM-LOCAL-VERIFY-REQUEST/0.3", "method": args.method,
+            "mapping_schema_sha256": args.mapping_schema_sha256, "assertion_schema_sha256": args.assertion_schema_sha256,
+            "expected_status": args.expect_status}
+    for name, limit in (("mapping", MAX_MAPPING), ("source", MAX_SOURCE), ("assertion", MAX_MAPPING)):
+        pin = getattr(args, name+"_sha256")
+        raw = pinned_bytes(getattr(args, name), pin, limit)
+        data[name+"_b64"] = base64.b64encode(raw).decode("ascii")
+        data[name+"_sha256"] = pin
+    return data
+
+
 def local_request(args):
     _, _, limit, _, _ = METHODS[args.method]
     require((args.evidence is None) == (args.evidence_sha256 is None), "EVIDENCE_PIN_REQUIRED")
@@ -492,6 +605,17 @@ def main(argv=None):
     certificate.add_argument("--certificate-sha256", required=True)
     certificate.add_argument("--certificate-schema-sha256", required=True)
     certificate.add_argument("--expect-status", choices=("ACCEPTED", "REJECTED"), required=True)
+    source_caps = commands.add_parser("source-capabilities")
+    source_caps.add_argument("--port", type=int, required=True)
+    source = commands.add_parser("verify-source")
+    source.add_argument("--port", type=int, required=True)
+    source.add_argument("--method", choices=tuple(SOURCE_METHODS), required=True)
+    for name in ("mapping", "source", "assertion"):
+        source.add_argument("--"+name, type=Path, required=True)
+        source.add_argument("--"+name+"-sha256", required=True)
+    source.add_argument("--mapping-schema-sha256", required=True)
+    source.add_argument("--assertion-schema-sha256", required=True)
+    source.add_argument("--expect-status", choices=("ACCEPTED", "REJECTED"), required=True)
     args = parser.parse_args(argv)
     try:
         token = os.environ.get(TOKEN_ENV)
@@ -510,6 +634,10 @@ def main(argv=None):
             output = encoded(client_formal_capabilities(args.port, token)) + b"\n"
         elif args.command == "verify-certificate":
             output = client_verify_certificate(args.port, token, local_certificate_request(args))
+        elif args.command == "source-capabilities":
+            output = encoded(client_source_capabilities(args.port, token)) + b"\n"
+        elif args.command == "verify-source":
+            output = client_verify_source(args.port, token, local_source_request(args))
         else:
             output = client_verify(args.port, token, local_request(args))
         sys.stdout.buffer.write(output)

@@ -10,10 +10,10 @@ import sys
 
 from jsonschema import Draft202012Validator, ValidationError
 
-from axiom.exact import encoded
+from axiom.exact import digest, encoded
 from axiom.exact_cli import load_json
 from axiom.plan_receipt import pinned_bytes
-from axiom.rational_check import RATIONAL_SCHEMA, check_assertion, prepare, rational, wire
+from axiom.rational_check import RATIONAL_SCHEMA, check_assertion_bytes, prepare, rational, wire
 
 FORMAT = "AXIOM-PALMER-SAMPLE-MASS-DIFFERENCE/0.1"
 MAPPING_SCHEMA = RATIONAL_SCHEMA.with_name("palmer-sample-mass-difference-0.1.schema.json")
@@ -97,7 +97,7 @@ def parse_samples(raw):
     return rows
 
 
-def compile_claim(claim, source):
+def compile_claim(claim, source, assertion_schema_raw=None):
     rows = parse_samples(source)
     expected = rational(claim["expected_difference_g"])
     sample = [(sex, mass) for species, sex, mass in rows if species == claim["species"]]
@@ -131,24 +131,41 @@ def compile_claim(claim, source):
                  "conclusion":{"op":"eq","rhs":wire(expected),
                                "terms":{"male_sum":wire(Fraction(1,n_m)),"female_sum":wire(Fraction(-1,n_f))}}}
     raw = (json.dumps(assertion, sort_keys=True, indent=2)+"\n").encode()
-    prepare(raw)
+    prepare(raw, assertion_schema_raw)
     return raw, stats
 
 
 def verify(args):
     schema = pinned_bytes(MAPPING_SCHEMA,args.mapping_schema_sha256,MAX_SOURCE)
-    pinned_bytes(RATIONAL_SCHEMA,args.assertion_schema_sha256,MAX_SOURCE)
+    assertion_schema = pinned_bytes(RATIONAL_SCHEMA,args.assertion_schema_sha256,MAX_SOURCE)
     claim_raw = pinned_bytes(args.claim,args.claim_sha256,MAX_CLAIM)
     source = pinned_bytes(args.source,args.source_sha256,MAX_SOURCE)
     archive = pinned_bytes(args.assertion,args.assertion_sha256,MAX_CLAIM)
+    return verify_bytes(claim_raw, source, archive, schema, assertion_schema, args)
+
+
+def verify_bytes(claim_raw, source, archive, schema, assertion_schema, args):
+    """Pure mapping and native replay over independently pinned byte artifacts.
+
+    args carries pins and optional expected status only; no paths are read.
+    Schema bytes must be trusted local schemas, not received request data.
+    """
+    for raw, pin, limit in ((claim_raw,args.claim_sha256,MAX_CLAIM),
+                            (source,args.source_sha256,MAX_SOURCE),
+                            (archive,args.assertion_sha256,MAX_CLAIM),
+                            (schema,args.mapping_schema_sha256,MAX_SOURCE),
+                            (assertion_schema,args.assertion_schema_sha256,MAX_SOURCE)):
+        if (type(raw) is not bytes or not 0 < len(raw) <= limit or
+                type(pin) is not str or re.fullmatch(r"[a-f0-9]{64}",pin) is None or digest(raw) != pin):
+            raise ValueError("invalid bounded byte artifact or independent pin")
     claim = load_json(claim_raw)
     Draft202012Validator(load_json(schema)).validate(claim)
     if claim["source_sha256"] != args.source_sha256:
         raise ValueError("claim source differs from independent source pin")
-    generated, stats = compile_claim(claim,source)
+    generated, stats = compile_claim(claim,source,assertion_schema)
     if generated != archive:
         raise ValueError("archived assertion differs from independently compiled source claim")
-    result = check_assertion(args.assertion,args.assertion_sha256,args.expect_status)
+    result = check_assertion_bytes(archive,args.assertion_sha256,args.expect_status,schema_raw=assertion_schema)
     if result["schema_sha256"] != args.assertion_schema_sha256:
         raise ValueError("rational backend schema differs from independent pin")
     return {"format":"AXIOM-PALMER-SAMPLE-MASS-DIFFERENCE-RESULT/0.1","claim_id":claim["claim_id"],

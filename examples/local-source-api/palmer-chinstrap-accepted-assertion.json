@@ -1,0 +1,54 @@
+{
+  "assumptions": [],
+  "claim_id": "palmer-chinstrap-accepted",
+  "conclusion": {
+    "op": "eq",
+    "rhs": {
+      "den": 17,
+      "num": 7000
+    },
+    "terms": {
+      "female_sum": {
+        "den": 34,
+        "num": -1
+      },
+      "male_sum": {
+        "den": 34,
+        "num": 1
+      }
+    }
+  },
+  "format": "AXIOM-FINITE-RATIONAL-ASSERTION/0.1",
+  "variables": [
+    {
+      "max": {
+        "den": 1,
+        "num": 133925
+      },
+      "min": {
+        "den": 1,
+        "num": 133925
+      },
+      "name": "male_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    },
+    {
+      "max": {
+        "den": 1,
+        "num": 119925
+      },
+      "min": {
+        "den": 1,
+        "num": 119925
+      },
+      "name": "female_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    }
+  ]
+}

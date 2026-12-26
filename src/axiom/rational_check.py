@@ -37,8 +37,9 @@ def wire(value):
     return {"num": value.numerator, "den": value.denominator}
 
 
-def prepare(raw):
-    schema_raw = RATIONAL_SCHEMA.read_bytes()
+def prepare(raw, schema_raw=None):
+    if schema_raw is None:
+        schema_raw = RATIONAL_SCHEMA.read_bytes()
     doc = load_json(raw)
     Draft202012Validator(load_json(schema_raw)).validate(doc)
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", doc["claim_id"]):
@@ -91,11 +92,18 @@ def check_assertion(path, pin, expect_status=None):
         raise ValueError("expected lowercase SHA-256 assertion pin")
     with open_regular(path) as stream:
         raw = stream.read(MAX_INPUT + 1)
+    return check_assertion_bytes(raw, pin, expect_status)
+
+
+def check_assertion_bytes(raw, pin, expect_status=None, *, schema_raw=None):
+    """Same native checker on already obtained bytes; optional trusted schema bytes."""
+    if not re.fullmatch(r"[a-f0-9]{64}", pin):
+        raise ValueError("expected lowercase SHA-256 assertion pin")
     if len(raw) > MAX_INPUT:
         raise ValueError("assertion exceeds local size limit")
     if digest(raw) != pin:
         raise ValueError("assertion digest differs from independent pin")
-    claim_id, names, domains, domain_count, assumptions, conclusion, schema_digest = prepare(raw)
+    claim_id, names, domains, domain_count, assumptions, conclusion, schema_digest = prepare(raw, schema_raw)
     applicable = satisfying = violating = 0
     counterexample = None
     for values in product(*domains):
