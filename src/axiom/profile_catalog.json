@@ -114,6 +114,13 @@
       "scope_and_requirements": "At most 3 variables/6 premises; capped exact elimination and proof/witness recheck; no evidence on resource/empty-domain/unsupported cases."
     },
     {
+      "command": "axiom-local-api",
+      "entrypoint": "axiom.local_api:main",
+      "family": "local-service",
+      "purpose": "Run or call the bounded token-controlled loopback verification API",
+      "scope_and_requirements": "Fixed 127.0.0.1, caller-supplied token environment; byte-only resolution and linear evidence allowlist; local native parity client, not public/authenticated multi-tenant deployment."
+    },
+    {
       "command": "axiom-noema-claim",
       "entrypoint": "axiom.noema_claim:main",
       "family": "source-mapping",
@@ -351,7 +358,8 @@
       "role": "input",
       "candidate_commands": [
         "axiom-resolution",
-        "axiom-resolution-synthesize"
+        "axiom-resolution-synthesize",
+        "axiom-local-api"
       ]
     },
     {
@@ -438,7 +446,16 @@
       "role": "input",
       "candidate_commands": [
         "axiom-linear-implication",
-        "axiom-linear-synthesize"
+        "axiom-linear-synthesize",
+        "axiom-local-api"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-CAPABILITIES/0.1",
+      "schema": "local-api-capabilities-0.1.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-local-api"
       ]
     },
     {
@@ -479,6 +496,22 @@
       "role": "output",
       "candidate_commands": [
         "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-VERIFY-REQUEST/0.1",
+      "schema": "local-api-request-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-local-api"
+      ]
+    },
+    {
+      "format": "AXIOM-LOCAL-VERIFY-RESPONSE/0.1",
+      "schema": "local-api-response-0.1.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-local-api"
       ]
     },
     {

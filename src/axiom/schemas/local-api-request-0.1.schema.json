@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM local bounded verification request 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "method",
+    "assertion_b64",
+    "assertion_sha256",
+    "schema_sha256",
+    "evidence_b64",
+    "evidence_sha256",
+    "evidence_schema_sha256",
+    "expected_status"
+  ],
+  "properties": {
+    "format": {
+      "const": "AXIOM-LOCAL-VERIFY-REQUEST/0.1"
+    },
+    "method": {
+      "enum": [
+        "resolution",
+        "linear-implication"
+      ]
+    },
+    "assertion_b64": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 349528,
+      "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+    },
+    "assertion_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "evidence_b64": {
+      "oneOf": [
+        {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 349528,
+          "pattern": "^[A-Za-z0-9+/]+={0,2}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence_sha256": {
+      "oneOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "expected_status": {
+      "enum": [
+        "ACCEPTED",
+        "REJECTED",
+        "INCONCLUSIVE"
+      ]
+    }
+  }
+}
