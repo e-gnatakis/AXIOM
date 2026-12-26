@@ -1,0 +1,32 @@
+{
+  "format": "AXIOM-POLYNOMIAL-IDENTITY/0.1",
+  "claim_id": "resource",
+  "variables": [
+    "x",
+    "y"
+  ],
+  "left": {
+    "op": "mul",
+    "args": [
+      {
+        "op": "pow",
+        "base": {
+          "op": "var",
+          "name": "x"
+        },
+        "exponent": 8
+      },
+      {
+        "op": "var",
+        "name": "x"
+      }
+    ]
+  },
+  "right": {
+    "op": "const",
+    "value": {
+      "num": 0,
+      "den": 1
+    }
+  }
+}
