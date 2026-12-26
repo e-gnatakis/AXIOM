@@ -7,7 +7,7 @@ import re
 
 from jsonschema import ValidationError
 
-from axiom.backends.lean import _load_json, _validate_input_pins
+from axiom.backends.lean import _load_json, _validate_input_pins, _validate_pinnable_dependencies
 from axiom.lean_record import export_record
 
 
@@ -48,6 +48,8 @@ def recheck(record_bytes: bytes, report_bytes: bytes, project: Path, bindings_by
     # Reconstruction independently hashes the local project and binds the active
     # configuration to the report; a matching reported pin alone is insufficient.
     expected = export_record(report_bytes, project, claim_id, source_commit=source_commit)
+    if expected_project_manifest_sha256 is not None:
+        _validate_pinnable_dependencies(project, run["lake_manifest_sha256"])
     if expected["claim"]["statement_digest"] != pin.get("statement_digest"):
         raise ValueError("challenge differs from reviewed statement")
     if run["comparator_config"]["sha256"] not in configs:
