@@ -1,0 +1,54 @@
+{
+  "assumptions": [],
+  "claim_id": "gentoo-minus-adelie",
+  "conclusion": {
+    "op": "eq",
+    "rhs": {
+      "den": 18573,
+      "num": 505805
+    },
+    "terms": {
+      "minuend_sum": {
+        "den": 123,
+        "num": 1
+      },
+      "subtrahend_sum": {
+        "den": 151,
+        "num": -1
+      }
+    }
+  },
+  "format": "AXIOM-FINITE-RATIONAL-ASSERTION/0.1",
+  "variables": [
+    {
+      "max": {
+        "den": 1,
+        "num": 26714
+      },
+      "min": {
+        "den": 1,
+        "num": 26714
+      },
+      "name": "minuend_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    },
+    {
+      "max": {
+        "den": 1,
+        "num": 28683
+      },
+      "min": {
+        "den": 1,
+        "num": 28683
+      },
+      "name": "subtrahend_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "assumptions": [],
+  "claim_id": "chinstrap-mean",
+  "conclusion": {
+    "op": "eq",
+    "rhs": {
+      "den": 17,
+      "num": 3329
+    },
+    "terms": {
+      "minuend_sum": {
+        "den": 68,
+        "num": 1
+      }
+    }
+  },
+  "format": "AXIOM-FINITE-RATIONAL-ASSERTION/0.1",
+  "variables": [
+    {
+      "max": {
+        "den": 1,
+        "num": 13316
+      },
+      "min": {
+        "den": 1,
+        "num": 13316
+      },
+      "name": "minuend_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    }
+  ]
+}

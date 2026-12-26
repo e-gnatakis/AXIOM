@@ -1,0 +1,112 @@
+{
+  "cases": [
+    {
+      "assertion_sha256": "a203d6409a893319428ef2b7793539700c99e12b1e7add1592158187441b7f9d",
+      "claim_id": "adelie-mean",
+      "claim_sha256": "40555f4aeb73a3568a9bcd3ce7c7075161667765e361fcac6a4f0a3bee419745",
+      "expected_mm": "28683/151",
+      "expected_status": "ACCEPTED"
+    },
+    {
+      "assertion_sha256": "a90ec7fbdd2e995abd779beaecf79f8fc19c2c9cd21e4e3a4827eae7f413be01",
+      "claim_id": "chinstrap-mean",
+      "claim_sha256": "354262bfa9c888095e330a978f40fa1c23cecaa23419073afe41093005fa1273",
+      "expected_mm": "3329/17",
+      "expected_status": "ACCEPTED"
+    },
+    {
+      "assertion_sha256": "621e0a5976eba9f9c134eff7b184a00ea49bad112a81291f0553aeaa9f308073",
+      "claim_id": "gentoo-mean",
+      "claim_sha256": "b93e228e33c8a63592cea51ffc8cd13cb724e52659accb8ffa96111e484cd38a",
+      "expected_mm": "26714/123",
+      "expected_status": "ACCEPTED"
+    },
+    {
+      "assertion_sha256": "4a71f12789dc0fa305472f17b584c803fa5d4e23ae635f488479f5a9993f716b",
+      "claim_id": "chinstrap-minus-adelie",
+      "claim_sha256": "cc84a3bc3fbb3d2e7637ba2f1b27adac475c7db2a6b185630b1bff41e468dbb7",
+      "expected_mm": "15068/2567",
+      "expected_status": "ACCEPTED"
+    },
+    {
+      "assertion_sha256": "8cfcb859f005f59d5395658dddc61a8973d42377c35fc7c3c5856086f62dd439",
+      "claim_id": "gentoo-minus-adelie",
+      "claim_sha256": "73edf0ed89ffecbdbcf736653c7fb50e787a9cc1ea51a7a7fdc616c73815b3fd",
+      "expected_mm": "505805/18573",
+      "expected_status": "ACCEPTED"
+    },
+    {
+      "assertion_sha256": "c0cf2af37c887c6f83b8cf490b905d9ad6bf28616b12df0aaba91c5c60343ec0",
+      "claim_id": "gentoo-minus-chinstrap",
+      "claim_sha256": "c37a7820bf4542d6bd8b0b25a6babed09578072e0dca46b7e0480ce7a85f5f31",
+      "expected_mm": "44671/2091",
+      "expected_status": "ACCEPTED"
+    },
+    {
+      "assertion_sha256": "05524770c903fbf0fb903c0d1ccf5a232f3ac3567d8b82e182b127f3ab388144",
+      "claim_id": "gentoo-minus-chinstrap-false",
+      "claim_sha256": "4e56a9dbc66f555ad2d50741279ce1c8e61093e20dd7fc52885370fafa0c4b97",
+      "expected_mm": "44673091/2091000",
+      "expected_status": "REJECTED"
+    }
+  ],
+  "library_commit": "cd5826cd5300a35d1cd1bbfc930949bb877ef6b3",
+  "library_report_sha256": "1be17f8307e75dcdc31b737c250d0a7bc0ebd0264c9e6ba4f978af5bda87629e",
+  "oracle": "Independent csv.DictReader field-name sample selection and integer cross-product means/contrasts, precomputed singleton-grid assertions; no AXIOM checker used.",
+  "sample": {
+    "included_rows": 342,
+    "missing_flipper_rows": 2,
+    "source_rows": 344,
+    "species": [
+      {
+        "included_missing_sex_rows": 5,
+        "included_rows": 151,
+        "max_mm": 210,
+        "mean_mm": "28683/151",
+        "min_mm": 172,
+        "missing_flipper_rows": 1,
+        "missing_keys": [
+          [
+            "PAL0708",
+            "4",
+            "N2A2"
+          ]
+        ],
+        "source_rows": 152,
+        "species": "Adelie Penguin (Pygoscelis adeliae)",
+        "sum_mm": 28683
+      },
+      {
+        "included_missing_sex_rows": 0,
+        "included_rows": 68,
+        "max_mm": 212,
+        "mean_mm": "3329/17",
+        "min_mm": 178,
+        "missing_flipper_rows": 0,
+        "missing_keys": [],
+        "source_rows": 68,
+        "species": "Chinstrap penguin (Pygoscelis antarctica)",
+        "sum_mm": 13316
+      },
+      {
+        "included_missing_sex_rows": 4,
+        "included_rows": 123,
+        "max_mm": 231,
+        "mean_mm": "26714/123",
+        "min_mm": 203,
+        "missing_flipper_rows": 1,
+        "missing_keys": [
+          [
+            "PAL0910",
+            "120",
+            "N38A2"
+          ]
+        ],
+        "source_rows": 124,
+        "species": "Gentoo penguin (Pygoscelis papua)",
+        "sum_mm": 26714
+      }
+    ]
+  },
+  "source_sha256": "144f623143c9360fd77322a4f86acb06dc198814dbd2669724c63e6457b907bd"
+}
