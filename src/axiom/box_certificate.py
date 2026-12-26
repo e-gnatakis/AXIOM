@@ -152,6 +152,21 @@ def independent_verify(raw,schema,cert,cert_schema,assertion_pin,schema_pin,cert
     return cert["status"],budget.ops
 
 
+
+def certificate_verification_report(raw,schema,cert_raw,cert_schema,assertion_pin,schema_pin,cert_schema_pin,cert_pin):
+    """Produce canonical report only from independently verified box evidence."""
+    require(0<len(cert_raw)<=MAX_CERTIFICATE and digest(cert_raw)==cert_pin,
+            "certificate size or independent digest differs")
+    cert=load_json(cert_raw)
+    require(encoded(cert)+b"\n"==cert_raw,"expected canonical certificate bytes")
+    status,operations=independent_verify(raw,schema,cert,cert_schema,assertion_pin,schema_pin,cert_schema_pin)
+    return {"format":RESULT_FORMAT,"status":"CERTIFICATE_VALID","verified_outcome":status,
+            "certificate_sha256":cert_pin,"assertion_sha256":assertion_pin,
+            "assertion_schema_sha256":schema_pin,"certificate_schema_sha256":cert_schema_pin,
+            "independent_integer_operations":operations,"nonnegativity_established":status=="ACCEPTED",
+            "canonical_promotion_authorized":False,"scientific_truth_established":False,"producer_authenticated":False}
+
+
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     methods=parser.add_subparsers(dest="command",required=True)
@@ -192,14 +207,8 @@ def main(argv=None):
                     code=1
         else:
             cert_raw=pinned_bytes(args.certificate,args.certificate_sha256,MAX_CERTIFICATE)
-            cert=load_json(cert_raw)
-            require(encoded(cert)+b"\n"==cert_raw,"expected canonical certificate bytes")
-            status,operations=independent_verify(raw,schema,cert,cert_schema,args.input_sha256,args.schema_sha256,args.certificate_schema_sha256)
-            output={"format":RESULT_FORMAT,"status":"CERTIFICATE_VALID","verified_outcome":status,
-                    "certificate_sha256":args.certificate_sha256,"assertion_sha256":args.input_sha256,
-                    "assertion_schema_sha256":args.schema_sha256,"certificate_schema_sha256":args.certificate_schema_sha256,
-                    "independent_integer_operations":operations,"nonnegativity_established":status=="ACCEPTED",
-                    "canonical_promotion_authorized":False,"scientific_truth_established":False,"producer_authenticated":False}
+            output=certificate_verification_report(raw,schema,cert_raw,cert_schema,args.input_sha256,
+                                                   args.schema_sha256,args.certificate_schema_sha256,args.certificate_sha256)
             code=0
         data=encoded(output)+b"\n"
     except ValidationError:
