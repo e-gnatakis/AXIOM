@@ -102,7 +102,7 @@ irrespective of scoped outcome unless an independent expectation is supplied.
 Mismatching expectation or saved result and invalid input fail closed with
 exit 2 and empty stdout. Saved replay requires separately specified expected
 status and reexecutes all arithmetic before comparing every JSON field.
-This is initially a standalone semantics subset, not yet integrated with
-the versioned mixed plan/CVR transport or Library admission. Those require
-separately reviewed contracts; never coerce a rational grid into an integer
+This is a standalone semantics subset with [portable rational CVR export
+and replay](RATIONAL_RECORD_0.1.md). Versioned mixed-plan integration and
+Library admission still require separately reviewed contracts; never coerce a rational grid into an integer
 assertion without a reviewed exact mapping.
