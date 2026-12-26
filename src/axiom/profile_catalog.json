@@ -114,6 +114,13 @@
       "scope_and_requirements": "At most 3 variables/6 premises; capped exact elimination and proof/witness recheck; no evidence on resource/empty-domain/unsupported cases."
     },
     {
+      "command": "axiom-linear-system",
+      "entrypoint": "axiom.linear_system:main",
+      "family": "formal",
+      "purpose": "Independently verify exact rational consistency, inconsistency or uniqueness of explicit Ax=b",
+      "scope_and_requirements": "Up to 8x8; exact particular, left dual, two distinct solutions or unique solution with independently verified full-column rank; no evidence or incomplete rank nonproof, no numerical conditioning or general solution family."
+    },
+    {
       "command": "axiom-local-api",
       "entrypoint": "axiom.local_api:main",
       "family": "local-service",
@@ -465,6 +472,22 @@
         "axiom-linear-implication",
         "axiom-linear-synthesize",
         "axiom-local-api"
+      ]
+    },
+    {
+      "format": "AXIOM-LINEAR-SYSTEM-EVIDENCE/0.1",
+      "schema": "linear-system-evidence-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-linear-system"
+      ]
+    },
+    {
+      "format": "AXIOM-LINEAR-SYSTEM/0.1",
+      "schema": "linear-system-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-linear-system"
       ]
     },
     {

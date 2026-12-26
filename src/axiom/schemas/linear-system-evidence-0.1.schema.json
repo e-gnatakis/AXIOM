@@ -1,0 +1,175 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM bounded exact rational linear system evidence 0.1",
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "num",
+        "den"
+      ],
+      "properties": {
+        "num": {
+          "type": "integer",
+          "minimum": -1000000000,
+          "maximum": 1000000000
+        },
+        "den": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000000
+        }
+      }
+    }
+  },
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "AXIOM-LINEAR-SYSTEM-EVIDENCE/0.1"
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "assertion_sha256",
+        "kind",
+        "solution"
+      ],
+      "properties": {
+        "format": {
+          "const": "AXIOM-LINEAR-SYSTEM-EVIDENCE/0.1"
+        },
+        "assertion_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "kind": {
+          "const": "particular_solution"
+        },
+        "solution": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/rational"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "assertion_sha256",
+        "kind",
+        "dual"
+      ],
+      "properties": {
+        "format": {
+          "const": "AXIOM-LINEAR-SYSTEM-EVIDENCE/0.1"
+        },
+        "assertion_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "kind": {
+          "const": "inconsistency_dual"
+        },
+        "dual": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/rational"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "assertion_sha256",
+        "kind",
+        "solution",
+        "other_solution"
+      ],
+      "properties": {
+        "format": {
+          "const": "AXIOM-LINEAR-SYSTEM-EVIDENCE/0.1"
+        },
+        "assertion_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "kind": {
+          "const": "two_distinct_solutions"
+        },
+        "solution": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/rational"
+          }
+        },
+        "other_solution": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/rational"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "assertion_sha256",
+        "kind",
+        "solution",
+        "rank_evidence"
+      ],
+      "properties": {
+        "format": {
+          "const": "AXIOM-LINEAR-SYSTEM-EVIDENCE/0.1"
+        },
+        "assertion_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "kind": {
+          "const": "unique_solution"
+        },
+        "solution": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/rational"
+          }
+        },
+        "rank_evidence": {
+          "type": "object"
+        }
+      }
+    }
+  ]
+}

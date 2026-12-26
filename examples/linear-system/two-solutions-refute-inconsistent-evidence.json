@@ -1,0 +1,1 @@
+{"assertion_sha256":"1cc65228b41a04f419709f3ae9d4e4e5d9e446ae798273edb92c57eef19c985c","format":"AXIOM-LINEAR-SYSTEM-EVIDENCE/0.1","kind":"two_distinct_solutions","other_solution":[{"den":1,"num":1},{"den":1,"num":1},{"den":1,"num":2}],"solution":[{"den":1,"num":2},{"den":1,"num":2},{"den":1,"num":0}]}

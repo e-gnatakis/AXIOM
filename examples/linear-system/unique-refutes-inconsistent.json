@@ -1,0 +1,1 @@
+{"claim":"INCONSISTENT","claim_id":"unique-refutes-inconsistent","field":"Q","format":"AXIOM-LINEAR-SYSTEM/0.1","matrix":[[{"den":1,"num":0},{"den":2,"num":1}],[{"den":3,"num":2},{"den":1,"num":-1}],[{"den":1,"num":1},{"den":1,"num":1}]],"rhs":[{"den":1,"num":-1},{"den":1,"num":3},{"den":2,"num":-1}]}
