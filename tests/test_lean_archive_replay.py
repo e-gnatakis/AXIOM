@@ -71,6 +71,21 @@ class ArchivePreflightTests(unittest.TestCase):
         # Even recomputed archival metadata is not allowed to introduce a dependency.
         args=self.evidence()
         with self.assertRaises(ValueError):prepare_archive(args,self.work/"dependency")
+    def test_reviewed_dependency_free_manifest_versions_only(self):
+        from axiom.lean_archive_replay import prepare_archive
+        lock=self.root/"lake-manifest.json"
+        source=json.loads(lock.read_bytes())
+        for version in ("1.2.0","1.3.0"):
+            lock.write_text(json.dumps({**source,"version":version}))
+            args=self.evidence()
+            _,offline=prepare_archive(args,self.work/("manifest-"+version))
+            self.assertTrue(offline["consistent"]);self.assertFalse(offline["proofs_executed"])
+        for i,update in enumerate(({"version":"1.4.0"},{"packages":[{"type":"path","dir":"other","copy":True}]},
+                       {"fixedToolchain":True},{"unknown":True})):
+            lock.write_text(json.dumps({**source,"version":"1.3.0",**update}))
+            args=self.evidence()
+            with self.assertRaises(ValueError):prepare_archive(args,self.work/f"invalid-manifest-{i}")
+
     def test_outer_network_failure_does_not_fall_back(self):
         from axiom.lean_archive_replay import run_isolated
         args=self.evidence();project=self.work/"project";project.mkdir()

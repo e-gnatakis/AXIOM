@@ -115,8 +115,14 @@ def review_layout(project, config):
     if not isinstance(targets, list) or any(not isinstance(x, str) for x in targets) or set(targets) != set(libraries) or len(targets) != len(libraries):
         raise ValueError("unsupported Lake targets")
     lock = _load_json((project / "lake-manifest.json").read_text())
-    if not isinstance(lock, dict) or lock.get("fixedToolchain") is not False or lock != {"version": "1.2.0", "packagesDir": ".lake/packages", "packages": [],
-                "name": layout["name"], "lakeDir": ".lake", "fixedToolchain": False}:
+    # Lean 4.37's Manifest.version is 1.3.0 (adds only a path-dependency
+    # entry field); the reviewed historical archive has 1.2.0. Both are
+    # accepted only with the same exact dependency-free six-field shape.
+    # https://github.com/leanprover/lean4/blob/v4.37.0/src/lake/Lake/Load/Manifest.lean
+    if (not isinstance(lock, dict) or lock.get("fixedToolchain") is not False
+            or lock.get("version") not in ("1.2.0", "1.3.0")
+            or lock != {"version": lock["version"], "packagesDir": ".lake/packages", "packages": [],
+                        "name": layout["name"], "lakeDir": ".lake", "fixedToolchain": False}):
         raise ValueError("expected dependency-free pinned Lake manifest")
     settings = _load_json((project / portable(config)).read_text())
     if (not isinstance(settings, dict) or set(settings) !=

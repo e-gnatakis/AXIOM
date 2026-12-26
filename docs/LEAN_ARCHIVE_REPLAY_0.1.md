@@ -14,7 +14,9 @@ binding bytes and deterministic file manifest against independently
 supplied SHA-256 pins. It copies only the exact manifest's regular files
 into a new scratch directory, refusing symlinks, extra files/directories,
 build state, executable Lake scripts/configuration, unknown configuration
-fields, and dependencies. Limits are 256 files, 16 MiB total sources, and
+fields, and dependencies. The reviewed historical manifest version 1.2.0 and Lean
+4.37's manifest version 1.3.0 are the only explicitly allowed versions,
+with exact dependency-free shape and empty package list. Limits are 256 files, 16 MiB total sources, and
 a 1–600 second comparator timeout. No update, dependency install or
 untrusted config execution is requested. The caller must review the challenge,
 the solution, the permitted axiom policy, and any dependencies in the
@@ -58,7 +60,7 @@ sample="$root/evidence/50606046735/basis"
 work=$(mktemp -d)
 axiom-lean-replay "$sample/record.json" "$sample/adapter.json" "$sample/project" \
   --record-sha256 3d517fde100dc47491872c606dbcb41932092cc6b12a0ef0653f333ca4a11237 \
-  --report-sha256 61e43607457cd2eaca9d0620fa1b74db747b006e94dc2dbb4c3b5ce380a \
+  --report-sha256 61e43607457cd2eaca9d0620fa1b74db747b0837b006e94dc2dbb4c3b5ce380a \
   --bindings "$root/basis/lean-bindings.json" \
   --bindings-sha256 245695693f09267f9331330ed4373aea4dcbf4cdc8260b149ef075d8f028801d \
   --project-manifest-sha256 3d0e5fa5a61f18392df11644828822522947014495b4857e3e852aafd7d428a4 \

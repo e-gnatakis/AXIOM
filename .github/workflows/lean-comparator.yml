@@ -76,6 +76,7 @@ jobs:
         working-directory: examples/lean-comparator
         run: |
           lake update
+          cat lake-manifest.json
           rm -rf .lake
           test ! -e .lake
 
