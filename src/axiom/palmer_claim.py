@@ -27,10 +27,49 @@ FIELDS = ("studyName", "Sample Number", "Species", "Region", "Island", "Stage", 
           "Body Mass (g)", "Sex", "Delta 15 N (o/oo)", "Delta 13 C (o/oo)", "Comments")
 
 
+def validate_csv_quotes(text):
+    """Reject bare quotes and invalid closing syntax before stdlib CSV parsing."""
+    # A finite-state pass covers each code point once. LF and CRLF are the
+    # only accepted record terminators; quoted field newlines remain data.
+    state = "start"
+    i = 0
+    while i < len(text):
+        char = text[i]
+        i += 1
+        if char == "\r":
+            if i == len(text) or text[i] != "\n":
+                raise ValueError("bare CR is not a supported CSV terminator")
+            i += 1
+            char = "\n"
+        if state == "quoted":
+            if char == '"':
+                state = "closed"
+        elif state == "closed":
+            if char == '"':
+                state = "quoted"
+            elif char in ",\n":
+                state = "start"
+            else:
+                raise ValueError("unexpected data after closing CSV quote")
+        elif char in ",\n":
+            state = "start"
+        elif char == '"':
+            if state != "start":
+                raise ValueError("bare quote inside unquoted CSV field")
+            state = "quoted"
+        else:
+            state = "unquoted"
+    if state == "quoted":
+        raise ValueError("unterminated quoted CSV field")
+
+
 def parse_samples(raw):
+    if len(raw) > MAX_SOURCE:
+        raise ValueError("source exceeds CSV byte limit")
     text = raw.decode("utf-8")
     if any(ord(c) < 32 and c not in "\r\n" for c in text):
         raise ValueError("unexpected CSV control character")
+    validate_csv_quotes(text)
     reader = csv.reader(io.StringIO(text, newline=""), strict=True)
     if tuple(next(reader, [])) != FIELDS:
         raise ValueError("unexpected raw Palmer CSV header")

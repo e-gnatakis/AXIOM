@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 
-from axiom.palmer_claim import MAPPING_SCHEMA, FIELDS, SPECIES, compile_claim, RATIONAL_SCHEMA
+from axiom.palmer_claim import MAPPING_SCHEMA, FIELDS, SPECIES, compile_claim, RATIONAL_SCHEMA, parse_samples
 
 ROOT=Path(__file__).resolve().parents[1]
 def sha(raw):return hashlib.sha256(raw).hexdigest()
@@ -102,6 +102,22 @@ class PalmerMappingTests(unittest.TestCase):
             with self.assertRaises((ValueError,csv.Error)):compile_claim(self.claim,raw)
         with self.assertRaises(ValueError):
             compile_claim({**self.claim,"expected_difference_g":{"num":200,"den":2}},source(self.rows))
+
+    def test_strict_quote_syntax_entire_source(self):
+        raw = source(self.rows)
+        original = parse_samples(raw)
+        self.assertEqual(parse_samples(raw.replace(b"\n", b"\r\n")), original)
+        self.assertEqual(parse_samples(raw.replace(b'"quoted, comment"', b'"quoted, ""comment"""')), original)
+        self.assertEqual(parse_samples(raw.replace(b'"quoted, comment"', b'"quoted,\ncomment"')), original)
+        # Last row is outside the selected species. Validate every field,
+        # including comments that do not affect the numerical calculation.
+        prefix, _, suffix = raw.rpartition(b'"quoted, comment"')
+        for bad in (b'Not enough "blood" for isotopes.', b'"closed"x', b'"unterminated',
+                    b'"closed" ', b'abc"', b'"x""'):
+            with self.assertRaises((ValueError,csv.Error)):
+                compile_claim(self.claim, prefix+bad+suffix)
+        with self.assertRaises(ValueError):
+            parse_samples(raw.replace(b"\n", b"\r"))
 
     def test_repin_assertion_source_and_unsupported_claim(self):
         archive=compile_claim(self.claim,source(self.rows))[0]

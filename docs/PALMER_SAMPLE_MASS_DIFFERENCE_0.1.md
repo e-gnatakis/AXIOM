@@ -9,7 +9,7 @@ rational result in grams. No rounding, imputation, median, significance,
 population or causal claim.
 
 The fixed CSV profile requires all 17 exact columns in order; a strict CSV
-reader handles quoted commas. Validate every row including other species.
+reader handles quoted commas. A bounded lexical pass also rejects bare quotes, invalid closing characters, unterminated quotes and bare CR; doubled quotes and LF/CRLF are supported. Validate every row including other species.
 Identity is unique (Species, studyName, Sample Number), with the three
 known study labels and positive bounded numeric sample identifiers. Mass is
 a positive integer gram quantity or NA; sex is MALE, FEMALE or NA.
