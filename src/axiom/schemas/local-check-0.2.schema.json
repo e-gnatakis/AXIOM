@@ -1,0 +1,289 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM local check 0.2 finite assertion envelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "method",
+    "status",
+    "producer",
+    "provenance",
+    "result",
+    "claim_outcome",
+    "proofs_executed",
+    "truth_established",
+    "producer_authenticated",
+    "canonical_promotion_authorized"
+  ],
+  "properties": {
+    "format": {
+      "const": "AXIOM-LOCAL-CHECK/0.2"
+    },
+    "method": {
+      "const": "check-finite"
+    },
+    "status": {
+      "enum": [
+        "ACCEPTED",
+        "REJECTED",
+        "INCONCLUSIVE"
+      ]
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "AXIOM"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "backend",
+        "inputs"
+      ],
+      "properties": {
+        "backend": {
+          "const": "AXIOM finite integer enumeration"
+        },
+        "inputs": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": false,
+          "maxItems": 2,
+          "prefixItems": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role",
+                "sha256"
+              ],
+              "properties": {
+                "role": {
+                  "const": "assertion"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$",
+                  "minLength": 64,
+                  "maxLength": 64
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role",
+                "sha256"
+              ],
+              "properties": {
+                "role": {
+                  "const": "schema"
+                },
+                "sha256": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}$",
+                  "minLength": 64,
+                  "maxLength": 64
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "claim_id",
+        "assertion_sha256",
+        "schema_sha256",
+        "backend",
+        "status",
+        "counts",
+        "counterexample",
+        "formal_assertion_established",
+        "claim_outcome",
+        "truth_established",
+        "producer_authenticated",
+        "canonical_promotion_authorized"
+      ],
+      "properties": {
+        "format": {
+          "const": "AXIOM-FINITE-RESULT/0.1"
+        },
+        "claim_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+        },
+        "assertion_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "schema_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "backend": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version",
+            "producer_version"
+          ],
+          "properties": {
+            "name": {
+              "const": "AXIOM finite integer enumeration"
+            },
+            "version": {
+              "const": "0.1"
+            },
+            "producer_version": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "status": {
+          "enum": [
+            "ACCEPTED",
+            "REJECTED",
+            "INCONCLUSIVE"
+          ]
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "domain",
+            "applicable",
+            "satisfying",
+            "violating"
+          ],
+          "properties": {
+            "domain": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "applicable": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "satisfying": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            },
+            "violating": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          }
+        },
+        "counterexample": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "assignment",
+                "assumption_lhs",
+                "conclusion_lhs"
+              ],
+              "properties": {
+                "assignment": {
+                  "type": "object",
+                  "minProperties": 1,
+                  "maxProperties": 8,
+                  "propertyNames": {
+                    "pattern": "^[A-Za-z][A-Za-z0-9_]*$",
+                    "maxLength": 32
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": -1000000000,
+                    "maximum": 1000000000
+                  }
+                },
+                "assumption_lhs": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "type": "integer",
+                    "minimum": -8000000000000000000,
+                    "maximum": 8000000000000000000
+                  }
+                },
+                "conclusion_lhs": {
+                  "type": "integer",
+                  "minimum": -8000000000000000000,
+                  "maximum": 8000000000000000000
+                }
+              }
+            }
+          ]
+        },
+        "formal_assertion_established": {
+          "type": "boolean"
+        },
+        "claim_outcome": {
+          "type": "null"
+        },
+        "truth_established": {
+          "const": false
+        },
+        "producer_authenticated": {
+          "const": false
+        },
+        "canonical_promotion_authorized": {
+          "const": false
+        }
+      }
+    },
+    "claim_outcome": {
+      "type": "null"
+    },
+    "proofs_executed": {
+      "const": false
+    },
+    "truth_established": {
+      "const": false
+    },
+    "producer_authenticated": {
+      "const": false
+    },
+    "canonical_promotion_authorized": {
+      "const": false
+    }
+  }
+}

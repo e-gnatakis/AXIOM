@@ -31,4 +31,4 @@ jobs:
       - name: Verify packaged schema in built wheel
         run: |
           python -m pip install --no-deps --target /tmp/axiom-wheel dist/*.whl
-          PYTHONPATH=/tmp/axiom-wheel python -c "from axiom.validate import SCHEMA_PATH; from axiom.verification_plan import PLAN_SCHEMA; from axiom.finite_check import FINITE_SCHEMA; assert SCHEMA_PATH.is_file() and PLAN_SCHEMA.is_file() and FINITE_SCHEMA.is_file(); print(SCHEMA_PATH, PLAN_SCHEMA, FINITE_SCHEMA)"
+          PYTHONPATH=/tmp/axiom-wheel python -c "from axiom.validate import SCHEMA_PATH; from axiom.verification_plan import PLAN_SCHEMA, PLAN_SCHEMA_02; from axiom.local_check import FINITE_RESULT_SCHEMA; from axiom.finite_check import FINITE_SCHEMA; assert SCHEMA_PATH.is_file() and PLAN_SCHEMA.is_file() and FINITE_SCHEMA.is_file() and PLAN_SCHEMA_02.is_file() and FINITE_RESULT_SCHEMA.is_file(); print(SCHEMA_PATH, PLAN_SCHEMA, FINITE_SCHEMA, PLAN_SCHEMA_02, FINITE_RESULT_SCHEMA)"

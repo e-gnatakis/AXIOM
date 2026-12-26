@@ -127,6 +127,9 @@ in one versioned JSON manifest and pin the manifest independently. A real
 three-step example checks bundle integrity, replays a rejected exact comparison
 and executes an integer SMT formula. Each result retains its own meaning; an
 overall successful execution is not a claim-level truth judgement.
+The [0.2 mixed-plan example](docs/CHECK_PLAN_0.2.md) also executes all three
+finite assertion outcomes under independently pinned schema, claim and input
+identity; older 0.1 plans and envelopes remain unchanged.
 
 ### Verify a bounded typed mathematical assertion
 
@@ -140,7 +143,7 @@ domains or treats an empty applicable domain as accepted.
 
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
-| Finite integer assertion | `axiom-finite-check` | Exact bounded exhaustive check and counterexample with saved-report replay |
+| Finite integer assertion | `axiom-finite-check`, `axiom-check check-finite` | Exact bounded exhaustive check and counterexample with saved-report replay |
 | Local multi-check plan | `axiom-plan` | Ordered, independently pinned local checks with full saved-report replay; no arbitrary commands |
 | Claim validator | `axiom-validate` | Structure, references and evidence integrity; no theorem execution |
 | Exact pairs | `axiom-exact-pairs run`, `recheck` | Exact keyed-byte comparison, Common Verification Record (CVR), independently recomputed report |
