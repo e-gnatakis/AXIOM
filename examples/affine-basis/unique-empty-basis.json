@@ -1,0 +1,1 @@
+{"claim_id":"unique-empty-basis","field":"Q","format":"AXIOM-AFFINE-SOLUTION-BASIS/0.1","matrix":[[{"den":1,"num":0},{"den":2,"num":1}],[{"den":3,"num":2},{"den":1,"num":-1}],[{"den":1,"num":1},{"den":1,"num":1}]],"nullspace_basis":[[],[]],"particular":[{"den":2,"num":3},{"den":1,"num":-2}],"rhs":[{"den":1,"num":-1},{"den":1,"num":3},{"den":2,"num":-1}]}
