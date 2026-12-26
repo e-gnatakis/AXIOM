@@ -1,0 +1,227 @@
+{
+  "format": "AXIOM-CHECK-PLAN/0.6",
+  "plan_id": "dependency-plan-example",
+  "steps": [
+    {
+      "id": "bundle",
+      "method": "validate-bundle",
+      "bundle": "minimal",
+      "manifest_sha256": "66dea0d4e7bace5bcd3b332c8f811c4f0bd3e925e9b8fef6c2e8e4a2e8930b07",
+      "schema_sha256": "8d262ab5ec6a1d518a745b5cb1d8b5f92cb4debf12cdcd69d33052631da88c37",
+      "expected_bundle_id": "axiom-minimal-example-001",
+      "requires": []
+    },
+    {
+      "id": "comparison",
+      "method": "replay-exact",
+      "artifacts": {
+        "reference": {
+          "path": "exact-pairs/reference.json",
+          "sha256": "fcc097630f0a13bd21bc5d6c4c6fe793e51926fc1010485eee59ce30515e8f88"
+        },
+        "candidate": {
+          "path": "exact-pairs/candidate.json",
+          "sha256": "1cd556e1466bbc2c8b4283f917449a96e1f19cd8677c1a047ac34f16da66fa3b"
+        },
+        "statement": {
+          "path": "exact-pairs/statement.txt",
+          "sha256": "9a35cacd24f465b37a819b08e50afc3c7ff22959a9162d9660cb3fbb2bcbaa5c"
+        },
+        "expected_keys": {
+          "path": "exact-pairs/expected-keys.json",
+          "sha256": "3cec87c9dcf562921e5fe4c6dd73a6e977666d58593771546c8b1e7216a3639e"
+        },
+        "record": {
+          "path": "check-plan/archived-rejection/record.json",
+          "sha256": "655c802a3422f4ed1cf727835b9682463db958cdbd48691bf619bd5a34339b33"
+        },
+        "report": {
+          "path": "check-plan/archived-rejection/report.json",
+          "sha256": "bf2e314cc517bf3dd3a4ce92b8bd3538d79bd646c55a1a20e49634bbf620936c"
+        }
+      },
+      "claim_id": "exact-fixture",
+      "claim_kind": "axiom_claim",
+      "expected_count": 2,
+      "expected_status": "REJECTED",
+      "requires": [
+        {
+          "step_id": "rational-accepted",
+          "required_status": "ACCEPTED"
+        }
+      ]
+    },
+    {
+      "id": "archive-rejected",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "finite-assertion/rejected.json",
+        "sha256": "37a70604070857aa110e83bf8a3792d35538502f3df9df55fc656d210f0befb7"
+      },
+      "record": {
+        "path": "check-plan/finite-cvr/rejected/record.json",
+        "sha256": "c761f3ed248068aaf357017d7bc53bae69e5453be011d2da7ea3806a7c6481d3"
+      },
+      "report": {
+        "path": "check-plan/finite-cvr/rejected/report.json",
+        "sha256": "915fb4fe0e8c47f459a0edcb089099b3c8e8384d51ed76826bdf15128a7ff8bf"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "integer-double-positive",
+      "claim_kind": "axiom_claim",
+      "expected_status": "REJECTED",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f",
+      "requires": [
+        {
+          "step_id": "bundle",
+          "required_status": "VALIDATED"
+        }
+      ]
+    },
+    {
+      "id": "rational-accepted",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "rational-assertion/accepted.json",
+        "sha256": "26d4c788f1e83c56060ddd61d8f5d04386774e52cab84378b457b928ca25a87e"
+      },
+      "record": {
+        "path": "check-plan/rational-cvr/accepted/record.json",
+        "sha256": "80e05dc7442b1e12c64220208d1571f17136b51a675f2ca59a1496536ffeb743"
+      },
+      "report": {
+        "path": "check-plan/rational-cvr/accepted/report.json",
+        "sha256": "b7dbab8bb7a6904e82ef2b1baef84fccf0fdd8ac2e37a5a32b78c056e331bf72"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "mean-grid-nonstrict-bound",
+      "claim_kind": "axiom_claim",
+      "expected_status": "ACCEPTED",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56",
+      "requires": [
+        {
+          "step_id": "archive-rejected",
+          "required_status": "ACCEPTED"
+        }
+      ]
+    },
+    {
+      "id": "rational-inconclusive",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "rational-assertion/inconclusive.json",
+        "sha256": "317849f070a7c47a7c10407e77595ebe765d9dde03129603d50d9e6064c993c1"
+      },
+      "record": {
+        "path": "check-plan/rational-cvr/inconclusive/record.json",
+        "sha256": "ce54616b560accd7c6ef055a5ed5f760f08daaacf13243f5741b729350d220f7"
+      },
+      "report": {
+        "path": "check-plan/rational-cvr/inconclusive/report.json",
+        "sha256": "5d98535f24bd6912b97da46f67024ef8ca6737e1b818891ccf4c3e5d0750d1ec"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "mean-grid-impossible-selection",
+      "claim_kind": "axiom_claim",
+      "expected_status": "INCONCLUSIVE",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56",
+      "requires": [
+        {
+          "step_id": "bundle",
+          "required_status": "VALIDATED"
+        }
+      ]
+    },
+    {
+      "id": "polynomial-accepted",
+      "method": "replay-polynomial-record",
+      "artifact": {
+        "path": "polynomial-assertion/accepted.json",
+        "sha256": "465a7ca660950779492131a79fc53f3d6d8c868b62b64e0bcbad9a2079079150"
+      },
+      "record": {
+        "path": "check-plan/polynomial-cvr/accepted/record.json",
+        "sha256": "b56ff719fb106b5a5d75240c856294ccc2c9737f80a14998d38ad3a2095f681c"
+      },
+      "report": {
+        "path": "check-plan/polynomial-cvr/accepted/report.json",
+        "sha256": "ea3d40a577b5b56b57c7babc091b1ab8069d449abbd05e81eb4537dc11d70d68"
+      },
+      "schema_sha256": "7bc9a67fd283e2960f5514c23ec28e0a3f507b061a9f5963ddbf7c0be29a827a",
+      "result_schema_sha256": "c93a4faa6cc176ece70b45c2ddfc817c9f0c1899897cc5348aa5ec6e3042c7f4",
+      "claim_id": "rectangle-grid-area-nonstrict",
+      "claim_kind": "axiom_claim",
+      "expected_status": "ACCEPTED",
+      "source_commit": "aa175733584eb095d44cf354085ca3a494f4b5c7",
+      "requires": [
+        {
+          "step_id": "bundle",
+          "required_status": "VALIDATED"
+        }
+      ]
+    },
+    {
+      "id": "polynomial-rejected",
+      "method": "replay-polynomial-record",
+      "artifact": {
+        "path": "polynomial-assertion/rejected.json",
+        "sha256": "50c12b0fa0c81942fc110f7fef6fd52425d24d401c3ca5541ad6cae9424adbad"
+      },
+      "record": {
+        "path": "check-plan/polynomial-cvr/rejected/record.json",
+        "sha256": "4b409f6c0ab0d3188eceead118148e0b8a463c0500dc157adce7a96ece8c7c85"
+      },
+      "report": {
+        "path": "check-plan/polynomial-cvr/rejected/report.json",
+        "sha256": "fdbcf5503d6897b491e90f024f1ef37a519a943d74d40cc39c033fed98726939"
+      },
+      "schema_sha256": "7bc9a67fd283e2960f5514c23ec28e0a3f507b061a9f5963ddbf7c0be29a827a",
+      "result_schema_sha256": "c93a4faa6cc176ece70b45c2ddfc817c9f0c1899897cc5348aa5ec6e3042c7f4",
+      "claim_id": "rectangle-grid-area-strict",
+      "claim_kind": "axiom_claim",
+      "expected_status": "REJECTED",
+      "source_commit": "aa175733584eb095d44cf354085ca3a494f4b5c7",
+      "requires": [
+        {
+          "step_id": "archive-rejected",
+          "required_status": "REJECTED"
+        },
+        {
+          "step_id": "polynomial-accepted",
+          "required_status": "ACCEPTED"
+        }
+      ]
+    },
+    {
+      "id": "polynomial-inconclusive",
+      "method": "replay-polynomial-record",
+      "artifact": {
+        "path": "polynomial-assertion/inconclusive.json",
+        "sha256": "7cf7bd9ffc359f2ff29a6ab581b890cac5b70b2b67156f41c6f9e1d0f32b62ca"
+      },
+      "record": {
+        "path": "check-plan/polynomial-cvr/inconclusive/record.json",
+        "sha256": "a7b48de65e48e76b683ce0c5e8cc64d219523f98003e425ccc7cb349a081261e"
+      },
+      "report": {
+        "path": "check-plan/polynomial-cvr/inconclusive/report.json",
+        "sha256": "bcc52841c0805aebcf00928aad647251dbafa73cf582165522e9c070c054e554"
+      },
+      "schema_sha256": "7bc9a67fd283e2960f5514c23ec28e0a3f507b061a9f5963ddbf7c0be29a827a",
+      "result_schema_sha256": "c93a4faa6cc176ece70b45c2ddfc817c9f0c1899897cc5348aa5ec6e3042c7f4",
+      "claim_id": "rectangle-grid-impossible",
+      "claim_kind": "axiom_claim",
+      "expected_status": "INCONCLUSIVE",
+      "source_commit": "aa175733584eb095d44cf354085ca3a494f4b5c7",
+      "requires": [
+        {
+          "step_id": "rational-inconclusive",
+          "required_status": "ACCEPTED"
+        }
+      ]
+    }
+  ]
+}

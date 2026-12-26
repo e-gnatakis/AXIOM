@@ -33,6 +33,9 @@ PLAN_SCHEMA_04 = SCHEMA_PATH.with_name("check-plan-0.4.schema.json")
 PLAN_FORMAT_05 = "AXIOM-CHECK-PLAN/0.5"
 RESULT_FORMAT_05 = "AXIOM-CHECK-PLAN-RESULT/0.5"
 PLAN_SCHEMA_05 = SCHEMA_PATH.with_name("check-plan-0.5.schema.json")
+PLAN_FORMAT_06 = "AXIOM-CHECK-PLAN/0.6"
+RESULT_FORMAT_06 = "AXIOM-CHECK-PLAN-RESULT/0.6"
+PLAN_SCHEMA_06 = SCHEMA_PATH.with_name("check-plan-0.6.schema.json")
 MAX_PLAN_BYTES = 256 * 1024
 
 
@@ -83,6 +86,8 @@ def load_plan(path, expected_sha):
             schema_path = PLAN_SCHEMA_04
         elif plan.get("format") == PLAN_FORMAT_05:
             schema_path = PLAN_SCHEMA_05
+        elif plan.get("format") == PLAN_FORMAT_06:
+            schema_path = PLAN_SCHEMA_06
     schema = load_json(schema_path.read_bytes())
     Draft202012Validator(schema).validate(plan)
     ids = set()
@@ -100,6 +105,56 @@ def load_plan(path, expected_sha):
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", plan["plan_id"]):
         raise ValueError("invalid plan identifier")
     return plan
+
+
+# Status means a verified method outcome, not the archive transport status.
+OUTCOMES = {
+    "validate-bundle": {"VALIDATED"},
+    "replay-exact": {"ACCEPTED", "REJECTED"},
+    "check-smt2": {"SAT", "UNSAT"},
+    "check-finite": {"ACCEPTED", "REJECTED", "INCONCLUSIVE"},
+    "replay-finite-record": {"ACCEPTED", "REJECTED", "INCONCLUSIVE"},
+    "replay-rational-record": {"ACCEPTED", "REJECTED", "INCONCLUSIVE"},
+    "replay-polynomial-record": {"ACCEPTED", "REJECTED", "INCONCLUSIVE"},
+}
+
+
+def dependency_order(steps):
+    """Validate all edges and sort with declaration order as the ready-node tie break."""
+    by_id = {step["id"]: step for step in steps}
+    dependencies = {}
+    for step in steps:
+        seen = set()
+        for req in step["requires"]:
+            predecessor = req["step_id"]
+            if predecessor not in by_id:
+                raise ValueError(f"step {step['id']} requires unknown step {predecessor}")
+            if predecessor in seen:
+                raise ValueError(f"step {step['id']} repeats prerequisite {predecessor}")
+            if req["required_status"] not in OUTCOMES[by_id[predecessor]["method"]]:
+                raise ValueError(f"step {step['id']} requires incompatible status from {predecessor}")
+            seen.add(predecessor)
+        dependencies[step["id"]] = seen
+    completed = set()
+    order = []
+    while len(order) < len(steps):
+        ready = next((step for step in steps if step["id"] not in completed
+                      and dependencies[step["id"]] <= completed), None)
+        if ready is None:
+            raise ValueError("dependency cycle in plan")
+        order.append(ready)
+        completed.add(ready["id"])
+    return order
+
+
+def decision_status(method, result):
+    if method.startswith("replay-"):
+        status = result["result"]["recorded_status"]
+    else:
+        status = result["status"]
+    if status not in OUTCOMES[method]:
+        raise ValueError("unexpected method outcome")
+    return status
 
 
 def prepare_step(step, root):
@@ -193,15 +248,30 @@ def run_plan(path, root, expected_sha, compare_report=None):
     root = root.resolve(strict=True)
     plan = load_plan(path, expected_sha)
     # Check every path and pin before executing an SMT worker or any other method.
+    dependent = plan["format"] == PLAN_FORMAT_06
+    steps = dependency_order(plan["steps"]) if dependent else plan["steps"]
     prepared = []
-    for step in plan["steps"]:
+    for step in steps:
         try:
             prepared.append(prepare_step(step, root))
         except (ValueError, OSError) as exc:
             raise ValueError(f"step {step['id']} preflight: {exc}") from exc
     entries = []
-    for step, (arg, pins) in zip(plan["steps"], prepared):
+    outcomes = {}
+    for step, (arg, pins) in zip(steps, prepared):
         method = step["method"]
+        if dependent:
+            blockers = [
+                {**req, "observed_status": outcomes[req["step_id"]]}
+                for req in step["requires"]
+                if outcomes[req["step_id"]] != req["required_status"]
+            ]
+            if blockers:
+                outcomes[step["id"]] = "NOT_RUN"
+                entries.append({"id": step["id"], "state": "NOT_RUN",
+                                "decision_status": "NOT_RUN", "requires": step["requires"],
+                                "blocked_by": blockers, "envelope": None})
+                continue
         try:
             if method == "validate-bundle":
                 result = check_bundle(arg, pins)
@@ -226,13 +296,21 @@ def run_plan(path, root, expected_sha, compare_report=None):
             else:
                 raise ValueError("unsupported explicit method")
             validate_result_envelope(result)
+            if dependent:
+                outcome = decision_status(method, result)
             if provenance_hashes(result) != pins:
                 raise ValueError("recomputed provenance differs from reviewed plan")
         except (ValueError, OSError, TypeError, KeyError, ValidationError, BundleValidationError, RecursionError) as exc:
             raise ValueError(f"step {step['id']} failed: {exc}") from exc
-        entries.append({"id": step["id"], "envelope": result})
+        if dependent:
+            outcomes[step["id"]] = outcome
+            entries.append({"id": step["id"], "state": "EXECUTED",
+                            "decision_status": outcome, "requires": step["requires"],
+                            "blocked_by": [], "envelope": result})
+        else:
+            entries.append({"id": step["id"], "envelope": result})
     report = {
-        "format": {PLAN_FORMAT_02: RESULT_FORMAT_02, PLAN_FORMAT_03: RESULT_FORMAT_03, PLAN_FORMAT_04: RESULT_FORMAT_04, PLAN_FORMAT_05: RESULT_FORMAT_05}.get(plan["format"], RESULT_FORMAT),
+        "format": {PLAN_FORMAT_02: RESULT_FORMAT_02, PLAN_FORMAT_03: RESULT_FORMAT_03, PLAN_FORMAT_04: RESULT_FORMAT_04, PLAN_FORMAT_05: RESULT_FORMAT_05, PLAN_FORMAT_06: RESULT_FORMAT_06}.get(plan["format"], RESULT_FORMAT),
         "plan_id": plan["plan_id"],
         "plan_sha256": expected_sha,
         "status": "ALL_EXPECTATIONS_MET",
@@ -242,6 +320,10 @@ def run_plan(path, root, expected_sha, compare_report=None):
         "producer_authenticated": False,
         "canonical_promotion_authorized": False,
     }
+    if dependent:
+        skipped = sum(value == "NOT_RUN" for value in outcomes.values())
+        report["status"] = "COMPLETED_WITH_NOT_RUN" if skipped else "ALL_EXPECTATIONS_MET"
+        report["counts"] = {"executed": len(entries) - skipped, "not_run": skipped}
     # The pretty-printed CLI output must fit its own bounded report reader.
     if len(serialized(report).encode("utf-8")) + 1 > MAX_FILE_BYTES:
         raise ValueError("plan report exceeds local file size limit")
@@ -272,7 +354,7 @@ def main(argv=None):
     except (OSError, ValueError, TypeError, KeyError, BundleValidationError, RecursionError) as exc:
         parser.error(f"plan failed: {exc}")
     print(output)
-    return 0
+    return 1 if report["status"] == "COMPLETED_WITH_NOT_RUN" else 0
 
 
 if __name__ == "__main__":
