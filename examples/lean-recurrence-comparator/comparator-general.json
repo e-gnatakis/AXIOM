@@ -1,0 +1,14 @@
+{
+  "challenge_module": "GeneralChallenge",
+  "solution_module": "GeneralSolution",
+  "theorem_names": [
+    "RecurrenceTransfer.secondary_step",
+    "RecurrenceTransfer.arbitrary_initial_transfer",
+    "RecurrenceTransfer.divisibility_witness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
