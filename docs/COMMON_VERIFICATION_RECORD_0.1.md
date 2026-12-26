@@ -124,6 +124,16 @@ to check the declared revision against that expectation. Omit the option for
 records with no declared revision. Supply `--report-sha256` from a separately
 trusted manifest to pin the original report bytes.
 
+Both `--expected-project-manifest-sha256` and `--expected-config-sha256` may
+be supplied together from an independently reviewed pair (the same pin
+vocabulary as comparator execution). Recheck reconstructs the local manifest
+and validates both against the archive. Success adds
+`external_input_pins_checked: true` and the exact `external_input_pins` object;
+without the pair, legacy output is unchanged. This measures offline archive
+and input consistency, not proof execution, evidence of execution-time preflight,
+or producer identity. The paired inputs do not pin the raw report itself;
+separately use `--report-sha256` when known.
+
 When a separate data pipeline generates the theorem, pass
 `--reconstructed-challenge /path/to/generated.lean`. AXIOM compares the
 bytes with the challenge module selected by the checked comparator
