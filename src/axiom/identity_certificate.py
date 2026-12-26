@@ -6,7 +6,7 @@ import sys
 
 from jsonschema import Draft202012Validator, ValidationError
 
-from axiom.exact import encoded
+from axiom.exact import digest, encoded
 from axiom.exact_cli import load_json
 from axiom.plan_receipt import pinned_bytes
 from axiom.polynomial_identity import (
@@ -197,6 +197,10 @@ def check_certificate_shape(cert,schema):
 
 def independent_verify(raw,source_schema,cert,cert_schema,assertion_pin,source_schema_pin,cert_schema_pin):
     """Re-establish exact algebraic evidence without the producer normalizer."""
+    require(len(raw)<=MAX_INPUT and len(source_schema)<=MAX_INPUT and len(cert_schema)<=MAX_INPUT,
+            "independent verifier input exceeds byte limit")
+    require(digest(raw)==assertion_pin and digest(source_schema)==source_schema_pin
+            and digest(cert_schema)==cert_schema_pin,"independent verifier raw input/schema digest mismatch")
     document=load_json(raw)
     names=validate_ast(document,load_json(source_schema))
     check_certificate_shape(cert,cert_schema)

@@ -98,6 +98,9 @@ class CertificateTests(unittest.TestCase):
              patch("axiom.polynomial_identity.normalize",side_effect=AssertionError("normalizer called")):
             status,_=independent_verify(raw,schema,cert,cert_schema,pin(source),pin(IDENTITY_SCHEMA),pin(CERT_SCHEMA))
         self.assertEqual(status,"ACCEPTED")
+        for pins in (("0"*64,pin(IDENTITY_SCHEMA),pin(CERT_SCHEMA)),(pin(source),"0"*64,pin(CERT_SCHEMA)),(pin(source),pin(IDENTITY_SCHEMA),"0"*64)):
+            with self.assertRaisesRegex(ValueError,"raw input/schema digest"):
+                independent_verify(raw,schema,cert,cert_schema,*pins)
         resource=ROOT/"examples/polynomial-identity/resource.json"
         forged=copy.deepcopy(cert);forged.update(claim_id="resource",assertion_sha256=pin(resource))
         self.cert.write_bytes(encoded(forged)+b"\n")
