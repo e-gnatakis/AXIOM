@@ -1,0 +1,385 @@
+{
+  "canonical_promotion_authorized": false,
+  "distance_squared": [
+    [
+      0,
+      3,
+      18,
+      3,
+      18
+    ],
+    [
+      3,
+      0,
+      18,
+      3,
+      31
+    ],
+    [
+      18,
+      18,
+      0,
+      8,
+      18
+    ],
+    [
+      3,
+      3,
+      8,
+      0,
+      18
+    ],
+    [
+      18,
+      31,
+      18,
+      18,
+      0
+    ]
+  ],
+  "enumerated_pairs": 225,
+  "failed_initial_min2_witness_q": 3,
+  "frame_images": [
+    [
+      [
+        9,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        9
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        0
+      ],
+      [
+        9,
+        0
+      ]
+    ],
+    [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        9
+      ]
+    ]
+  ],
+  "frame_representatives": [
+    [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      [
+        -1,
+        0
+      ]
+    ],
+    [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    [
+      [
+        1,
+        1
+      ],
+      [
+        -3,
+        0
+      ]
+    ],
+    [
+      [
+        2,
+        -1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    [
+      [
+        3,
+        0
+      ],
+      [
+        -2,
+        1
+      ]
+    ]
+  ],
+  "full_atg_verified": false,
+  "gram2": [
+    [
+      6,
+      3,
+      3,
+      -10
+    ],
+    [
+      3,
+      36,
+      13,
+      18
+    ],
+    [
+      3,
+      13,
+      6,
+      3
+    ],
+    [
+      -10,
+      18,
+      3,
+      36
+    ]
+  ],
+  "leading_principal_minors": [
+    6,
+    207,
+    138,
+    529
+  ],
+  "min_nonzero_squared_norm": 3,
+  "native": [
+    {
+      "assertion_sha256": "cc32db347a34125f061c870b98261c9946127238241584bbf3852418fe3aed0f",
+      "evidence_schema_sha256": "e28cbd4dd75b70a7fc5a03b49e0ab39a12310784f899469b24a8d7fce9f168f3",
+      "evidence_sha256": "918fded8693c684ffc031356512bf00492569ce697bca52bf581304560ab4a23",
+      "label": "n0-real-gram-rank4",
+      "minor": {
+        "den": 1,
+        "num": 529
+      },
+      "missing_status": "INCONCLUSIVE",
+      "report_sha256": "ccb69fb999bd30fd9d4e714672b1cd218bb67b8d81aba5b3839ea22e6ab0af59",
+      "schema_sha256": "0bf32813fa82374ac7287b86586f44a2e911f01bb4f1b566bf54162d46f21088",
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "8294cf37fb71c728d64169c963891c6f0a3014fdff2c631c2e752c736d7afe26",
+      "verified_rank": 4
+    },
+    {
+      "assertion_sha256": "62fb1d6b8b5edda2033ba2bddbf635a7ba8836a86ae39ae92d86a188816ab4da",
+      "evidence_schema_sha256": "e28cbd4dd75b70a7fc5a03b49e0ab39a12310784f899469b24a8d7fce9f168f3",
+      "evidence_sha256": "f9adc6803f9aabf1c0983b673424cd9778040e25b7ef6b20056ad6dfc12e0c55",
+      "label": "n0-false-rank2",
+      "minor": {
+        "den": 1,
+        "num": 529
+      },
+      "missing_status": "INCONCLUSIVE",
+      "report_sha256": "d8236c201ca34df9a34127a897790542a7081e2e3ed7080d2af76b7f45d10abb",
+      "schema_sha256": "0bf32813fa82374ac7287b86586f44a2e911f01bb4f1b566bf54162d46f21088",
+      "status": "REJECTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "9cf39764def51daf124a2dab22991c40f752cc95d8f63c928ee0704ba3abb587",
+      "verified_rank": 4
+    },
+    {
+      "assertion_sha256": "500b085d5166e88de984a12a8c69f37aacae1dc588af8620eafe2e192592c17c",
+      "evidence_schema_sha256": "e28cbd4dd75b70a7fc5a03b49e0ab39a12310784f899469b24a8d7fce9f168f3",
+      "evidence_sha256": "c2f380dca61b11d544c582e6ba1aacef29e92689da358b32aee61c9bded7cfda",
+      "label": "n0-planar-restriction",
+      "minor": {
+        "den": 1,
+        "num": 207
+      },
+      "missing_status": "INCONCLUSIVE",
+      "report_sha256": "1056a8fc501ea875241596e658470fc5c0fba98015347c7101621380cf0a321e",
+      "schema_sha256": "0bf32813fa82374ac7287b86586f44a2e911f01bb4f1b566bf54162d46f21088",
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "0282f38390ae5393df7c5ba821dfcc8d96c142a5464df5f1fc9ef03c777c47bb",
+      "verified_rank": 2
+    },
+    {
+      "assertion_sha256": "9be15e8c1da92a7edd322c4db9169f2b0658e7e59e6cc06ed417a4f3ac176a8e",
+      "evidence_schema_sha256": "e28cbd4dd75b70a7fc5a03b49e0ab39a12310784f899469b24a8d7fce9f168f3",
+      "evidence_sha256": "8fe2c2f3d7cc29ba3b8261dec39a07cf42eb45484356aea061312ca785fc0042",
+      "label": "split-rank2-hermitian-real-rank4",
+      "minor": {
+        "den": 1,
+        "num": 529
+      },
+      "missing_status": "INCONCLUSIVE",
+      "report_sha256": "b9792afe16592df60212e942e6f5f1054db20a4863492cab2a700ac3502683fc",
+      "schema_sha256": "0bf32813fa82374ac7287b86586f44a2e911f01bb4f1b566bf54162d46f21088",
+      "status": "ACCEPTED",
+      "tampered_reason": "factorization_differs_from_matrix",
+      "tampered_status": "INCONCLUSIVE",
+      "verification_report_sha256": "162473721e2dc3bf3423aff6057943a43630391f35ca68250c5d25bc4a10c399",
+      "verified_rank": 4
+    }
+  ],
+  "native_scope": "exact rational matrix rank only",
+  "nonzero_direction_determinants": [
+    [
+      -1,
+      0
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      -1,
+      -1
+    ],
+    [
+      -2,
+      1
+    ],
+    [
+      -3,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      -2,
+      1
+    ],
+    [
+      3,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      -3,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      -2,
+      1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      -1,
+      0
+    ]
+  ],
+  "physics_derived": false,
+  "rh_grh_verified": false,
+  "shell_count": 12,
+  "small_norm_elements": [
+    [
+      -3,
+      0
+    ],
+    [
+      -2,
+      0
+    ],
+    [
+      -2,
+      1
+    ],
+    [
+      -1,
+      -1
+    ],
+    [
+      -1,
+      0
+    ],
+    [
+      -1,
+      1
+    ],
+    [
+      0,
+      -1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ],
+    [
+      1,
+      -1
+    ],
+    [
+      1,
+      0
+    ],
+    [
+      1,
+      1
+    ],
+    [
+      2,
+      -1
+    ],
+    [
+      2,
+      0
+    ],
+    [
+      3,
+      0
+    ]
+  ],
+  "source_authenticated": false,
+  "source_bytes_rechecked": false,
+  "source_metadata_sha256": "740cd791a5fbafd7f95e2014064ecfef01b0239b9028029520f42b921327652a"
+}
