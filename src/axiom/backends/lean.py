@@ -26,6 +26,7 @@ from typing import Any
 PINNED_LEAN_TOOLCHAIN = "leanprover/lean4:v4.37.0"
 MAX_TIMEOUT_SECONDS = 86_400
 MAX_OUTPUT_BYTES = 16 * 1024 * 1024
+SHA256_PATTERN = re.compile(r"^[0-9a-f]{64}$")
 MODULE_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)*$")
 
 
@@ -98,15 +99,27 @@ def _module_file(root: Path, module: str) -> Path:
     return path
 
 
-def _load_comparator_config(root: Path, config_file: str) -> dict[str, Any]:
+def _canonical_config_path(config_file: str) -> PurePosixPath:
     relative = PurePosixPath(config_file)
-    if relative.is_absolute() or not relative.parts or any(part in {"", ".", ".."} for part in relative.parts):
-        raise LeanAdapterError("config_file must be a safe relative path inside the project")
+    if (relative.is_absolute() or not relative.parts
+            or relative.as_posix() != config_file
+            or "\\" in config_file
+            or any(part in {"", ".", "..", ".git", ".lake"} for part in relative.parts)):
+        raise LeanAdapterError("config_file must be a canonical safe relative path inside the project")
+    return relative
+
+
+def _load_comparator_config(root: Path, config_file: str, *, expected_sha256: str | None = None) -> dict[str, Any]:
+    relative = _canonical_config_path(config_file)
     path = root.joinpath(*relative.parts)
-    if path.is_symlink() or not path.is_file():
+    if (any(root.joinpath(*relative.parts[:i]).is_symlink()
+            for i in range(1, len(relative.parts) + 1)) or not path.is_file()):
         raise LeanAdapterError(f"comparator config is missing or unsafe: {config_file}")
     try:
-        config = _load_json(path.read_text(encoding="utf-8"))
+        raw = path.read_bytes()
+        if expected_sha256 is not None and hashlib.sha256(raw).hexdigest() != expected_sha256:
+            raise LeanAdapterError("comparator configuration changed during preflight")
+        config = _load_json(raw.decode("utf-8"))
     except (OSError, ValueError) as exc:
         raise LeanAdapterError(f"cannot read comparator config {config_file}: {exc}") from exc
     if not isinstance(config, dict):
@@ -130,13 +143,11 @@ def _load_comparator_config(root: Path, config_file: str) -> dict[str, Any]:
     return config
 
 
-def _preflight(
-    project_path: Path, config_file: str, lake_executable: str
-) -> tuple[Path, str, dict[str, Any], list[dict[str, Any]], str]:
-    if platform.system() != "Linux":
-        raise LeanAdapterError("Lean comparator v0.1 requires Linux for Lake's bubblewrap sandbox")
-    if hasattr(os, "geteuid") and os.geteuid() == 0:
-        raise LeanAdapterError("refusing to run Lean comparator as root or another privileged user")
+def _project_inputs(
+    project_path: Path, config_file: str, *, require_clean: bool
+) -> tuple[Path, dict[str, Any], list[dict[str, Any]], str]:
+    """Read project and selected config without calling Lake or any other executable."""
+    _canonical_config_path(config_file)
     if project_path.is_symlink():
         raise LeanAdapterError("Lean project root must not be a symlink")
     try:
@@ -145,7 +156,7 @@ def _preflight(
         raise LeanAdapterError(f"Lean project directory cannot be resolved: {exc}") from exc
     if not root.is_dir():
         raise LeanAdapterError("Lean project path must be a directory")
-    if (root / ".lake").exists() or (root / ".lake").is_symlink():
+    if require_clean and ((root / ".lake").exists() or (root / ".lake").is_symlink()):
         raise LeanAdapterError("Lake workspace must be clean: remove the existing .lake directory before verification")
     if not (root / "lean-toolchain").is_file() or (root / "lean-toolchain").is_symlink():
         raise LeanAdapterError("Lean project must contain a regular lean-toolchain file")
@@ -162,14 +173,59 @@ def _preflight(
         _load_json((root / "lake-manifest.json").read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise LeanAdapterError(f"lake-manifest.json is not valid JSON: {exc}") from exc
+    records = _source_manifest(root)
+    config_hash = next((entry["sha256"] for entry in records if entry["path"] == config_file), None)
+    if config_hash is None:
+        raise LeanAdapterError("selected comparator configuration is not covered by the source manifest")
+    config = _load_comparator_config(root, config_file, expected_sha256=config_hash)
+    return root, config, records, toolchain
+
+
+def _preflight(
+    project_path: Path, config_file: str, lake_executable: str
+) -> tuple[Path, str, dict[str, Any], list[dict[str, Any]], str]:
+    if platform.system() != "Linux":
+        raise LeanAdapterError("Lean comparator v0.1 requires Linux for Lake's bubblewrap sandbox")
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        raise LeanAdapterError("refusing to run Lean comparator as root or another privileged user")
+    root, config, records, toolchain = _project_inputs(project_path, config_file, require_clean=True)
     if shutil.which("bwrap") is None:
         raise LeanAdapterError("bubblewrap (bwrap) is required; the adapter never disables Lake's sandbox")
     lake_path = shutil.which(lake_executable)
     if lake_path is None:
         raise LeanAdapterError(f"Lake executable not found on PATH: {lake_executable}")
-    config = _load_comparator_config(root, config_file)
-    records = _source_manifest(root)
     return root, lake_path, config, records, toolchain
+
+
+def inspect_lean_project(project_path: Path | str, *, config_file: str = "comparator.json") -> dict[str, Any]:
+    """Measure inputs for review without executing a proof or checking environment availability."""
+    root, config, records, toolchain = _project_inputs(Path(project_path), config_file, require_clean=False)
+    hashes = {entry["path"]: entry["sha256"] for entry in records}
+    return {
+        "format": "AXIOM-LEAN-PROJECT-INSPECTION/0.1",
+        "status": "INSPECTED",
+        "project_source_manifest_sha256": _manifest_digest(records),
+        "project_source_manifest": records,
+        "comparator_config": {"path": config_file, "sha256": hashes[config_file],
+                              **{k: config[k] for k in ("challenge_module", "solution_module",
+                                                        "theorem_names", "permitted_axioms")}},
+        "toolchain": toolchain,
+        "workspace_clean": not ((root / ".lake").exists() or (root / ".lake").is_symlink()),
+        "proofs_executed": False,
+        "execution_environment_checked": False,
+        "independent_pins_checked": False,
+        "producer_authenticated": False,
+        "truth_established": False,
+        "scope": "Local source and configuration measurements only; review independently before supplying pins.",
+    }
+
+
+def _validate_input_pins(project_pin: str | None, config_pin: str | None) -> None:
+    if (project_pin is None) != (config_pin is None):
+        raise LeanAdapterError("expected project manifest and configuration SHA-256 pins must be supplied together")
+    for pin in (project_pin, config_pin):
+        if pin is not None and (not isinstance(pin, str) or not SHA256_PATTERN.fullmatch(pin)):
+            raise LeanAdapterError("expected SHA-256 pins must be 64 lowercase hexadecimal characters")
 
 
 def _read_output(handle: Any) -> tuple[str, bool]:
@@ -233,6 +289,8 @@ def verify_lean_project(
     config_file: str = "comparator.json",
     timeout_seconds: int = 3_600,
     lake_executable: str = "lake",
+    expected_project_manifest_sha256: str | None = None,
+    expected_config_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Run Lake comparator with paranoid external checkers inside its sandbox.
 
@@ -242,11 +300,17 @@ def verify_lean_project(
     """
     if not isinstance(timeout_seconds, int) or isinstance(timeout_seconds, bool) or not 1 <= timeout_seconds <= MAX_TIMEOUT_SECONDS:
         raise LeanAdapterError(f"timeout_seconds must be an integer from 1 to {MAX_TIMEOUT_SECONDS}")
+    _validate_input_pins(expected_project_manifest_sha256, expected_config_sha256)
     root, lake_path, config, before_manifest, toolchain = _preflight(
         Path(project_path), config_file, lake_executable
     )
     before_digest = _manifest_digest(before_manifest)
     source_hashes = {item["path"]: item["sha256"] for item in before_manifest}
+    if expected_project_manifest_sha256 is not None:
+        if before_digest != expected_project_manifest_sha256:
+            raise LeanAdapterError(f"project source manifest differs from expected SHA-256 (observed {before_digest})")
+        if source_hashes[config_file] != expected_config_sha256:
+            raise LeanAdapterError(f"selected comparator configuration differs from expected SHA-256 (observed {source_hashes[config_file]})")
     challenge_source_path = "/".join(config["challenge_module"].split(".")) + ".lean"
     solution_source_path = "/".join(config["solution_module"].split(".")) + ".lean"
     command = [lake_path, "comparator", "--paranoid", "--json"]
@@ -321,6 +385,11 @@ def verify_lean_project(
         "scope": "The named solution theorems are compared with the trusted challenge statements, checked against the declared permitted-axiom list, and replayed by Lean's kernel and the paranoid external checkers bundled with this toolchain.",
         "project_source_manifest_sha256": before_digest,
         "project_source_manifest": before_manifest,
+        **({"input_pins": {
+            "expected_project_manifest_sha256": expected_project_manifest_sha256,
+            "expected_config_sha256": expected_config_sha256,
+            "matched_before_execution": True,
+        }} if expected_project_manifest_sha256 is not None else {}),
         "toolchain": toolchain,
         "lake_executable_path": lake_path,
         "lake_manifest_sha256": source_hashes.get("lake-manifest.json"),
@@ -372,12 +441,27 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("project", type=Path, help="Lake project containing challenge, solution, and comparator config")
     parser.add_argument("--config", default="comparator.json", help="trusted comparator JSON config path within project")
     parser.add_argument("--timeout-seconds", type=int, default=3_600, help="wall-clock timeout (1–86400 seconds)")
+    parser.add_argument("--inspect", action="store_true", help="measure local inputs only; never execute Lake")
+    parser.add_argument("--expected-project-manifest-sha256", help="independently reviewed project manifest SHA-256")
+    parser.add_argument("--expected-config-sha256", help="independently reviewed active configuration SHA-256")
     args = parser.parse_args(argv)
+    if args.inspect:
+        if args.expected_project_manifest_sha256 is not None or args.expected_config_sha256 is not None:
+            parser.error("--inspect measures local inputs only; use paired expected pins in execution mode")
+        try:
+            print(json.dumps(inspect_lean_project(args.project, config_file=args.config), indent=2))
+        except (LeanAdapterError, OSError, ValueError) as exc:
+            print(json.dumps({"format": "AXIOM-LEAN-PROJECT-INSPECTION/0.1", "status": "ERROR",
+                              "proofs_executed": False, "error": str(exc)}, indent=2))
+            return 2
+        return 0
     try:
         report = verify_lean_project(
             args.project,
             config_file=args.config,
             timeout_seconds=args.timeout_seconds,
+            expected_project_manifest_sha256=args.expected_project_manifest_sha256,
+            expected_config_sha256=args.expected_config_sha256,
         )
     except (LeanAdapterError, OSError, ValueError) as exc:
         print(json.dumps({

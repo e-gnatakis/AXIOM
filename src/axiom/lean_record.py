@@ -55,6 +55,15 @@ def export_record(raw: bytes, project: Path, claim_id: str, *, source_commit=Non
              and hashes["lake-manifest.json"] == run["lake_manifest_sha256"]
              and (project / "lean-toolchain").read_text().strip() == PINNED_LEAN_TOOLCHAIN,
              "configuration digest or toolchain mismatch")
+    if "input_pins" in run:
+        pins = run["input_pins"]
+        _require(isinstance(pins, dict)
+                 and set(pins) == {"expected_project_manifest_sha256", "expected_config_sha256",
+                                   "matched_before_execution"}
+                 and pins["expected_project_manifest_sha256"] == run["project_source_manifest_sha256"]
+                 and pins["expected_config_sha256"] == config["sha256"]
+                 and pins["matched_before_execution"] is True,
+                 "input pin metadata conflicts with the recorded source and configuration")
     expected = _load_comparator_config(project, path)
     command = ["lake", "comparator", "--paranoid", "--json"]
     if path != "comparator.json":
