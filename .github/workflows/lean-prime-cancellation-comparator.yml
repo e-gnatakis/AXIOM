@@ -96,8 +96,8 @@ jobs:
           rm -rf examples/lean-prime-cancellation-comparator/.lake
           report="$RUNNER_TEMP/prime-product-rejected.json"
           status=0
-          axiom-lean-verify examples/lean-prime-cancellation-comparator --config comparator-bad.json --timeout-seconds 300 > "$report" || status=$?
+          axiom-lean-verify examples/lean-prime-cancellation-comparator --config comparator-product-bad.json --timeout-seconds 300 > "$report" || status=$?
           cat "$report"
           sha256sum "$report"
           test "$status" -eq 1
-          python -c "import json,sys; r=json.load(open(sys.argv[1])); s=r['comparator_report']['report']; assert r['status']=='REJECTED' and r['exit_code']==1 and r['claim_outcome'] is None and s['compare_statements']['judgement']=='success' and s['check_axioms']['judgement']=='failure'" "$report"
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); s=r['comparator_report']['report']; assert r['status']=='REJECTED' and r['exit_code']==1 and r['claim_outcome'] is None and s['compare_statements']['judgement']=='success' and s['check_axioms']['judgement']=='failure' and s['config']['theorem_names']==['PrimeCancellation.distinct_prime_product_dvd'] and s['config']['solution_module']=='ProductSolutionBad' and s['check_axioms']['output']['str']['string']==\"Illegal axiom detected: 'PrimeCancellation.unpermitted_distinct_prime_product_dvd'\"" "$report"
