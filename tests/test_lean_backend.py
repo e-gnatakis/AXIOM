@@ -1,4 +1,6 @@
 import json
+import contextlib
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +11,8 @@ from axiom.backends.lean import (
     comparator_status,
     LeanAdapterError,
     verify_lean_project,
+    inspect_lean_project,
+    main,
 )
 
 
@@ -270,6 +274,103 @@ class LeanAdapterTests(unittest.TestCase):
             result = verify_lean_project(self.root, config_file="comparator-bad.json")
         self.assertEqual(result["status"], "REJECTED")
         self.assertIn("--config=comparator-bad.json", popen.call_args.args[0])
+
+
+    def pins(self, config_file="comparator.json"):
+        inspection = inspect_lean_project(self.root, config_file=config_file)
+        return {
+            "expected_project_manifest_sha256": inspection["project_source_manifest_sha256"],
+            "expected_config_sha256": inspection["comparator_config"]["sha256"],
+        }
+
+    def test_paired_pins_pass_and_are_reported(self):
+        pins = self.pins()
+        with patch("axiom.backends.lean.subprocess.Popen",
+                   side_effect=self.fake_popen(self.report())) as popen:
+            result = verify_lean_project(self.root, **pins)
+        popen.assert_called_once()
+        self.assertEqual(result["status"], "ACCEPTED")
+        self.assertEqual(result["input_pins"], dict(pins, matched_before_execution=True))
+
+    def test_wrong_config_with_same_project_pin_never_runs(self):
+        config = json.loads((self.root / "comparator.json").read_bytes())
+        config["theorem_names"] = ["other"]
+        (self.root / "alternate.json").write_text(json.dumps(config))
+        pins = self.pins()
+        self.assertEqual(pins["expected_project_manifest_sha256"],
+                         self.pins("alternate.json")["expected_project_manifest_sha256"])
+        with patch("axiom.backends.lean.subprocess.Popen") as popen:
+            with self.assertRaisesRegex(LeanAdapterError, "configuration differs"):
+                verify_lean_project(self.root, config_file="alternate.json", **pins)
+        popen.assert_not_called()
+
+    def test_changed_source_with_valid_config_pin_never_runs(self):
+        pins = self.pins()
+        (self.root / "Solution.lean").write_text("theorem t : True := by trivial\n")
+        with patch("axiom.backends.lean.subprocess.Popen") as popen:
+            with self.assertRaisesRegex(LeanAdapterError, "manifest differs"):
+                verify_lean_project(self.root, **pins)
+        popen.assert_not_called()
+
+    def test_bad_or_unpaired_pins_never_run(self):
+        for pins in ({"expected_config_sha256": "0" * 64},
+                     {"expected_project_manifest_sha256": "0" * 64},
+                     {"expected_project_manifest_sha256": "0" * 64, "expected_config_sha256": "A" * 64},
+                     {"expected_project_manifest_sha256": "", "expected_config_sha256": "0" * 64},
+                     {"expected_project_manifest_sha256": True, "expected_config_sha256": "0" * 64}):
+            with self.subTest(pins=pins), patch("axiom.backends.lean.subprocess.Popen") as popen:
+                with self.assertRaises(LeanAdapterError):
+                    verify_lean_project(self.root, **pins)
+                popen.assert_not_called()
+
+    def test_alias_or_uncovered_config_fails_before_launch(self):
+        (self.root / "config").write_bytes((self.root / "comparator.json").read_bytes())
+        (self.root / ".git").mkdir()
+        (self.root / ".git" / "hidden.json").write_bytes((self.root / "comparator.json").read_bytes())
+        for config in ("./comparator.json", "../outside.json", "/tmp/other.json",
+                       "sub//comparator.json", ".git/hidden.json", "config"):
+            with self.subTest(config=config), patch("axiom.backends.lean.subprocess.Popen") as popen:
+                with self.assertRaises(LeanAdapterError):
+                    verify_lean_project(self.root, config_file=config)
+                with self.assertRaises(LeanAdapterError):
+                    inspect_lean_project(self.root, config_file=config)
+                popen.assert_not_called()
+
+    def test_symlink_config_fails_before_launch(self):
+        (self.root / "linked.json").symlink_to(self.root / "comparator.json")
+        with patch("axiom.backends.lean.subprocess.Popen") as popen:
+            with self.assertRaisesRegex(LeanAdapterError, "symlink"):
+                verify_lean_project(self.root, config_file="linked.json")
+            with self.assertRaisesRegex(LeanAdapterError, "symlink"):
+                inspect_lean_project(self.root, config_file="linked.json")
+        popen.assert_not_called()
+
+    def test_inspection_is_read_only_without_environment_dependencies(self):
+        (self.root / ".lake").mkdir()
+        with patch("axiom.backends.lean.subprocess.Popen") as popen, \
+                patch("axiom.backends.lean.shutil.which", return_value=None) as which:
+            report = inspect_lean_project(self.root)
+        popen.assert_not_called()
+        which.assert_not_called()
+        self.assertEqual(report["status"], "INSPECTED")
+        self.assertFalse(report["workspace_clean"])
+        for flag in ("proofs_executed", "execution_environment_checked", "independent_pins_checked",
+                     "producer_authenticated", "truth_established"):
+            self.assertIs(report[flag], False)
+        self.assertEqual(report["comparator_config"]["theorem_names"], ["t"])
+
+    def test_cli_inspection_and_pin_rejection_do_not_execute(self):
+        with patch("axiom.backends.lean.subprocess.Popen") as popen, contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main([str(self.root), "--inspect"]), 0)
+        popen.assert_not_called()
+        report = json.loads(out.getvalue())
+        self.assertFalse(report["proofs_executed"])
+        with patch("axiom.backends.lean.subprocess.Popen") as popen, contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(main([str(self.root), "--expected-project-manifest-sha256",
+                                   report["project_source_manifest_sha256"], "--expected-config-sha256", "0" * 64]), 2)
+        popen.assert_not_called()
+        self.assertEqual(json.loads(out.getvalue())["status"], "INCONCLUSIVE")
+        self.assertIn("configuration differs", json.loads(out.getvalue())["error"])
 
 
 if __name__ == "__main__":

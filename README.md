@@ -216,6 +216,7 @@ The [exact affine solution-basis checker](docs/AFFINE_BASIS_0.1.md) verifies a s
 | Exact pairs | `axiom-exact-pairs run`, `recheck` | Exact keyed-byte comparison, Common Verification Record (CVR), independently recomputed report |
 | Z3 SMT | `axiom-check check-smt2`, `axiom.backends.z3.solve_smt2` | `SAT`, `UNSAT`, or `UNKNOWN` for one encoded assertion context |
 | Lean comparator | `axiom-lean-verify` | `ACCEPTED`, `REJECTED`, or `INCONCLUSIVE` for the supplied challenge and solution under its policy |
+| Lean input inspection and pin preflight | `axiom-lean-verify --inspect`, paired `--expected-project-manifest-sha256` / `--expected-config-sha256` | [Read-only input measurements and independent pre-execution pin checks](docs/LEAN_ADAPTER_0.1.md#review-and-pin-the-selected-inputs-before-running), not proof or authentication |
 | Lean record exchange | `axiom-lean-export`, `axiom-lean-recheck` | Export a complete comparator execution and reconstruct the CVR from archived evidence |
 
 **Optional Z3:** install with `python -m pip install -e '.[z3]'`. A solver result concerns the submitted formula and assumptions, not an informal claim. The CLI bounds input size (1 MB), nesting, lexical tokens and solver time; its worker deadline also covers parsing and startup. The standalone in-process Python adapter bounds solver checking, not startup/parsing. Neither is an OS memory/security sandbox; use controlled local inputs. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).

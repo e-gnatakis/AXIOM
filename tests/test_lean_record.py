@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from lean_reports import report_for
-from axiom.backends.lean import verify_lean_project
+from axiom.backends.lean import inspect_lean_project, verify_lean_project
 from axiom.lean_record import export_record
 from axiom.lean_recheck import recheck
 
@@ -20,7 +20,7 @@ class LeanRecordTests(unittest.TestCase):
         shutil.copytree(Path(__file__).parents[1] / "examples/lean-comparator", self.root,
                         ignore=shutil.ignore_patterns(".lake"))
 
-    def run_adapter(self, judgement="accepted", code=0, config="comparator.json"):
+    def run_adapter(self, judgement="accepted", code=0, config="comparator.json", **pins):
         def launch(*args, stdout, **kwargs):
             settings = json.loads((self.root / config).read_bytes())
             data = report_for(settings, "check_axioms" if judgement == "failure" else None)
@@ -32,7 +32,7 @@ class LeanRecordTests(unittest.TestCase):
                 patch("axiom.backends.lean.os.geteuid", return_value=1000, create=True), \
                 patch("axiom.backends.lean.shutil.which", return_value="/mock/lake"), \
                 patch("axiom.backends.lean.subprocess.Popen", side_effect=launch):
-            return verify_lean_project(self.root, config_file=config)
+            return verify_lean_project(self.root, config_file=config, **pins)
 
     def evidence(self, run):
         report = json.dumps(run).encode()
@@ -55,6 +55,19 @@ class LeanRecordTests(unittest.TestCase):
                 self.assertTrue(result["consistent"] and result["external_report_digest_checked"])
                 for key in ("proofs_executed", "truth_established", "producer_authenticated"):
                     self.assertFalse(result[key])
+
+    def test_pinned_report_still_exports_and_rechecks_without_authentication(self):
+        inspection = inspect_lean_project(self.root)
+        run = self.run_adapter(expected_project_manifest_sha256=inspection["project_source_manifest_sha256"],
+                               expected_config_sha256=inspection["comparator_config"]["sha256"])
+        with patch("subprocess.Popen", side_effect=AssertionError):
+            evidence = self.evidence(run)
+            self.assertFalse(recheck(**evidence)["producer_authenticated"])
+        for change in ({"expected_config_sha256": "0" * 64}, {"matched_before_execution": 1},
+                       {"expected_project_manifest_sha256": "0" * 64}, {"extra": "unsupported"}):
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "input pin metadata"):
+                broken = dict(run, input_pins=dict(run["input_pins"], **change))
+                export_record(json.dumps(broken).encode(), self.root, "fixture")
 
     def test_exact_reconstructed_challenge_is_optional_and_additive(self):
         run = self.run_adapter()
