@@ -1,0 +1,51 @@
+{
+  "format": "AXIOM-BIVARIATE-NONNEGATIVITY/0.1",
+  "claim_id": "sum-squares",
+  "variables": [
+    "x",
+    "y"
+  ],
+  "box": [
+    {
+      "lower": {
+        "num": -1,
+        "den": 1
+      },
+      "upper": {
+        "num": 1,
+        "den": 1
+      }
+    },
+    {
+      "lower": {
+        "num": -1,
+        "den": 1
+      },
+      "upper": {
+        "num": 1,
+        "den": 1
+      }
+    }
+  ],
+  "polynomial": {
+    "op": "add",
+    "args": [
+      {
+        "op": "pow",
+        "base": {
+          "op": "var",
+          "name": "x"
+        },
+        "exponent": 2
+      },
+      {
+        "op": "pow",
+        "base": {
+          "op": "var",
+          "name": "y"
+        },
+        "exponent": 2
+      }
+    ]
+  }
+}
