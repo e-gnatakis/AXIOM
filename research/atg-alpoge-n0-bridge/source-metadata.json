@@ -1,0 +1,92 @@
+{
+  "source": {
+    "title": "An outline of the shortened proof of the Riemann Hypothesis",
+    "author": "Michael O. Rubinstein",
+    "version": "1.5.15",
+    "date": "2026-12-11",
+    "locator": "Appendix A.6, equation (A.27), pp. 56–57; source lines 1639–1643, 1672",
+    "url": "https://github.com/mrubinst/alpoge-claude-rh-explained/blob/012038c8a91a873fe0e3b610a8113ab2eba1e9e6/rh-outline.tex",
+    "git_blob": "c5640a3e204825afd013f87c9756063ccc0cbd35",
+    "role": "author's illustrative model, not formal theorem",
+    "rights": "Metadata and mathematical facts only; no source text redistributed."
+  },
+  "official_status": {
+    "announcement": "https://alpo.ge/remark.pdf",
+    "independent_receipt": "https://math.mit.edu/~drew/shortgrh/",
+    "scope": "Published third-party machine-check results; no local RH/GRH verification."
+  },
+  "base_commit": "42c5bb3ed5c2951b4b512cdc5416faf65612e0da",
+  "base_tree": "88093875ee9b232dd5ac7ff34dee054b648edf0d",
+  "failed_initial_hypothesis": {
+    "minimum": 2,
+    "reason": "real part of 1+omega is 3/2, not 2; q(1,-1)=3"
+  },
+  "claims": {
+    "H": [
+      [
+        3,
+        [
+          1,
+          1
+        ]
+      ],
+      [
+        [
+          2,
+          -1
+        ],
+        3
+      ]
+    ],
+    "omega_relation": "omega^2=omega-6",
+    "minimum": 3,
+    "frame_length": 3,
+    "frame_pairs": 6,
+    "frame_sum": 9,
+    "projective_pairs": 15,
+    "gram2": [
+      [
+        6,
+        3,
+        3,
+        -10
+      ],
+      [
+        3,
+        36,
+        13,
+        18
+      ],
+      [
+        3,
+        13,
+        6,
+        3
+      ],
+      [
+        -10,
+        18,
+        3,
+        36
+      ]
+    ],
+    "gram2_det": 529,
+    "rank": 4,
+    "planar_control_rank": 2,
+    "split_control_rank": 4
+  },
+  "scope": "Only fixed planar ATG spatial distance data, not a proof of RH/GRH or any physical theory.",
+  "atg_source": {
+    "title": "Arithmetic tensor geometry",
+    "author": "OpenAI",
+    "edition": "2026-12-11",
+    "manuscript_title_date": "2026-12-09",
+    "commit": "2c4c41bc28c6b9ea621a8ca587988cfff55c269c",
+    "git_blob": "0a77d073455e0aad605714aed0fc009598b633a6",
+    "url": "https://github.com/openai/math/blob/2c4c41bc28c6b9ea621a8ca587988cfff55c269c/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex#L125-L193",
+    "locator": "Introduction, subsection Copying an index in the plane, TeX lines 125–193; definitions at lines 168–190",
+    "role": "Fixed Euclidean-plane spatial site placement and segment length as shared-index wire geometry; scope premise only.",
+    "source_binary_sha256": null,
+    "rights": "Metadata and mathematical facts only. No source text redistributed."
+  }
+}
