@@ -1,0 +1,16 @@
+{
+  "challenge_module": "PackingChallenge",
+  "solution_module": "PackingSolution",
+  "theorem_names": [
+    "WeightedIncidence.mass_le_universe",
+    "WeightedIncidence.individual_mass_lower",
+    "WeightedIncidence.individual_mass_upper",
+    "WeightedIncidence.finite_packing_bound",
+    "WeightedIncidence.finite_packing_impossible"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
