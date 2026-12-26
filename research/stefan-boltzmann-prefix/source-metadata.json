@@ -1,0 +1,112 @@
+{
+  "analytic_premises": [
+    "arctan alternating series and strict next-term bounds for 0<x<1 (DLMF 4.24.E3)",
+    "tangent addition and principal branch (DLMF 4.24.E15 and usual tangent identity)",
+    "3<pi<4",
+    "strict monotonicity of positive x^5"
+  ],
+  "claim_id": "stefan-boltzmann-codata2022-prefix-01",
+  "claims": {
+    "adjacent_negative": {
+      "lower": 5670374420,
+      "strict": true,
+      "upper": 5670374421
+    },
+    "coarse": {
+      "lower": 3,
+      "premise": "3<pi<4",
+      "upper": 4
+    },
+    "positive": {
+      "lower": 5670374419,
+      "strict": true,
+      "upper": 5670374420
+    },
+    "positive_margin_scaled": {
+      "den": 1000000000,
+      "num": 1
+    },
+    "scaled_power10": 17
+  },
+  "constants": {
+    "c": {
+      "den_power10": 0,
+      "num": 299792458
+    },
+    "h": {
+      "den_power10": 42,
+      "num": 662607015
+    },
+    "k": {
+      "den_power10": 29,
+      "num": 1380649
+    }
+  },
+  "format": "AXIOM-STEFAN-BOLTZMANN-SOURCE-METADATA/0.1",
+  "formula": "sigma=2*pi^5*k^4/(15*h^3*c^2)",
+  "frozen_series": {
+    "atan_1_over_239_even_terms": 4,
+    "atan_1_over_5_even_terms": 12,
+    "rational_pi_enclosure_note": "Bounded rational enclosure selected after evaluating the pre-frozen 12/4 term counts; the replay checks it encloses both exact analytic bounds.",
+    "rational_pi_lower": {
+      "den": 209259755,
+      "num": 657408909
+    },
+    "rational_pi_upper": {
+      "den": 131002976,
+      "num": 411557987
+    }
+  },
+  "scope": "derive and check the strict displayed decimal prefix interval conditionally on the stated formula, exact SI constants and analytic premises; not a derivation of the physical law",
+  "source_binary_pin_status": "NOT_AVAILABLE",
+  "sources": [
+    {
+      "authors": [
+        "P. J. Mohr",
+        "D. B. Newell",
+        "B. N. Taylor",
+        "E. Tiesinga"
+      ],
+      "doi": "10.1063/5.0279860",
+      "id": "codata-2022",
+      "locators": [
+        "Table XXXII, printed page 033105-44, Stefan–Boltzmann constant row",
+        "printed page 033105-53, equivalent formula"
+      ],
+      "publication": "Journal of Physical and Chemical Reference Data 54, 033105",
+      "published": "2025-09-16",
+      "rights_note": "metadata and factual formula only; no article or PDF bytes included",
+      "source_binary_sha256": null,
+      "title": "CODATA recommended values of the fundamental physical constants: 2022",
+      "url": "https://physics.nist.gov/cuu/pdf/JPCRD2022CODATA.pdf"
+    },
+    {
+      "doi": "10.59161/CGPM2018RES1E",
+      "effective": "2019-05-20",
+      "id": "cgpm-2018-res1",
+      "rights_note": "metadata and factual exact constants only",
+      "source_binary_sha256": null,
+      "title": "26th CGPM Resolution 1: On the revision of the International System of Units (SI)",
+      "url": "https://www.bipm.org/en/committees/cg/cgpm/26-2018/resolution-1"
+    },
+    {
+      "id": "dlmf-4.24",
+      "locators": [
+        "4.24.E3",
+        "4.24.E15"
+      ],
+      "released": "2026-12-15",
+      "rights_note": "metadata and mathematical premise references only",
+      "source_binary_sha256": null,
+      "title": "NIST Digital Library of Mathematical Functions section 4.24",
+      "url": "https://dlmf.nist.gov/4.24",
+      "version": "1.2.9"
+    }
+  ],
+  "units": {
+    "c": "m s^-1",
+    "h": "J s",
+    "k": "J K^-1",
+    "sigma": "W m^-2 K^-4"
+  }
+}
