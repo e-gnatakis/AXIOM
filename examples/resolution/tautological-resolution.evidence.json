@@ -1,0 +1,1 @@
+{"assertion_sha256":"57e8908246589a5572cc92201480b9088c2cefcd6959a6fe8520527c1e2e35c9","conclusion":"r1","format":"AXIOM-CNF-UNSAT-EVIDENCE/0.1","kind":"resolution_proof","steps":[{"id":"r0","left":"c0","pivot":"x","resolvent":[-1],"right":"c2"},{"id":"r1","left":"c1","pivot":"x","resolvent":[],"right":"r0"}]}

@@ -212,6 +212,13 @@
       "scope_and_requirements": "Independent record/source/schema/report pins; exact bounded scope."
     },
     {
+      "command": "axiom-resolution",
+      "entrypoint": "axiom.resolution:main",
+      "family": "formal",
+      "purpose": "Independently verify bounded propositional resolution UNSAT evidence or satisfying assignment",
+      "scope_and_requirements": "Exact CNF and canonical literal indices, explicit prior proof references and oriented pivot; accept only checked empty clause, reject only total satisfying assignment. No automatic solver."
+    },
+    {
       "command": "axiom-source-plan",
       "entrypoint": "axiom.source_plan:main",
       "family": "workflow",
@@ -321,6 +328,22 @@
       "candidate_commands": [
         "axiom-validate",
         "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-CNF-UNSAT-EVIDENCE/0.1",
+      "schema": "cnf-unsat-evidence-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-resolution"
+      ]
+    },
+    {
+      "format": "AXIOM-CNF-UNSAT/0.1",
+      "schema": "cnf-unsat-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-resolution"
       ]
     },
     {

@@ -157,6 +157,10 @@ The [literal NOEMA quantity bridge](docs/NOEMA_QUANTITY_BRIDGE_0.1.md) checks tw
 
 The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes exact period means from independently pinned published annual CSV data, compiles the corresponding integer assertion, compares its archived bytes, and executes the finite checker. No rounding or inferred scientific conclusion. The [Palmer complete-case sample mapping](docs/PALMER_SAMPLE_MASS_DIFFERENCE_0.1.md) derives exact rational mean contrasts directly from a pinned raw CSV with explicit species and missingness policy, then rechecks the archived assertions.
 
+### Verify a propositional unsatisfiability proof
+
+The [independent resolution kernel](docs/PROPOSITIONAL_RESOLUTION_0.1.md) checks explicit bounded CNF resolution steps to an actual empty clause, or directly evaluates a total satisfying assignment that refutes the UNSAT claim. Unlike relying only on a solver decision, it checks the proof evidence itself. It does not search for arbitrary proofs or claim a general logic solver.
+
 ### Verify exact implications under explicit assumptions
 
 The [linear implication checker](docs/LINEAR_IMPLICATION_0.1.md) verifies a nonnegative rational combination of affine premises plus a feasible rational witness, or independently evaluates a genuine feasible counterexample. An absent, incorrect or incomplete proof is inconclusive; contradictory assumptions cannot create a vacuous acceptance. No automatic solver completeness or arbitrary claim translation. The [bounded exact synthesis tool](docs/LINEAR_SYNTHESIS_0.1.md) can also discover candidate combinations or counterexamples via exact elimination, but releases evidence only after the independent verifier rechecks it.
