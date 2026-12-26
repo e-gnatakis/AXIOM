@@ -133,9 +133,12 @@ without the pair, legacy output is unchanged. This measures offline archive
 and input consistency, not proof execution, evidence of execution-time preflight,
 or producer identity. The paired inputs do not pin the raw report itself;
 separately use `--report-sha256` when known. Paired recheck also rejects
-Lake manifest path dependencies (even internal paths), unknown package types
-and malformed package entries; a path lock identifies a mutable location,
-not a pinned revision. Legacy recheck without the pair remains unchanged,
+Lake manifest path dependencies (even internal paths). The policy requires a
+`packages` array of objects whose `type` is `git` and whose `rev` is a
+40-character lowercase hexadecimal string, or an empty array. A path lock
+identifies a mutable location, not a pinned revision. This is not a full Lake
+manifest schema check: other package fields, including name and URL, are not
+validated by this policy. Legacy recheck without the pair remains unchanged,
 including for such historical archives. A separately supplied raw-report
 digest does not relax the paired dependency restriction. Git revision
 metadata is not dependency-byte authentication or full transitive integrity.
