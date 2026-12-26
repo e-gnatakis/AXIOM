@@ -69,6 +69,31 @@ class LeanRecordTests(unittest.TestCase):
                 broken = dict(run, input_pins=dict(run["input_pins"], **change))
                 export_record(json.dumps(broken).encode(), self.root, "fixture")
 
+    def test_path_lock_archive_remains_legacy_only_even_with_raw_report_pin(self):
+        (self.root / "lake-manifest.json").write_text(json.dumps({
+            "version": "1.3.0", "packages": [{
+                "type": "path", "scope": "", "name": "dep",
+                "manifestFile": "lake-manifest.json", "inherited": False,
+                "dir": "../dep", "copy": False, "configFile": "lakefile.toml"
+            }]
+        }))
+        run = self.run_adapter()
+        good = self.evidence(run)
+        pair = dict(expected_project_manifest_sha256=run["project_source_manifest_sha256"],
+                    expected_config_sha256=run["comparator_config"]["sha256"])
+        with patch("subprocess.Popen", side_effect=AssertionError) as launch:
+            legacy = recheck(**good)
+            self.assertTrue(legacy["external_report_digest_checked"])
+            self.assertNotIn("external_input_pins_checked", legacy)
+            self.assertTrue(legacy["consistent"])
+            with self.assertRaisesRegex(ValueError, "path dependencies"):
+                recheck(**good, **pair)
+            with self.assertRaisesRegex(ValueError, "path dependencies"):
+                recheck(**dict(good, report_sha256=None), **pair)
+            with self.assertRaisesRegex(ValueError, "external digest"):
+                recheck(**dict(good, report_sha256="0" * 64), **pair)
+            launch.assert_not_called()
+
     def test_exact_reconstructed_challenge_is_optional_and_additive(self):
         run = self.run_adapter()
         good = self.evidence(run)
