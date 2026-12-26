@@ -149,6 +149,7 @@ domains or treats an empty applicable domain as accepted.
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
 | Finite portable record | `axiom-finite-record`, `axiom-check replay-finite-record` | Complete CVR export, independently pinned finite report/record replay |
+| Finite polynomial grid | `axiom-polynomial-check` | Exact bounded nonlinear products/powers, rational counterexamples and saved-report replay |
 | Rational portable record | `axiom-rational-record`, `axiom-check replay-rational-record` | Exact rational report CVR export and independently pinned raw record/report replay |
 | Finite rational grid | `axiom-rational-check` | Exact rational grid enumeration, weighted bounds and rational counterexamples |
 | Finite integer assertion | `axiom-finite-check`, `axiom-check check-finite` | Exact bounded exhaustive check and counterexample with saved-report replay |
@@ -210,6 +211,7 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - Explicit local router for bundle, exact-pairs and bounded optional Z3 SMT checks; independently pinned saved-envelope rechecks (SAT/UNSAT only for SMT).
 - Typed local check plans with pinned inputs, explicit result expectations and saved-report replay.
 - Typed finite integer universal assertion subset with exact exhaustive verification and counterexample evidence. [Finite rational grids](docs/RATIONAL_ASSERTION_0.1.md) extend standalone exact checking to rational coordinates and coefficients without unit scaling; [portable rational CVRs](docs/RATIONAL_RECORD_0.1.md) preserve full rational witnesses and scoped outcomes. [Portable finite CVRs](docs/FINITE_RECORD_0.1.md) can be independently replayed without canonical admission.
+- Standalone [bounded polynomial-grid assertions](docs/POLYNOMIAL_ASSERTION_0.1.md) support exact nonlinear rational terms without generalization beyond the declared finite grid.
 - Separate sandboxed Lean comparator adapter.
 - Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
