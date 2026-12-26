@@ -72,6 +72,9 @@ jobs:
           test ! -e .lake
 
       - name: Install AXIOM
+        env:
+          # Normalize ZIP entry timestamps exactly as the validation wheel build.
+          SOURCE_DATE_EPOCH: "315532800"
         run: python -m pip install .
 
       - name: Accept valid theorem with paranoid checkers

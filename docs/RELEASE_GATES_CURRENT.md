@@ -43,6 +43,10 @@ The same three exact CI job logs each reported creation of `axiom_verification-0
 
 These are actual build-log observations, not independently rehashed retained wheel bytes, a signature, or a verified published artifact. The differing reported hashes demonstrate that reproducible identical wheel bytes are **not established**; the cause of the differences was not investigated here.
 
+### Bounded build metadata normalization
+
+The existing routine validation `Build wheel` and Lean comparator `Install AXIOM` steps now explicitly request `SOURCE_DATE_EPOCH=315532800`, a fixed ZIP-valid UTC timestamp (1980-01-01), not an assertion about source history. The setup, commands, dependency ranges, build isolation, test suite and Lean sandbox are unchanged. Inspection of the already installed local wheel-builder source (setuptools 84.2.1 / wheel 0.48.0, `wheel.wheelfile.get_zipinfo_datetime`) established that these versions honor the variable as a ZIP-entry timestamp override; actual isolated CI build-tool versions were not recorded. Differing earlier build times were a plausible contributor, not a proven cause. Compare the three ordinary wheel hash log observations of the exact changed revision before drawing any conclusion about this setting. Even identical log hashes would establish only a matching logged build result in that bounded CI, not verified retained artifact bytes, independently reproducible builds, a dependency lock or a release.
+
 Recent actual workflows beyond the historical #69 audit (reproduced in focused in-process checks and independently reviewed before merge):
 
 - [NOEMA CNF report replay](NOEMA_CNF_REPLAY_0.1.md) #72: stable public native/JSON normalized carrier equality, three native independent propositional replays (proof, refutation, failed-proof INCONCLUSIVE), exact output SHA `eecc64daf955b12bc1206694782f3165b7dd9e375e840e0cf02eff09fe56cf7b`. The AXIOM receiver consumes bound JSON, not the native codec itself. No authenticated actor or scientific truth.

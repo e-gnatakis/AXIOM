@@ -27,6 +27,9 @@ jobs:
       - name: Validate minimal example
         run: axiom-validate examples/minimal
       - name: Build wheel
+        env:
+          # Normalize ZIP entry timestamps; not source provenance or a dependency lock.
+          SOURCE_DATE_EPOCH: "315532800"
         run: python -m pip wheel --no-deps --wheel-dir dist .
       - name: Verify packaged schema in built wheel
         run: |
