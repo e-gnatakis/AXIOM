@@ -1,0 +1,12 @@
+{
+  "challenge_module": "GapChallenge",
+  "solution_module": "GapSolutionBad",
+  "theorem_names": [
+    "RecurrenceTransfer.no_consecutive_divisible"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

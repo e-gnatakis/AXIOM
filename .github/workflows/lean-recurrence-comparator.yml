@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "examples/lean-recurrence-comparator/**"
+      - "examples/lean-prime-cancellation-comparator/Common.lean"
+      - "examples/lean-prime-cancellation-comparator/Solution.lean"
       - ".github/workflows/lean-recurrence-comparator.yml"
       - "src/axiom/backends/lean.py"
       - "pyproject.toml"
@@ -11,6 +13,8 @@ on:
     branches: [main]
     paths:
       - "examples/lean-recurrence-comparator/**"
+      - "examples/lean-prime-cancellation-comparator/Common.lean"
+      - "examples/lean-prime-cancellation-comparator/Solution.lean"
       - ".github/workflows/lean-recurrence-comparator.yml"
       - "src/axiom/backends/lean.py"
       - "pyproject.toml"
@@ -119,6 +123,35 @@ jobs:
           report="$RUNNER_TEMP/bezout-recurrence-rejected.json"
           status=0
           axiom-lean-verify examples/lean-recurrence-comparator --config comparator-bezout-bad.json --timeout-seconds 300 > "$report" || status=$?
+          cat "$report"
+          sha256sum "$report"
+          test "$status" -eq 1
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); s=r['comparator_report']['report']; assert r['status']=='REJECTED' and r['exit_code']==1 and r['claim_outcome'] is None and s['compare_statements']['judgement']=='success' and s['check_axioms']['judgement']=='failure'" "$report"
+
+      - name: Verify pinned prime proof source adaptation
+        run: |
+          test "$(git hash-object examples/lean-prime-cancellation-comparator/Common.lean)" = "146ed2b293899185ae94305046b613acd7d75d06"
+          test "$(git hash-object examples/lean-prime-cancellation-comparator/Solution.lean)" = "0bbb5832bad2457e6fbd7e7501c5baf779bd46ae"
+          cmp examples/lean-prime-cancellation-comparator/Common.lean examples/lean-recurrence-comparator/PrimeCommon.lean
+          python -c "from pathlib import Path; s=Path('examples/lean-prime-cancellation-comparator/Solution.lean').read_bytes(); assert s.startswith(b'import Common\\n'); assert Path('examples/lean-recurrence-comparator/PrimeCoreSolution.lean').read_bytes() == s.replace(b'import Common\\n', b'import PrimeCommon\\n', 1)"
+
+      - name: Accept prime gap and backward recurrence divisibility
+        run: |
+          rm -rf examples/lean-recurrence-comparator/.lake
+          report="$RUNNER_TEMP/gap-recurrence-accepted.json"
+          status=0
+          axiom-lean-verify examples/lean-recurrence-comparator --config comparator-gap.json --timeout-seconds 300 > "$report" || status=$?
+          cat "$report"
+          sha256sum "$report"
+          test "$status" -eq 0
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['status']=='ACCEPTED' and r['exit_code']==0 and r['claim_outcome'] is None and r['axiom_outcome'] is None and r['comparator_report']['sandboxed'] is True" "$report"
+
+      - name: Reject recurrence gap proof using unpermitted axiom
+        run: |
+          rm -rf examples/lean-recurrence-comparator/.lake
+          report="$RUNNER_TEMP/gap-recurrence-rejected.json"
+          status=0
+          axiom-lean-verify examples/lean-recurrence-comparator --config comparator-gap-bad.json --timeout-seconds 300 > "$report" || status=$?
           cat "$report"
           sha256sum "$report"
           test "$status" -eq 1
