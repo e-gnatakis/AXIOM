@@ -1,0 +1,14 @@
+{
+  "challenge_module": "GenericChallenge",
+  "solution_module": "GenericSolution",
+  "theorem_names": [
+    "WeightedIncidence.ordered_weighted_bound",
+    "WeightedIncidence.repeatAdd_rat",
+    "WeightedIncidence.rational_via_generic"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

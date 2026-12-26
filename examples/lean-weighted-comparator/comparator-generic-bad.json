@@ -1,0 +1,12 @@
+{
+  "challenge_module": "GenericChallenge",
+  "solution_module": "GenericSolutionBad",
+  "theorem_names": [
+    "WeightedIncidence.ordered_weighted_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
