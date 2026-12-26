@@ -1,0 +1,12 @@
+{
+  "challenge_module": "GeneralChallenge",
+  "solution_module": "GeneralSolutionBad",
+  "theorem_names": [
+    "RecurrenceTransfer.divisibility_witness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
