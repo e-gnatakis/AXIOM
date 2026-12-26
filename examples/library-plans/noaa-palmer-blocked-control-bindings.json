@@ -1,0 +1,96 @@
+{
+  "format": "AXIOM-SOURCE-BOUND-PLAN/0.1",
+  "plan_sha256": "ac71b5d30051add36e7fd33e6bd0b62f0d492c9357f89cccd086064594aaf599",
+  "bindings": [
+    {
+      "step_id": "finite-noaa-negative",
+      "profile": "annual-co2",
+      "claim": {
+        "path": "examples/library-plans/noaa-annual-claim-negative.json",
+        "sha256": "99941f4f5541ed4ddaedda1fe51dc650b123a1558b426896474b955efa6e6729"
+      },
+      "source": {
+        "path": "data/noaa-co2/co2_annmean_gl.csv",
+        "sha256": "7b40c6d4f208baa44259e6baafaaa3f878c6e51db3dd77b08055379f35ad0d7c"
+      },
+      "mapping_schema_sha256": "d1ff13f2ef38a1fb79557de91764e8c7eba730654a7b481abb9500ffd2bb4035",
+      "assertion_schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "assertion_sha256": "28e271845017f932a2c5dc523a434411eeb88046dbb948f8b1154cae9ee41219"
+    },
+    {
+      "step_id": "finite-noaa-accepted",
+      "profile": "annual-co2",
+      "claim": {
+        "path": "examples/library-plans/noaa-annual-claim-accepted.json",
+        "sha256": "5f71b62823486674aeabf0e5efa55c099b14deabcea92dc4252e2432ebac7a65"
+      },
+      "source": {
+        "path": "data/noaa-co2/co2_annmean_gl.csv",
+        "sha256": "7b40c6d4f208baa44259e6baafaaa3f878c6e51db3dd77b08055379f35ad0d7c"
+      },
+      "mapping_schema_sha256": "d1ff13f2ef38a1fb79557de91764e8c7eba730654a7b481abb9500ffd2bb4035",
+      "assertion_schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "assertion_sha256": "eda2c0e3f5da54a91b1cd70dbdbfc633548a8eeb0f599c3a5e0c652bba154c81"
+    },
+    {
+      "step_id": "rational-palmer-gentoo-synthetic-negative",
+      "profile": "palmer-mass",
+      "claim": {
+        "path": "examples/library-plans/palmer-claim-gentoo-synthetic-negative.json",
+        "sha256": "96ba0d0229605291d575d6c5fbbcb02794dd521ba7c13c64b548b7cfc4f77303"
+      },
+      "source": {
+        "path": "data/palmer-penguins/penguins_raw.csv",
+        "sha256": "144f623143c9360fd77322a4f86acb06dc198814dbd2669724c63e6457b907bd"
+      },
+      "mapping_schema_sha256": "c534502d081871e1fdaca95bbab9abd5bb30e5a4483ac335f83a2e78d82bb14a",
+      "assertion_schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "assertion_sha256": "a74cdac19ad8dc7373c13f7adacdfc40308c211228c3d9bb6318460d78a5cee0"
+    },
+    {
+      "step_id": "rational-palmer-adelie-accepted",
+      "profile": "palmer-mass",
+      "claim": {
+        "path": "examples/library-plans/palmer-claim-adelie-accepted.json",
+        "sha256": "705d6ce4614dfa51c62331e770fc74f4edb84aa27761359a215f84327e854f09"
+      },
+      "source": {
+        "path": "data/palmer-penguins/penguins_raw.csv",
+        "sha256": "144f623143c9360fd77322a4f86acb06dc198814dbd2669724c63e6457b907bd"
+      },
+      "mapping_schema_sha256": "c534502d081871e1fdaca95bbab9abd5bb30e5a4483ac335f83a2e78d82bb14a",
+      "assertion_schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "assertion_sha256": "9f66de6c963857114f90ba2aca170b1c932a4d7918a383cee7e4bafb73798f5b"
+    },
+    {
+      "step_id": "rational-palmer-chinstrap-accepted",
+      "profile": "palmer-mass",
+      "claim": {
+        "path": "examples/library-plans/palmer-claim-chinstrap-accepted.json",
+        "sha256": "e5c455f5e699c04f2466cf671be3ab1e893e5b8c3e3ab3eb1aea2fa8fb468be4"
+      },
+      "source": {
+        "path": "data/palmer-penguins/penguins_raw.csv",
+        "sha256": "144f623143c9360fd77322a4f86acb06dc198814dbd2669724c63e6457b907bd"
+      },
+      "mapping_schema_sha256": "c534502d081871e1fdaca95bbab9abd5bb30e5a4483ac335f83a2e78d82bb14a",
+      "assertion_schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "assertion_sha256": "e5b51545525b4b5aa1c1015ee4e3c46110c0a78e8f42124a10af373beb37e140"
+    },
+    {
+      "step_id": "rational-palmer-gentoo-accepted",
+      "profile": "palmer-mass",
+      "claim": {
+        "path": "examples/library-plans/palmer-claim-gentoo-accepted.json",
+        "sha256": "641640262c75e8b504a2fcaaa35d154f02fea06c8d52977b0fa4f7b91ed315a9"
+      },
+      "source": {
+        "path": "data/palmer-penguins/penguins_raw.csv",
+        "sha256": "144f623143c9360fd77322a4f86acb06dc198814dbd2669724c63e6457b907bd"
+      },
+      "mapping_schema_sha256": "c534502d081871e1fdaca95bbab9abd5bb30e5a4483ac335f83a2e78d82bb14a",
+      "assertion_schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "assertion_sha256": "24e3ac0b83a9082480492c071b1c374f8cfd3f9d8a7fae0954cbd7d1e7d930fb"
+    }
+  ]
+}
