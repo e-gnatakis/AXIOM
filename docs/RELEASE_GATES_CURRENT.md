@@ -83,6 +83,10 @@ The actual Library integrations and NOEMA efficiency evaluations are separately 
 
 **Priority:** Preserve the actual controlled local verification implementation. The next release work requires an owner license decision, independently reviewed reproducible build/dependency/security evidence, and a real supported-version matrix. Do not substitute extra mathematical profiles, a new wrapper or passing existing tests for these release criteria. No new dependency installation, scanner, process-launch test, fresh Lean archive run, public release, license assignment or external deployment was performed by this review.
 
+## Later limited original-material license decision
+
+The owner-approved [phase-1 license scope](../LICENSE-SCOPE.md) identifies 59 original implementation/schema files and four original documentation files at exact source-version blob hashes. The Apache-2.0 and CC BY 4.0 grants become effective only when the scope proposal is merged to `main`; original executable snippets in listed documentation use Apache-2.0. All other material is expressly excluded from this new grant. The earlier historical observations above remain unchanged: the project-wide license, rights in remaining material, complete third-party/dependency notice review, package distribution and other release gates remain pending. No license grant is inferred for an entire wheel, evidence corpus, brand or other unlisted content.
+
 ## Later bounded private build observation
 
 The [CPython 3.12 Linux x86_64 private build observation](../release/cpython312-linux-x86_64/README.md) records exact downloaded artifact hashes, separate target-specific builder/base receiver locks, two actual byte-identical wheel builds of merged #87, and an installed native receipt replay. It supersedes the older wheel-hash discrepancy only for that bounded source/environment; project-wide license, broader compatibility, security, independent distribution and release gates remain open. No wheel is published or retained here, and the optional Z3 lock variant was not installed in that private observation.
