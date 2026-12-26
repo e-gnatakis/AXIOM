@@ -147,6 +147,8 @@ The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes ex
 
 ### Prove a bounded formal polynomial identity
 
+For fractions of polynomials, the [exact rational-function identity checker](docs/RATIONAL_FUNCTION_IDENTITY_0.1.md) proves equality only where both original denominators are nonzero, or returns an exact defined counterexample. An empty common domain or exhausted bound produces INCONCLUSIVE, not a proof. It does not declare equal domains or remove poles.
+
 The [symbolic identity checker](docs/POLYNOMIAL_IDENTITY_0.1.md) establishes coefficient equality over the formal polynomial ring Q[X], or constructs and independently evaluates a concrete counterexample. Unlike finite-grid enumeration, this proves equality for every rational substitution within its supported polynomial expression language; it is not a general theorem prover. The [portable algebraic certificate](docs/POLYNOMIAL_IDENTITY_CERTIFICATE_0.1.md) is verified by an independent integer common-denominator convolution algorithm and exact original-expression witness evaluation. A [portable formal verification record](docs/POLYNOMIAL_IDENTITY_RECORD_0.1.md) binds that independent execution to its exact certificate, assertion and report for noncanonical evidence exchange.
 
 ### Check exact polynomial nonnegativity over an interval
