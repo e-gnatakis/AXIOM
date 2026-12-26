@@ -110,7 +110,14 @@ imply kernel acceptance, and the extra metadata is not authentication. Offline
 record export checks consistency of that optional metadata with the recorded
 inputs, not whether an execution actually occurred. Source pins cover only the
 adapter's declared local manifest, not all files, dependency authenticity or
-the toolchain binary. Use an isolated stable checkout; this comparison does not
+the toolchain binary. Inspection for paired pins and pinned execution reject
+Lake manifest `type: path` dependency entries (including paths inside the
+project): the lockfile records a mutable location, not a revision. The
+manifest must have a packages array of recognized git entries with full
+commit revisions, or an empty array. Legacy execution without a pair
+remains supported but does not check this dependency boundary. This policy
+does not authenticate git dependencies, verify their bytes or establish full
+transitive input integrity. Review all imports independently. Use an isolated stable checkout; this comparison does not
 create a snapshot or eliminate concurrent mutation races. Never derive the
 expected pair from the same unreviewed submission and treat it as trust.
 
@@ -118,7 +125,8 @@ expected pair from the same unreviewed submission and treat it as trust.
 
 A comparator result is only as meaningful as its challenge. The challenge statements, Lake configuration, manifest, and every transitive import used by the challenge must be trusted and reviewed. Comparator proves that the solution matches the challenge as written; it cannot determine whether the challenge statement captures the intended informal or scientific meaning.
 
-AXIOM records a deterministic SHA-256 manifest of local Lean sources and project/lock/config files, plus the exact toolchain, comparator configuration, command, timeout, JSON report, and exit code. Dependency revisions are pinned by `lake-manifest.json`.
+AXIOM records a deterministic SHA-256 manifest of local Lean sources and project/lock/config files, plus the exact toolchain, comparator configuration, command, timeout, JSON report, and exit code. Git dependency revisions are recorded in `lake-manifest.json`; local
+path dependency contents are not pinned by that file.
 
 ## Fixture
 
