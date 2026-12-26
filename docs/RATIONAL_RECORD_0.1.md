@@ -97,4 +97,4 @@ failure. Export requires a new output directory and will not overwrite one;
 failed I/O can leave incomplete output, which is not an archive to ingest.
 The CVR method is not a general proof certificate. Canonical admission,
 scientific interpretation and producer authentication remain explicitly
-unestablished. Rational CVR plan integration is a separate contract.
+unestablished. The [0.4 mixed plan](CHECK_PLAN_0.4.md) supports independently pinned archived rational CVR replay. This does not turn a plan result into a scientific verification record.

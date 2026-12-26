@@ -1,0 +1,180 @@
+{
+  "format": "AXIOM-CHECK-PLAN/0.4",
+  "plan_id": "mixed-integer-rational-archives-001",
+  "steps": [
+    {
+      "id": "bundle",
+      "method": "validate-bundle",
+      "bundle": "minimal",
+      "manifest_sha256": "66dea0d4e7bace5bcd3b332c8f811c4f0bd3e925e9b8fef6c2e8e4a2e8930b07",
+      "schema_sha256": "8d262ab5ec6a1d518a745b5cb1d8b5f92cb4debf12cdcd69d33052631da88c37",
+      "expected_bundle_id": "axiom-minimal-example-001"
+    },
+    {
+      "id": "comparison",
+      "method": "replay-exact",
+      "artifacts": {
+        "reference": {
+          "path": "exact-pairs/reference.json",
+          "sha256": "fcc097630f0a13bd21bc5d6c4c6fe793e51926fc1010485eee59ce30515e8f88"
+        },
+        "candidate": {
+          "path": "exact-pairs/candidate.json",
+          "sha256": "1cd556e1466bbc2c8b4283f917449a96e1f19cd8677c1a047ac34f16da66fa3b"
+        },
+        "statement": {
+          "path": "exact-pairs/statement.txt",
+          "sha256": "9a35cacd24f465b37a819b08e50afc3c7ff22959a9162d9660cb3fbb2bcbaa5c"
+        },
+        "expected_keys": {
+          "path": "exact-pairs/expected-keys.json",
+          "sha256": "3cec87c9dcf562921e5fe4c6dd73a6e977666d58593771546c8b1e7216a3639e"
+        },
+        "record": {
+          "path": "check-plan/archived-rejection/record.json",
+          "sha256": "655c802a3422f4ed1cf727835b9682463db958cdbd48691bf619bd5a34339b33"
+        },
+        "report": {
+          "path": "check-plan/archived-rejection/report.json",
+          "sha256": "bf2e314cc517bf3dd3a4ce92b8bd3538d79bd646c55a1a20e49634bbf620936c"
+        }
+      },
+      "claim_id": "exact-fixture",
+      "claim_kind": "axiom_claim",
+      "expected_count": 2,
+      "expected_status": "REJECTED"
+    },
+    {
+      "id": "archive-accepted",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "finite-assertion/accepted.json",
+        "sha256": "d61202d4f4b768893d75e570a1686221a9270ca2100a120acb48f831735ba1a4"
+      },
+      "record": {
+        "path": "check-plan/finite-cvr/accepted/record.json",
+        "sha256": "d2fba6c4395f97a639c74b5df1d2c6a7fd9f6cabbc6727a9add7647df9a88e5b"
+      },
+      "report": {
+        "path": "check-plan/finite-cvr/accepted/report.json",
+        "sha256": "481566d5bed18094735417240cd51de5a1cd466f6fb32caddc01020088e8ffba"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "integer-double-nonnegative",
+      "claim_kind": "axiom_claim",
+      "expected_status": "ACCEPTED",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f"
+    },
+    {
+      "id": "archive-rejected",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "finite-assertion/rejected.json",
+        "sha256": "37a70604070857aa110e83bf8a3792d35538502f3df9df55fc656d210f0befb7"
+      },
+      "record": {
+        "path": "check-plan/finite-cvr/rejected/record.json",
+        "sha256": "c761f3ed248068aaf357017d7bc53bae69e5453be011d2da7ea3806a7c6481d3"
+      },
+      "report": {
+        "path": "check-plan/finite-cvr/rejected/report.json",
+        "sha256": "915fb4fe0e8c47f459a0edcb089099b3c8e8384d51ed76826bdf15128a7ff8bf"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "integer-double-positive",
+      "claim_kind": "axiom_claim",
+      "expected_status": "REJECTED",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f"
+    },
+    {
+      "id": "archive-inconclusive",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "finite-assertion/inconclusive.json",
+        "sha256": "83ec10d074030171e93a821237e68303b1115b93d6ad4ca84139696782ea96c5"
+      },
+      "record": {
+        "path": "check-plan/finite-cvr/inconclusive/record.json",
+        "sha256": "b10493e6b3c0db1adf20d9a8b1005fa325d2f344a38d9fff1991fb9eb3b01c2f"
+      },
+      "report": {
+        "path": "check-plan/finite-cvr/inconclusive/report.json",
+        "sha256": "211ccfb2d83c592b55108ae03bc9888b385dfed7745b9fe6315dff4fc22a9d38"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "impossible-assumptions",
+      "claim_kind": "axiom_claim",
+      "expected_status": "INCONCLUSIVE",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f"
+    },
+    {
+      "id": "rational-accepted",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "rational-assertion/accepted.json",
+        "sha256": "26d4c788f1e83c56060ddd61d8f5d04386774e52cab84378b457b928ca25a87e"
+      },
+      "record": {
+        "path": "check-plan/rational-cvr/accepted/record.json",
+        "sha256": "80e05dc7442b1e12c64220208d1571f17136b51a675f2ca59a1496536ffeb743"
+      },
+      "report": {
+        "path": "check-plan/rational-cvr/accepted/report.json",
+        "sha256": "b7dbab8bb7a6904e82ef2b1baef84fccf0fdd8ac2e37a5a32b78c056e331bf72"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "mean-grid-nonstrict-bound",
+      "claim_kind": "axiom_claim",
+      "expected_status": "ACCEPTED",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56"
+    },
+    {
+      "id": "rational-rejected",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "rational-assertion/rejected.json",
+        "sha256": "9ca2768e17be847bb12b9834a70e5a7d0bd5bbbf4a7b14f58d81d5d8e2ee36a1"
+      },
+      "record": {
+        "path": "check-plan/rational-cvr/rejected/record.json",
+        "sha256": "1dfec2402548d1ff27e462be24a33aa04e7cb026599920ba1c4b46b7d9b029ac"
+      },
+      "report": {
+        "path": "check-plan/rational-cvr/rejected/report.json",
+        "sha256": "28bb92625e13239df59e2dc2814d0d0bb8e3b3c757158a025e43f29ea254b33d"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "mean-grid-strict-bound",
+      "claim_kind": "axiom_claim",
+      "expected_status": "REJECTED",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56"
+    },
+    {
+      "id": "rational-inconclusive",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "rational-assertion/inconclusive.json",
+        "sha256": "317849f070a7c47a7c10407e77595ebe765d9dde03129603d50d9e6064c993c1"
+      },
+      "record": {
+        "path": "check-plan/rational-cvr/inconclusive/record.json",
+        "sha256": "ce54616b560accd7c6ef055a5ed5f760f08daaacf13243f5741b729350d220f7"
+      },
+      "report": {
+        "path": "check-plan/rational-cvr/inconclusive/report.json",
+        "sha256": "5d98535f24bd6912b97da46f67024ef8ca6737e1b818891ccf4c3e5d0750d1ec"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "mean-grid-impossible-selection",
+      "claim_kind": "axiom_claim",
+      "expected_status": "INCONCLUSIVE",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56"
+    }
+  ]
+}

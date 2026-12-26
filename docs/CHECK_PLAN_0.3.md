@@ -1,5 +1,7 @@
 # Local verification plan 0.3: portable finite CVR replay
 
+For the compatible extension that replays a portable rational CVR, see [plan 0.4](CHECK_PLAN_0.4.md). The 0.3 contract remains unchanged.
+
 The 0.3 plan extends [plan 0.2](CHECK_PLAN_0.2.md) with one explicit method:
 `replay-finite-record`. It reruns an archived
 [portable finite CVR](FINITE_RECORD_0.1.md) using the existing finite
