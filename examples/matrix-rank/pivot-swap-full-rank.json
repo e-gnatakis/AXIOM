@@ -1,0 +1,50 @@
+{
+  "claim_id": "pivot-swap-full-rank",
+  "claimed_rank": 3,
+  "field": "Q",
+  "format": "AXIOM-MATRIX-RANK/0.1",
+  "matrix": [
+    [
+      {
+        "den": 1,
+        "num": 0
+      },
+      {
+        "den": 3,
+        "num": 1
+      },
+      {
+        "den": 1,
+        "num": 2
+      }
+    ],
+    [
+      {
+        "den": 5,
+        "num": -2
+      },
+      {
+        "den": 1,
+        "num": 0
+      },
+      {
+        "den": 1,
+        "num": 1
+      }
+    ],
+    [
+      {
+        "den": 1,
+        "num": 3
+      },
+      {
+        "den": 1,
+        "num": 4
+      },
+      {
+        "den": 1,
+        "num": 0
+      }
+    ]
+  ]
+}
