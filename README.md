@@ -157,6 +157,10 @@ The [literal NOEMA quantity bridge](docs/NOEMA_QUANTITY_BRIDGE_0.1.md) checks tw
 
 The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes exact period means from independently pinned published annual CSV data, compiles the corresponding integer assertion, compares its archived bytes, and executes the finite checker. No rounding or inferred scientific conclusion. The [Palmer complete-case sample mapping](docs/PALMER_SAMPLE_MASS_DIFFERENCE_0.1.md) derives exact rational mean contrasts directly from a pinned raw CSV with explicit species and missingness policy, then rechecks the archived assertions.
 
+### Verify exact implications under explicit assumptions
+
+The [linear implication checker](docs/LINEAR_IMPLICATION_0.1.md) verifies a nonnegative rational combination of affine premises plus a feasible rational witness, or independently evaluates a genuine feasible counterexample. An absent, incorrect or incomplete proof is inconclusive; contradictory assumptions cannot create a vacuous acceptance. No automatic solver completeness or arbitrary claim translation.
+
 ### Prove a bounded formal polynomial identity
 
 For fractions of polynomials, the [exact rational-function identity checker](docs/RATIONAL_FUNCTION_IDENTITY_0.1.md) proves equality only where both original denominators are nonzero, or returns an exact defined counterexample. An empty common domain or exhausted bound produces INCONCLUSIVE, not a proof. It does not declare equal domains or remove poles. The [independent rational-function certificate](docs/RATIONAL_FUNCTION_IDENTITY_CERTIFICATE_0.1.md) checks coefficient maps and a defined witness using separate integer polynomial and exact integer-pair arithmetic.
