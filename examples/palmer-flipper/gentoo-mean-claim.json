@@ -1,0 +1,13 @@
+{
+  "claim_id": "gentoo-mean",
+  "expected_mm": {
+    "den": 123,
+    "num": 26714
+  },
+  "format": "AXIOM-PALMER-FLIPPER-SAMPLE-CLAIM/0.1",
+  "metric": "mean",
+  "minuend_species": "Gentoo penguin (Pygoscelis papua)",
+  "source_sha256": "144f623143c9360fd77322a4f86acb06dc198814dbd2669724c63e6457b907bd",
+  "subtrahend_species": null,
+  "unit": "mm"
+}

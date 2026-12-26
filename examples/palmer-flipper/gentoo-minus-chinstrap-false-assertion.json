@@ -1,0 +1,54 @@
+{
+  "assumptions": [],
+  "claim_id": "gentoo-minus-chinstrap-false",
+  "conclusion": {
+    "op": "eq",
+    "rhs": {
+      "den": 2091000,
+      "num": 44673091
+    },
+    "terms": {
+      "minuend_sum": {
+        "den": 123,
+        "num": 1
+      },
+      "subtrahend_sum": {
+        "den": 68,
+        "num": -1
+      }
+    }
+  },
+  "format": "AXIOM-FINITE-RATIONAL-ASSERTION/0.1",
+  "variables": [
+    {
+      "max": {
+        "den": 1,
+        "num": 26714
+      },
+      "min": {
+        "den": 1,
+        "num": 26714
+      },
+      "name": "minuend_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    },
+    {
+      "max": {
+        "den": 1,
+        "num": 13316
+      },
+      "min": {
+        "den": 1,
+        "num": 13316
+      },
+      "name": "subtrahend_sum",
+      "step": {
+        "den": 1,
+        "num": 1
+      }
+    }
+  ]
+}
