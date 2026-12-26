@@ -1,0 +1,156 @@
+{
+  "format": "AXIOM-ATG-UNIT-DISTANCE-SOURCE-METADATA/0.1",
+  "claim_id": "atg-unit-distance-bridge-01",
+  "scope": "Source-conditioned formal squared-distance reduction and exact finite graph classification on one nine-point quadratic grid; no native verification of the full ATG or unit-distance theorems, no physical or scientific conclusion.",
+  "source_binary_pin_status": "NOT_AVAILABLE",
+  "sources": [
+    {
+      "id": "atg-dec11",
+      "title": "Arithmetic tensor geometry",
+      "author": "OpenAI",
+      "edition": "2026-12-11",
+      "manuscript_title_date": "2026-12-09",
+      "url": "https://github.com/openai/math/blob/main/preprints/Arithmetic-tensor-geometry-December-11-2026/build/main.tex",
+      "locator": "Introduction, Copying an index in the plane; theorem Planar spectral functionals and the two-error bound; corollary Lower bound per copy",
+      "observed_git_blob_sha1": "0a77d073455e0aad605714aed0fc009598b633a6",
+      "source_binary_sha256": null,
+      "rights_note": "Factual definitions and metadata only; no source text or PDF bytes included."
+    },
+    {
+      "id": "unit-distance-may20",
+      "title": "Planar Point Sets with Many Unit Distances",
+      "author": "OpenAI",
+      "announced": "2026-05-20",
+      "url": "https://cdn.openai.com/pdf/74c24085-19b0-4534-9c90-465b8e29ad73/unit-distance-proof.pdf",
+      "locator": "Theorem 1.1; section 1 number field K=L(i) and conjugation, section 2 projection",
+      "source_binary_sha256": null,
+      "rights_note": "Factual metadata and conditional reference only; no article or PDF bytes included."
+    }
+  ],
+  "frozen_grid": {
+    "a_values": [
+      0,
+      1,
+      2
+    ],
+    "b_values": [
+      0,
+      1,
+      2
+    ],
+    "order": "a-major then b",
+    "point_formula": "(a+b*r/2,b*r/2)",
+    "root_premises": [
+      "r is real; r^2=2",
+      "r is irrational by even numerator/denominator contradiction",
+      "two embeddings r=+sqrt(2),r=-sqrt(2)"
+    ],
+    "distance_formula": "A+B*r with A=da^2+db^2, B=da*db",
+    "unit_predicate": "A=1 and B=0",
+    "independent_edge_dimension": 2,
+    "positive_expected": {
+      "points": 9,
+      "unordered_pairs": 36,
+      "unit_edges_each_embedding": 12,
+      "degree_sequence": [
+        2,
+        3,
+        2,
+        3,
+        4,
+        3,
+        2,
+        3,
+        2
+      ],
+      "local_dimensions": [
+        4,
+        8,
+        4,
+        8,
+        16,
+        8,
+        4,
+        8,
+        4
+      ],
+      "edge_wire_cost": 12,
+      "cut_ranks": [
+        {
+          "vertices": [
+            0
+          ],
+          "rank": 4
+        },
+        {
+          "vertices": [
+            4
+          ],
+          "rank": 16
+        },
+        {
+          "vertices": [
+            0,
+            2,
+            4,
+            6,
+            8
+          ],
+          "rank": 4096
+        }
+      ]
+    }
+  },
+  "formal_identity": {
+    "left": "(2a+b*r)^2+(b*r)^2-4(a^2+b^2+a*b*r)",
+    "right": "2*b^2*(r^2-2)",
+    "variables": [
+      "a",
+      "b",
+      "r"
+    ],
+    "expected": "ACCEPTED",
+    "negative_controls": [
+      {
+        "name": "wrong-mixed-coefficient",
+        "left_substitution": "replace a*b*r by 2*a*b*r",
+        "expected": "REJECTED"
+      },
+      {
+        "name": "drop-residual",
+        "right_substitution": "0",
+        "expected": "REJECTED"
+      }
+    ]
+  },
+  "coarse_control": {
+    "da": 1,
+    "db": 1,
+    "r_interval": [
+      -2,
+      2
+    ],
+    "omitted_premises": [
+      "r^2=2",
+      "r irrational"
+    ],
+    "expected_squared_distance_interval": {
+      "lower": {
+        "num": 1,
+        "den": 2
+      },
+      "upper": {
+        "num": 5,
+        "den": 1
+      }
+    },
+    "expected_classification": "INCONCLUSIVE",
+    "reason": "With r^2=2 dropped, use the original unreduced squared distance. Completing the square gives 1/2+(r+1)^2/2, with minimum at r=-1 and maximum at r=2; the interval contains 1 and nonunit values.",
+    "original_squared_distance_formula": "(1+r/2)^2+(r/2)^2 = 1+r+r^2/2"
+  },
+  "finite_controls": {
+    "wrong_edge_count": 13,
+    "insufficient_maximum_local_dimension": 8
+  },
+  "rights_scope": "New original local replay and metadata only; no new license grant; source rights not inferred."
+}
