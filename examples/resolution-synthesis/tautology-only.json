@@ -1,0 +1,1 @@
+{"claim_id":"tautology-only","clauses":[{"id":"c0","literals":[-1,1]},{"id":"c1","literals":[-2,2]}],"domain":"total_boolean_assignments","format":"AXIOM-CNF-UNSAT/0.1","variables":["x","y"]}

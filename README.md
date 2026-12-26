@@ -159,7 +159,7 @@ The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes ex
 
 ### Verify a propositional unsatisfiability proof
 
-The [independent resolution kernel](docs/PROPOSITIONAL_RESOLUTION_0.1.md) checks explicit bounded CNF resolution steps to an actual empty clause, or directly evaluates a total satisfying assignment that refutes the UNSAT claim. Unlike relying only on a solver decision, it checks the proof evidence itself. It does not search for arbitrary proofs or claim a general logic solver.
+The [independent resolution kernel](docs/PROPOSITIONAL_RESOLUTION_0.1.md) checks explicit bounded CNF resolution steps to an actual empty clause, or directly evaluates a total satisfying assignment that refutes the UNSAT claim. Unlike relying only on a solver decision, it checks the proof evidence itself. It does not search for arbitrary proofs or claim a general logic solver. The [bounded propositional synthesis tool](docs/PROPOSITIONAL_RESOLUTION_SYNTHESIS_0.1.md) can discover a proof or reconstruct a total satisfying assignment by exact deterministic elimination in a narrower fragment; the independent kernel checks every decisive generated result.
 
 ### Verify exact implications under explicit assumptions
 

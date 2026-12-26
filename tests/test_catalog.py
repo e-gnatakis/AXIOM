@@ -31,7 +31,7 @@ class CatalogTests(unittest.TestCase):
         with patch("axiom.catalog.metadata.distribution",return_value=self.metadata()):
             installed=installation(data)
         self.assertTrue(installed["installation_metadata_matches"])
-        self.assertEqual(len(installed["entrypoints"]),33)
+        self.assertEqual(len(installed["entrypoints"]),34)
         self.assertEqual(len(installed["schemas"]),36)
         self.assertTrue(all(x["status"]=="SCHEMA_PRESENT" for x in installed["schemas"]))
         # The catalog also agrees with the actual wheel script declarations in the source tree.
