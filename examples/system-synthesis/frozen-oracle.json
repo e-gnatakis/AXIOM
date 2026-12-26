@@ -1,0 +1,388 @@
+{
+  "base": "38ee93c596bd02c32f63e384bccf4a8eec1b12eb",
+  "cases": [
+    {
+      "assertion": "examples/linear-system/unique-overdetermined.json",
+      "assertion_sha256": "efd27c8b7118d36af63557763881c466832e477b7b17127d1064aa2cb24627db",
+      "case": "unique-overdetermined",
+      "expected_kind": "unique_solution",
+      "expected_status": "ACCEPTED",
+      "oracle_augmented_rank": 2,
+      "oracle_fact": "UNIQUE",
+      "oracle_rank": 2,
+      "solution": [
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 1,
+          "num": -2
+        }
+      ]
+    },
+    {
+      "assertion": "examples/linear-system/particular-not-unique-proof.json",
+      "assertion_sha256": "6b198c6a269f849ce85573ad2a11a544f15187aa7552a5f7d5d68e53eee81db0",
+      "case": "unique-claim-previous-particular-only",
+      "expected_kind": "unique_solution",
+      "expected_status": "ACCEPTED",
+      "oracle_augmented_rank": 2,
+      "oracle_fact": "UNIQUE",
+      "oracle_rank": 2,
+      "solution": [
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 1,
+          "num": -2
+        }
+      ]
+    },
+    {
+      "assertion": "examples/linear-system/particular-consistent.json",
+      "assertion_sha256": "2a1ad5aebf26170ccb87735903549e1c6b2a70b4a4c79db5693c5f6e2693ca27",
+      "case": "particular-consistent",
+      "expected_kind": "particular_solution",
+      "expected_status": "ACCEPTED",
+      "oracle_augmented_rank": 2,
+      "oracle_fact": "UNIQUE",
+      "oracle_rank": 2,
+      "solution": [
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 1,
+          "num": -2
+        }
+      ]
+    },
+    {
+      "assertion": "examples/linear-system/particular-refutes-inconsistent.json",
+      "assertion_sha256": "eb0dcb77932a40ef14fb98e8f3d2b2744d89361e5eeb2ef2ddb0df8bda629ec4",
+      "case": "particular-refutes-inconsistent",
+      "expected_kind": "particular_solution",
+      "expected_status": "REJECTED",
+      "oracle_augmented_rank": 2,
+      "oracle_fact": "UNIQUE",
+      "oracle_rank": 2,
+      "solution": [
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 1,
+          "num": -2
+        }
+      ]
+    },
+    {
+      "assertion": "examples/linear-system/dual-inconsistent.json",
+      "assertion_sha256": "8595b9c67969eb24aebeffb28d3efd48aeaaab5e6c01c680540a30ceb660469f",
+      "case": "dual-inconsistent",
+      "dual": [
+        {
+          "den": 2,
+          "num": -1
+        },
+        {
+          "den": 1,
+          "num": 1
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_kind": "inconsistency_dual",
+      "expected_status": "ACCEPTED",
+      "oracle_augmented_rank": 3,
+      "oracle_fact": "INCONSISTENT",
+      "oracle_rank": 2
+    },
+    {
+      "assertion": "examples/linear-system/dual-refutes-consistent.json",
+      "assertion_sha256": "412ea83fd323b340f496d670234b0b21f182f6ae7564bbdd1c616ed73fe15317",
+      "case": "dual-refutes-consistent",
+      "dual": [
+        {
+          "den": 2,
+          "num": -1
+        },
+        {
+          "den": 1,
+          "num": 1
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_kind": "inconsistency_dual",
+      "expected_status": "REJECTED",
+      "oracle_augmented_rank": 3,
+      "oracle_fact": "INCONSISTENT",
+      "oracle_rank": 2
+    },
+    {
+      "assertion": "examples/linear-system/dual-refutes-unique.json",
+      "assertion_sha256": "4ed3f0c958a571098516a706d8c384d28a7b089cbb8454fa133d24932b94f5fd",
+      "case": "dual-refutes-unique",
+      "dual": [
+        {
+          "den": 2,
+          "num": -1
+        },
+        {
+          "den": 1,
+          "num": 1
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_kind": "inconsistency_dual",
+      "expected_status": "REJECTED",
+      "oracle_augmented_rank": 3,
+      "oracle_fact": "INCONSISTENT",
+      "oracle_rank": 2
+    },
+    {
+      "assertion": "examples/linear-system/two-solutions-refute-unique.json",
+      "assertion_sha256": "375dbe4c15a65f9311d91285690e9a06a26094807b4108b0e70e03bd74d512e0",
+      "case": "two-solutions-refute-unique",
+      "expected_kind": "two_distinct_solutions",
+      "expected_status": "REJECTED",
+      "oracle_augmented_rank": 2,
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_rank": 2,
+      "other_solution": [
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 1,
+          "num": 1
+        }
+      ],
+      "solution": [
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ]
+    },
+    {
+      "assertion": "examples/linear-system/two-solutions-consistent.json",
+      "assertion_sha256": "c6a8cdcf70cc3795793c38c3db06b3974be6646b6916e42e64a1c956415f1328",
+      "case": "underdetermined-consistent",
+      "expected_kind": "particular_solution",
+      "expected_status": "ACCEPTED",
+      "oracle_augmented_rank": 2,
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_rank": 2,
+      "solution": [
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ]
+    },
+    {
+      "assertion": "examples/system-synthesis/zero-system-multiple.json",
+      "assertion_sha256": "1f6d109e746caeeefeb9c2cc88e8886c8655b85390ad195187c975cc3e69f276",
+      "case": "zero-system-multiple",
+      "expected_kind": "two_distinct_solutions",
+      "expected_status": "REJECTED",
+      "oracle_augmented_rank": 0,
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_rank": 0,
+      "other_solution": [
+        {
+          "den": 1,
+          "num": 1
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "solution": [
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ]
+    },
+    {
+      "assertion": "examples/system-synthesis/zero-system-inconsistent.json",
+      "assertion_sha256": "766ee44e90157aa1e3e08922249feee08a2e61091b4405b715e371b9d1dc9720",
+      "case": "zero-system-inconsistent",
+      "dual": [
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 1
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_kind": "inconsistency_dual",
+      "expected_status": "ACCEPTED",
+      "oracle_augmented_rank": 1,
+      "oracle_fact": "INCONSISTENT",
+      "oracle_rank": 0
+    },
+    {
+      "assertion": "examples/system-synthesis/particular-literal-exhaustion.json",
+      "assertion_sha256": "f6a67bbcddfca2ed53bd58ee219b1625c7afdec58c2d711205526f5e020d08a0",
+      "case": "particular-literal-exhaustion",
+      "expected_kind": null,
+      "expected_status": "INCONCLUSIVE",
+      "oracle_augmented_rank": 1,
+      "oracle_fact": "UNIQUE",
+      "oracle_rank": 1,
+      "solution": [
+        {
+          "den": 1,
+          "num": 1000000000000000000
+        }
+      ]
+    },
+    {
+      "assertion": "examples/system-synthesis/dual-literal-exhaustion.json",
+      "assertion_sha256": "409723af356e4572b0a3c7edf2c99ee93a1188343a7e89a0cfad353addd8cd35",
+      "case": "dual-literal-exhaustion",
+      "dual": [
+        {
+          "den": 1,
+          "num": -1000000000000000000
+        },
+        {
+          "den": 1,
+          "num": 1
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_kind": null,
+      "expected_status": "INCONCLUSIVE",
+      "oracle_augmented_rank": 2,
+      "oracle_fact": "INCONSISTENT",
+      "oracle_rank": 1
+    },
+    {
+      "assertion": "examples/linear-system/resource-rank-not-unique-proof.json",
+      "assertion_sha256": "0878c67bc4e1d564f47662d486b56b460ccc9668b2580d4f4f3a34666978298d",
+      "case": "dense-elimination-limit",
+      "expected_kind": null,
+      "expected_status": "INCONCLUSIVE",
+      "oracle_augmented_rank": 8,
+      "oracle_fact": "UNIQUE",
+      "oracle_rank": 8
+    },
+    {
+      "assertion": "examples/system-synthesis/dense-independent-rank-limit.json",
+      "assertion_sha256": "15fe117f900530bc6c871a3657ccf88719d7358efa6904048fa1a883bf5f99e3",
+      "case": "dense-independent-rank-limit",
+      "expected_kind": null,
+      "expected_status": "INCONCLUSIVE",
+      "oracle_augmented_rank": 8,
+      "oracle_fact": "UNIQUE",
+      "oracle_rank": 8,
+      "solution": [
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ]
+    }
+  ],
+  "oracle": "independent Fraction rank(A), rank([A|b]), hand-derived direct primal and dual evidence frozen before system synthesis implementation"
+}
