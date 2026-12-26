@@ -9,13 +9,17 @@ from jsonschema import Draft202012Validator, ValidationError
 
 from axiom.exact import digest, encoded
 from axiom.exact_cli import _read_local, load_json, MAX_FILE_BYTES
-from axiom.local_check import check_bundle, check_exact, check_smt, provenance_hashes, validate_result_envelope
+from axiom.local_check import check_bundle, check_exact, check_smt, check_finite, provenance_hashes, validate_result_envelope
+from axiom.finite_check import FINITE_SCHEMA
 from axiom.safe_read import open_regular
 from axiom.validate import BundleValidationError, SCHEMA_PATH
 
 FORMAT = "AXIOM-CHECK-PLAN/0.1"
 RESULT_FORMAT = "AXIOM-CHECK-PLAN-RESULT/0.1"
 PLAN_SCHEMA = SCHEMA_PATH.with_name("check-plan-0.1.schema.json")
+PLAN_FORMAT_02 = "AXIOM-CHECK-PLAN/0.2"
+RESULT_FORMAT_02 = "AXIOM-CHECK-PLAN-RESULT/0.2"
+PLAN_SCHEMA_02 = SCHEMA_PATH.with_name("check-plan-0.2.schema.json")
 MAX_PLAN_BYTES = 256 * 1024
 
 
@@ -56,7 +60,8 @@ def load_plan(path, expected_sha):
     if digest(raw) != expected_sha:
         raise ValueError("plan digest differs from independent expectation")
     plan = load_json(raw)
-    schema = load_json(PLAN_SCHEMA.read_bytes())
+    schema_path = PLAN_SCHEMA_02 if isinstance(plan, dict) and plan.get("format") == PLAN_FORMAT_02 else PLAN_SCHEMA
+    schema = load_json(schema_path.read_bytes())
     Draft202012Validator(schema).validate(plan)
     ids = set()
     for step in plan["steps"]:
@@ -100,6 +105,14 @@ def prepare_step(step, root):
                                timeout_ms=step["timeout_ms"], expect_status=step["expected_status"],
                                expect_solver_version=step["solver_version"])
         return args, {"smt2": args.input_sha256}
+    if method == "check-finite":
+        path = checked_artifact(root, step["artifact"])
+        if digest(FINITE_SCHEMA.read_bytes()) != step["schema_sha256"]:
+            raise ValueError("finite assertion schema differs from reviewed plan")
+        args = SimpleNamespace(assertion=path, input_sha256=step["artifact"]["sha256"],
+                               schema_sha256=step["schema_sha256"], claim_id=step["claim_id"],
+                               expect_status=step["expected_status"])
+        return args, {"assertion": args.input_sha256, "schema": args.schema_sha256}
     raise ValueError("unsupported explicit method")
 
 
@@ -132,6 +145,8 @@ def run_plan(path, root, expected_sha, compare_report=None):
                 result = check_smt(arg)
                 if result["status"] != step["expected_status"]:
                     raise ValueError("SMT status differs from reviewed plan")
+            elif method == "check-finite":
+                result = check_finite(arg)
             else:
                 raise ValueError("unsupported explicit method")
             validate_result_envelope(result)
@@ -141,7 +156,7 @@ def run_plan(path, root, expected_sha, compare_report=None):
             raise ValueError(f"step {step['id']} failed: {exc}") from exc
         entries.append({"id": step["id"], "envelope": result})
     report = {
-        "format": RESULT_FORMAT,
+        "format": RESULT_FORMAT_02 if plan["format"] == PLAN_FORMAT_02 else RESULT_FORMAT,
         "plan_id": plan["plan_id"],
         "plan_sha256": expected_sha,
         "status": "ALL_EXPECTATIONS_MET",

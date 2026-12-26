@@ -92,7 +92,8 @@ requires an independently specified expected status.
 
 This checker does not claim general theorem proving, unrestricted logic,
 cryptographically authenticated provenance, or hostile-input service isolation.
-The IR is standalone so its semantics can be reviewed and tested before adding
-it to multi-check orchestration, CVR and Library ingestion. Future broader
+The direct IR remains available; [local check and plan 0.2](CHECK_PLAN_0.2.md)
+also integrate finite verification under reviewed input and schema pins. CVR
+and Library ingestion still require a separately reviewed portable contract. Future broader
 claim semantics require typed additional predicates/quantifiers, exact translation
 review and independent positive/negative/counterexample verification.

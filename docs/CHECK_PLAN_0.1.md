@@ -1,5 +1,7 @@
 # Local verification plan 0.1
 
+For the compatible extension that adds finite assertions, see [plan 0.2](CHECK_PLAN_0.2.md). This 0.1 contract remains unchanged.
+
 A plan is a **non-executable, typed specification** for a short ordered sequence of
 AXIOM local checks. Declare the method, exact input identity, and expected
 backend result for every step. Run the existing independent check routines;

@@ -10,6 +10,7 @@ from jsonschema import Draft202012Validator, ValidationError
 
 from axiom import __version__
 from axiom.backends.z3 import MAX_INPUT_BYTES
+from axiom.finite_check import FINITE_SCHEMA, check_assertion
 from axiom.safe_read import open_regular
 from axiom.exact import digest, encoded
 from axiom.exact_cli import CLAIM_KINDS, MAX_FILE_BYTES, _read_local, load_json, recheck
@@ -17,6 +18,8 @@ from axiom.validate import BundleValidationError, SCHEMA_PATH, validate_bundle
 
 FORMAT = "AXIOM-LOCAL-CHECK/0.1"
 RESULT_SCHEMA = SCHEMA_PATH.with_name("local-check-0.1.schema.json")
+FINITE_FORMAT = "AXIOM-LOCAL-CHECK/0.2"
+FINITE_RESULT_SCHEMA = SCHEMA_PATH.with_name("local-check-0.2.schema.json")
 
 
 def envelope(method, status, provenance, result):
@@ -42,12 +45,32 @@ def validate_result_envelope(report):
     locations. Consumers should call this helper as well as replaying their
     independently pinned artifacts. It never authenticates the producer.
     """
-    schema = json.loads(RESULT_SCHEMA.read_bytes())
+    schema_path = FINITE_RESULT_SCHEMA if isinstance(report, dict) and report.get("format") == FINITE_FORMAT else RESULT_SCHEMA
+    schema = json.loads(schema_path.read_bytes())
     Draft202012Validator(schema).validate(report)
     hashes = {item["role"]: item["sha256"]
               for item in report["provenance"]["inputs"]}
     result = report["result"]
-    if report["method"] == "validate-bundle":
+    if report["method"] == "check-finite":
+        counts = result["counts"]
+        status = result["status"]
+        witness = result["counterexample"]
+        if (hashes["assertion"] != result["assertion_sha256"] or hashes["schema"] != result["schema_sha256"]
+                or report["status"] != status or result["backend"]["producer_version"] != report["producer"]["version"]
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", result["claim_id"])
+                or any(type(v) is not int for v in counts.values())
+                or counts["applicable"] > counts["domain"]
+                or counts["applicable"] != counts["satisfying"] + counts["violating"]
+                or status != ("REJECTED" if counts["violating"] else "ACCEPTED" if counts["applicable"] else "INCONCLUSIVE")
+                or (witness is None) != (status != "REJECTED")
+                or result["formal_assertion_established"] != (status == "ACCEPTED")):
+            raise ValueError("finite outcome, counts, identity or provenance mismatch")
+        if witness is not None and (any(type(v) is not int or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", k)
+                                        for k, v in witness["assignment"].items())
+                                    or any(type(v) is not int for v in witness["assumption_lhs"])
+                                    or type(witness["conclusion_lhs"]) is not int):
+            raise ValueError("finite witness must contain exact integer values")
+    elif report["method"] == "validate-bundle":
         if hashes["bundle_manifest"] != result["manifest_sha256"]:
             raise ValueError("manifest digest differs between result and provenance")
         if result["evidence_files"] != len(result["verified_evidence_ids"]):
@@ -60,6 +83,36 @@ def validate_result_envelope(report):
     elif hashes["expected_keys"] != result["expected_keys_sha256"]:
         raise ValueError("expected key manifest digest differs between result and provenance")
     return report
+
+
+def check_finite(args):
+    """Run the exact finite backend under reviewed assertion, schema and claim pins."""
+    if not re.fullmatch(r"[a-f0-9]{64}", args.schema_sha256):
+        raise ValueError("expected lowercase SHA-256 schema pin")
+    if digest(FINITE_SCHEMA.read_bytes()) != args.schema_sha256:
+        raise ValueError("finite assertion schema differs from independent pin")
+    if args.expect_status not in ("ACCEPTED", "REJECTED", "INCONCLUSIVE"):
+        raise ValueError("explicit finite outcome expectation required")
+    result = check_assertion(args.assertion, args.input_sha256, args.expect_status)
+    if result["schema_sha256"] != args.schema_sha256 or result["claim_id"] != args.claim_id:
+        raise ValueError("finite schema or claim identity differs from independent expectation")
+    report = envelope("check-finite", result["status"], {
+        "backend": "AXIOM finite integer enumeration",
+        "inputs": [{"role": "assertion", "sha256": args.input_sha256},
+                   {"role": "schema", "sha256": args.schema_sha256}],
+    }, result)
+    report["format"] = FINITE_FORMAT
+    return validate_result_envelope(report)
+
+
+def recheck_saved_finite(args):
+    saved = validate_result_envelope(load_json(_read_local(args.compare_envelope)))
+    if saved["method"] != "check-finite":
+        raise ValueError("saved envelope method differs from explicitly requested method")
+    actual = check_finite(args)
+    if encoded(saved) != encoded(actual):
+        raise ValueError("saved finite envelope differs from independently recomputed result")
+    return actual
 
 
 def check_bundle(bundle, pins=None):
@@ -240,10 +293,19 @@ def main(argv=None):
     smt.add_argument("--expect-solver-version", help="independently expected Z3 version; required for saved replay")
     smt.add_argument("--compare-envelope", type=Path,
                      help="compare saved SAT/UNSAT result to independent local recomputation")
+    finite = methods.add_parser("check-finite", help="check a pinned finite integer assertion")
+    finite.add_argument("assertion", type=Path)
+    finite.add_argument("--input-sha256", required=True)
+    finite.add_argument("--schema-sha256", required=True)
+    finite.add_argument("--claim-id", required=True)
+    finite.add_argument("--expect-status", required=True, choices=("ACCEPTED", "REJECTED", "INCONCLUSIVE"))
+    finite.add_argument("--compare-envelope", type=Path)
     args = parser.parse_args(argv)
     try:
         # Argparse rejects unknown methods before any artifact or backend runs.
-        if args.method == "check-smt2":
+        if args.method == "check-finite":
+            result = recheck_saved_finite(args) if args.compare_envelope is not None else check_finite(args)
+        elif args.method == "check-smt2":
             result = recheck_saved_smt(args) if args.compare_envelope is not None else check_smt(args)
         elif args.compare_envelope is not None:
             result = recheck_saved(args)
