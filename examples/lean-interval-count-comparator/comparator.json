@@ -1,0 +1,22 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "IntervalCount.selected_mem_iff",
+    "IntervalCount.selected_nodup",
+    "IntervalCount.selected_split",
+    "IntervalCount.count_split",
+    "IntervalCount.count_mono_length",
+    "IntervalCount.aligned_blocks_bound",
+    "IntervalCount.aligned_remainder_bound",
+    "IntervalCount.aligned_cover_bound",
+    "IntervalCount.dyadic_exact",
+    "IntervalCount.dyadic_count_bound",
+    "IntervalCount.dyadic_prefix_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

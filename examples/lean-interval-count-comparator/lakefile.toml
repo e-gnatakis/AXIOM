@@ -1,0 +1,15 @@
+name = "AxiomIntervalCountFixture"
+version = "0.1.0"
+defaultTargets = ["Common", "Challenge", "Solution", "SolutionBad"]
+
+[[lean_lib]]
+name = "Common"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Solution"
+
+[[lean_lib]]
+name = "SolutionBad"
