@@ -40,3 +40,65 @@ jobs:
           cd /tmp
           PYTHONPATH=/tmp/axiom-wheel /tmp/axiom-wheel/bin/axiom profiles --json
           PYTHONPATH=/tmp/axiom-wheel /tmp/axiom-wheel/bin/axiom doctor --smoke --json
+
+  compatibility311-base:
+    name: CPython 3.11.18 installed base smoke (locked)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.11.18"
+      - name: Confirm exact interpreter and architecture
+        run: |
+          python -c "import platform,sys; assert sys.version_info[:3]==(3,11,18) and platform.python_implementation()=='CPython' and platform.system()=='Linux' and platform.machine()=='x86_64'; print(sys.version); print(platform.platform())"
+          python -m pip --version
+      - name: Hash-locked isolated base build and installed native replay
+        env:
+          PIP_CONFIG_FILE: /dev/null
+          PIP_DISABLE_PIP_VERSION_CHECK: "1"
+          PYTHONDONTWRITEBYTECODE: "1"
+          SOURCE_DATE_EPOCH: "315532800"
+        run: |
+          set -euo pipefail
+          W="$(mktemp -d "$RUNNER_TEMP/axiom-311.XXXXXXXX")"
+          trap 'rm -rf -- "$W"' EXIT
+          B="$GITHUB_WORKSPACE/release/cpython312-linux-x86_64/builder.txt"
+          R="$GITHUB_WORKSPACE/release/cpython311-linux-x86_64/receiver-base.txt"
+          test "$(sha256sum "$B" | cut -d' ' -f1)" = 0168e0fedabb7649d6dc815386fe180711d2ed1f46256924e9a30d75e7eee3df
+          test "$(sha256sum "$R" | cut -d' ' -f1)" = df77cd92a8d20a081b0f4983930a1231b3094727a21cf96c8c1875320aecce54
+          mkdir "$W/wheels" "$W/source" "$W/dist"
+          python -m pip download --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes --dest "$W/wheels" -r "$B"
+          python -m pip download --index-url https://pypi.org/simple --only-binary=:all: --no-deps --require-hashes --dest "$W/wheels" -r "$R"
+          (cd "$W/wheels" && sha256sum ./*.whl)
+          git -C "$GITHUB_WORKSPACE" archive HEAD | tar -xf - -C "$W/source"
+          python -m venv --without-pip "$W/build"
+          python -m pip --python "$W/build/bin/python" install --no-index --find-links "$W/wheels" --require-hashes -r "$B"
+          "$W/build/bin/python" -m pip check
+          "$W/build/bin/python" -m pip list --format=json
+          "$W/build/bin/python" -m pip wheel --no-build-isolation --no-deps --no-index --wheel-dir "$W/dist" "$W/source"
+          wheel="$W/dist/axiom_verification-0.1.0-py3-none-any.whl"
+          sha256sum "$wheel"
+          python -m venv --without-pip "$W/receive"
+          python -m pip --python "$W/receive/bin/python" install --no-index --find-links "$W/wheels" --require-hashes -r "$R"
+          printf '%s --hash=sha256:%s\n' "$wheel" "$(sha256sum "$wheel" | cut -d' ' -f1)" > "$W/axiom.txt"
+          "$W/receive/bin/python" -m pip install --no-index --no-deps --require-hashes -r "$W/axiom.txt"
+          "$W/receive/bin/python" -m pip check
+          "$W/receive/bin/python" -m pip list --format=json
+          cd "$W"
+          "$W/receive/bin/axiom" profiles --json
+          "$W/receive/bin/axiom" doctor --smoke --json
+          E="$W/source/examples"
+          D="$E/longley-native-rounding"
+          "$W/receive/bin/axiom-plan-receipt" verify --receipt-version 0.2 --root "$E" \
+            --plan "$D/receipt-plan-v07.json" --plan-sha256 c70d6ff889454fdde0ea57ed6dee1e8510d600c64f062376a3a01ca2f9af9cb2 \
+            --plan-schema-sha256 d2bd2d6fa358babc382bb8c215df21cb078548168e18b1b4d7a2f01073b49982 \
+            --report "$D/receipt-plan-report-v07.json" --report-sha256 920fa3644cdf9120ce50d8c9471363e6772ca204f22d87aad5dff782467c76c1 \
+            --receipt "$D/receipt-v02.json" --receipt-sha256 bfe6c54e83794a77acf4f26f4650879f550e3e686e0f6d64a009e1ea1154c649 \
+            --receipt-schema-sha256 5efc61b52d24c6dfdeb52c02b8ad6ffd405662101c9a7c8635f75c5d2077b52b > "$W/result.json"
+          test "$(sha256sum "$W/result.json" | cut -d' ' -f1)" = 72eff40f408c0d20126474a8ce0d509489d2a3c49c2768cae2d78c3bf3ab1831
+          cat "$W/result.json"
+          echo "CPython 3.11.18 locked installed base receipt smoke PASS"
