@@ -30,7 +30,7 @@ theorem distinct_prime_product_dvd (ps : List Nat) (m : Int) :
       (fun q hq => hD q (List.mem_cons_of_mem p hq))
     have hpD := hD p List.mem_cons_self
     rw [hc] at hpD
-    have hUnits : ∀ u ∈ rest.map (fun q => (q : Int)), ¬ ((p : Int) ∣ u) := by
+    have hUnits : ∀ u ∈ rest.map (fun q : Nat => (q : Int)), ¬ ((p : Int) ∣ u) := by
       intro u hu
       obtain ⟨q, hq, rfl⟩ := List.mem_map.mp hu
       have hne : p ≠ q := by
@@ -38,7 +38,7 @@ theorem distinct_prime_product_dvd (ps : List Nat) (m : Int) :
         subst q
         exact hn.1 hq
       exact distinct_divisor_primes_nondiv p q hp (hP q (List.mem_cons_of_mem p hq)) hne
-    obtain ⟨d, hd⟩ := divisor_prime_product_cancel p (rest.map (fun q => (q : Int))) c hp hUnits
+    obtain ⟨d, hd⟩ := divisor_prime_product_cancel p (rest.map (fun q : Nat => (q : Int))) c hp hUnits
       (by simpa only [primeProduct] using hpD)
     refine ⟨d, ?_⟩
     change m = ((p : Int) * primeProduct rest) * d
