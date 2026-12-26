@@ -107,6 +107,13 @@
       "scope_and_requirements": "Explicit premises and goal ge_zero, nonnegative combination plus feasible rational witness or direct counterexample. No solver completeness or vacuity."
     },
     {
+      "command": "axiom-linear-synthesize",
+      "entrypoint": "axiom.linear_synthesis:main",
+      "family": "formal",
+      "purpose": "Synthesize bounded exact rational affine implication evidence and independently verify it",
+      "scope_and_requirements": "At most 3 variables/6 premises; capped exact elimination and proof/witness recheck; no evidence on resource/empty-domain/unsupported cases."
+    },
+    {
       "command": "axiom-noema-claim",
       "entrypoint": "axiom.noema_claim:main",
       "family": "source-mapping",
@@ -383,7 +390,8 @@
       "schema": "linear-implication-0.1.schema.json",
       "role": "input",
       "candidate_commands": [
-        "axiom-linear-implication"
+        "axiom-linear-implication",
+        "axiom-linear-synthesize"
       ]
     },
     {

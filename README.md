@@ -159,7 +159,7 @@ The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes ex
 
 ### Verify exact implications under explicit assumptions
 
-The [linear implication checker](docs/LINEAR_IMPLICATION_0.1.md) verifies a nonnegative rational combination of affine premises plus a feasible rational witness, or independently evaluates a genuine feasible counterexample. An absent, incorrect or incomplete proof is inconclusive; contradictory assumptions cannot create a vacuous acceptance. No automatic solver completeness or arbitrary claim translation.
+The [linear implication checker](docs/LINEAR_IMPLICATION_0.1.md) verifies a nonnegative rational combination of affine premises plus a feasible rational witness, or independently evaluates a genuine feasible counterexample. An absent, incorrect or incomplete proof is inconclusive; contradictory assumptions cannot create a vacuous acceptance. No automatic solver completeness or arbitrary claim translation. The [bounded exact synthesis tool](docs/LINEAR_SYNTHESIS_0.1.md) can also discover candidate combinations or counterexamples via exact elimination, but releases evidence only after the independent verifier rechecks it.
 
 ### Prove a bounded formal polynomial identity
 
