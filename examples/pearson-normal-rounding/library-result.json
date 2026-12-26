@@ -1,0 +1,274 @@
+{
+  "canonical_promotion_authorized": false,
+  "exact_rounding_boundaries": [
+    {
+      "lower_bits": "0000000000000000",
+      "results": {
+        "above": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "8000000000000001",
+          "positive_bits": "0000000000000001"
+        },
+        "below": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "8000000000000000",
+          "positive_bits": "0000000000000000"
+        },
+        "tie": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "8000000000000000",
+          "positive_bits": "0000000000000000"
+        }
+      },
+      "upper_bits": "0000000000000001"
+    },
+    {
+      "lower_bits": "0000000000000001",
+      "results": {
+        "above": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "8000000000000002",
+          "positive_bits": "0000000000000002"
+        },
+        "below": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "8000000000000001",
+          "positive_bits": "0000000000000001"
+        },
+        "tie": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "8000000000000002",
+          "positive_bits": "0000000000000002"
+        }
+      },
+      "upper_bits": "0000000000000002"
+    },
+    {
+      "lower_bits": "000fffffffffffff",
+      "results": {
+        "above": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "8010000000000000",
+          "positive_bits": "0010000000000000"
+        },
+        "below": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "800fffffffffffff",
+          "positive_bits": "000fffffffffffff"
+        },
+        "tie": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "8010000000000000",
+          "positive_bits": "0010000000000000"
+        }
+      },
+      "upper_bits": "0010000000000000"
+    },
+    {
+      "lower_bits": "3fe0000000000000",
+      "results": {
+        "above": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bfe0000000000001",
+          "positive_bits": "3fe0000000000001"
+        },
+        "below": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bfe0000000000000",
+          "positive_bits": "3fe0000000000000"
+        },
+        "tie": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bfe0000000000000",
+          "positive_bits": "3fe0000000000000"
+        }
+      },
+      "upper_bits": "3fe0000000000001"
+    },
+    {
+      "lower_bits": "3fe0000000000001",
+      "results": {
+        "above": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bfe0000000000002",
+          "positive_bits": "3fe0000000000002"
+        },
+        "below": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bfe0000000000001",
+          "positive_bits": "3fe0000000000001"
+        },
+        "tie": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bfe0000000000002",
+          "positive_bits": "3fe0000000000002"
+        }
+      },
+      "upper_bits": "3fe0000000000002"
+    },
+    {
+      "lower_bits": "3fefffffffffffff",
+      "results": {
+        "above": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bff0000000000000",
+          "positive_bits": "3ff0000000000000"
+        },
+        "below": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bfefffffffffffff",
+          "positive_bits": "3fefffffffffffff"
+        },
+        "tie": {
+          "independent_exact_midpoint_certificate": true,
+          "negative_bits": "bff0000000000000",
+          "positive_bits": "3ff0000000000000"
+        }
+      },
+      "upper_bits": "3ff0000000000000"
+    }
+  ],
+  "format": "EXP019-EXACT-PEARSON-CONTRACT/0.1",
+  "frozen_cases_sha256": "840fffbef10f02a60a661eacdf92609c6f0dbbc4a95bb64b236ce44e77ff4697",
+  "historical_archive_audit_unchanged": true,
+  "historical_fsum_source_unchanged": true,
+  "historical_numerical_cause_established": false,
+  "historical_raw_trace_reexecution_performed": false,
+  "historical_statistic_replaced": false,
+  "invalid_controls_rejected": [
+    "different lengths",
+    "fewer than three",
+    "more than 1024",
+    "non-float value",
+    "NaN",
+    "positive infinity",
+    "negative infinity",
+    "non-list/tuple input"
+  ],
+  "scientific_truth_established": false,
+  "synthetic_vector_cases": [
+    {
+      "actual_bits": "3ff0000000000000",
+      "case_id": "identical",
+      "exact_covariance_sign": 1,
+      "exact_r_squared": "1",
+      "expected_bits": "3ff0000000000000",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "bff0000000000000",
+      "case_id": "reversed",
+      "exact_covariance_sign": -1,
+      "exact_r_squared": "1",
+      "expected_bits": "bff0000000000000",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "3ff0000000000000",
+      "actual_legacy_fsum": "ZeroDivisionError",
+      "case_id": "nonnegative-tiny",
+      "exact_covariance_sign": 1,
+      "exact_r_squared": "1",
+      "expected_bits": "3ff0000000000000",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "3ff0000000000000",
+      "actual_legacy_fsum": "0000000000000000",
+      "case_id": "nonnegative-large",
+      "exact_covariance_sign": 1,
+      "exact_r_squared": "1",
+      "expected_bits": "3ff0000000000000",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "3ff0000000000000",
+      "actual_legacy_fsum": "NaN",
+      "case_id": "nonnegative-extreme",
+      "exact_covariance_sign": 1,
+      "exact_r_squared": "1",
+      "expected_bits": "3ff0000000000000",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "3febb67ae8584caa",
+      "case_id": "irrational-root",
+      "exact_covariance_sign": 1,
+      "exact_r_squared": "3/4",
+      "expected_bits": "3febb67ae8584caa",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "bfebb67ae8584caa",
+      "case_id": "irrational-negative",
+      "exact_covariance_sign": -1,
+      "exact_r_squared": "3/4",
+      "expected_bits": "bfebb67ae8584caa",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "0000000000000000",
+      "case_id": "orthogonal",
+      "exact_covariance_sign": 0,
+      "exact_r_squared": "0",
+      "expected_bits": "0000000000000000",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": null,
+      "case_id": "constant",
+      "exact_covariance_sign": null,
+      "exact_r_squared": null,
+      "expected_bits": null,
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": null,
+      "case_id": "signed-zero-constant",
+      "exact_covariance_sign": null,
+      "exact_r_squared": null,
+      "expected_bits": null,
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "3ff0000000000000",
+      "case_id": "large-offset-distinct",
+      "exact_covariance_sign": 1,
+      "exact_r_squared": "1",
+      "expected_bits": "3ff0000000000000",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "0000000000000001",
+      "case_id": "subnormal-positive",
+      "exact_covariance_sign": 1,
+      "exact_r_squared": "3/163866688575506928580704915392172364575714265703473257479202553508043116212497974857043840596281168917908000751848138829256525377116055962802228336864270812400441590507663720200070677667124632998976944689460012407054401094377608255458889300806128578416462087273842650495740574589876660338059517903263521868655928729640455221228964339430100883334181993246447948272562274121188547873267627150998801945202296033280576535463756934752831651726603172487548829753748309923340906264816408067271470890765577190587136184611350156635822573570298963667642392826956763757797575434698560069928748593913906664691127324257564899903013149306077357043517686166847492",
+      "expected_bits": "0000000000000001",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "8000000000000001",
+      "case_id": "subnormal-negative",
+      "exact_covariance_sign": -1,
+      "exact_r_squared": "1/54622229525168976193568305130724121525238088567824419159734184502681038737499324952347946865427056305969333583949379609752175125705351987600742778954756937466813863502554573400023559222374877666325648229820004135684800364792536085152963100268709526138820695757947550165246858196625553446019839301087840622885309576546818407616060788629528610051381588999262134889671824078108498242826163790147172829721690389654548715653584298749818188753699487868672909613365374953149368596908162479803621701098822702107466040452360295517988000450753170721234086741499450900874806875991670265469733564261354361119481415367195052464544406158042487835059871638268588",
+      "expected_bits": "8000000000000001",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "0000000000000000",
+      "case_id": "rounds-positive-zero",
+      "exact_covariance_sign": 1,
+      "exact_r_squared": "1/218488918100675904774273220522896486100952354271297676638936738010724154949997299809391787461708225223877334335797518439008700502821407950402971115819027749867255454010218293600094236889499510665302592919280016542739201459170144340611852401074838104555282783031790200660987432786502213784079357204351362491541238306187273628845025128059629493385563582245710083162234098199297046116093790941145974774923986422935125251117341233502649840480302660356221739367113684876490274861724570547075092591864399892694602225063710452153810574021052134388876479568456214658672382310690230335398482158175261025810608739624759952367557555464119844878577557805116076",
+      "expected_bits": "0000000000000000",
+      "independent_exact_midpoint_certificate": true
+    },
+    {
+      "actual_bits": "8000000000000000",
+      "case_id": "rounds-negative-zero",
+      "exact_covariance_sign": -1,
+      "exact_r_squared": "3/655466754302027714322819661568689458302857062813893029916810214032172464849991899428175362385124675671632003007392555317026101508464223851208913347457083249601766362030654880800282710668498531995907778757840049628217604377510433021835557203224514313665848349095370601982962298359506641352238071613054087474623714918561820889773511437095858373796616294239807162279608690824165032058703101262323357412697509540171514976346015623501195350509898563305605016274036684501685223636989870385504066200654981509554330548682592816297714577627077500158749173500451821865670837318623592459156350672266095914766460062562320372083912804728459747559056530911264772",
+      "expected_bits": "8000000000000000",
+      "independent_exact_midpoint_certificate": true
+    }
+  ]
+}
