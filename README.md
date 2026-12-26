@@ -141,7 +141,7 @@ retaining the eight-step bound and previous formats. The [0.6 dependency plan](d
 
 ### Map a typed source claim to a backend assertion
 
-The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes exact period means from independently pinned published annual CSV data, compiles the corresponding integer assertion, compares its archived bytes, and executes the finite checker. No rounding or inferred scientific conclusion.
+The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes exact period means from independently pinned published annual CSV data, compiles the corresponding integer assertion, compares its archived bytes, and executes the finite checker. No rounding or inferred scientific conclusion. The [Palmer complete-case sample mapping](docs/PALMER_SAMPLE_MASS_DIFFERENCE_0.1.md) derives exact rational mean contrasts directly from a pinned raw CSV with explicit species and missingness policy, then rechecks the archived assertions.
 
 ### Verify a bounded typed mathematical assertion
 
