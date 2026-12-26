@@ -1,0 +1,12 @@
+{
+  "challenge_module": "ProductChallenge",
+  "solution_module": "ProductSolutionBad",
+  "theorem_names": [
+    "PrimeCancellation.distinct_prime_product_dvd"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
