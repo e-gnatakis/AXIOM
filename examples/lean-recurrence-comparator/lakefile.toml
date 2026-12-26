@@ -1,6 +1,6 @@
 name = "AxiomIntegerRecurrenceFixture"
 version = "0.1.0"
-defaultTargets = ["Common", "Challenge", "Solution", "SolutionBad", "GeneralCommon", "GeneralChallenge", "GeneralSolution", "GeneralSolutionBad", "BezoutChallenge", "BezoutSolution", "BezoutSolutionBad"]
+defaultTargets = ["Common", "Challenge", "Solution", "SolutionBad", "GeneralCommon", "GeneralChallenge", "GeneralSolution", "GeneralSolutionBad", "BezoutChallenge", "BezoutSolution", "BezoutSolutionBad", "PrimeCommon", "PrimeCoreSolution", "GapChallenge", "GapSolution", "GapSolutionBad"]
 
 [[lean_lib]]
 name = "Common"
@@ -34,3 +34,18 @@ name = "BezoutSolution"
 
 [[lean_lib]]
 name = "BezoutSolutionBad"
+
+[[lean_lib]]
+name = "PrimeCommon"
+
+[[lean_lib]]
+name = "PrimeCoreSolution"
+
+[[lean_lib]]
+name = "GapChallenge"
+
+[[lean_lib]]
+name = "GapSolution"
+
+[[lean_lib]]
+name = "GapSolutionBad"
