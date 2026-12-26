@@ -8,10 +8,19 @@ theorem row_bound (row : List Bool) :
   | nil => simp [hits, covered, pairs]
   | cons b row ih =>
     cases b with
-    | false => simpa [hits, covered, pairs] using ih
+    | false =>
+      change hits row ≤ covered row + pairs row
+      exact ih
     | true =>
-      have hp : hits row + 1 ≠ 0 := by omega
-      simp only [hits, covered, pairs, if_neg hp]
+      have hcov : covered (true :: row) = 1 := by
+        unfold covered
+        split
+        next h =>
+          change hits row + 1 = 0 at h
+          omega
+        next _ => rfl
+      change hits row + 1 ≤ covered (true :: row) + (pairs row + hits row)
+      rw [hcov]
       omega
 
 theorem weighted_bound (rows : List WeightedRow) :
