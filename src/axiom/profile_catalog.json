@@ -145,8 +145,8 @@
       "command": "axiom-plan",
       "entrypoint": "axiom.verification_plan:main",
       "family": "workflow",
-      "purpose": "Execute explicit pinned typed plan 0.1–0.6",
-      "scope_and_requirements": "Caller-owned local artifacts/root; dependency expectations, NOT_RUN and outcomes preserved."
+      "purpose": "Execute explicit pinned typed plan 0.1–0.7",
+      "scope_and_requirements": "Caller-owned local artifacts/root; dependency expectations, NOT_RUN and outcomes preserved; 0.7 also independently executes formal evidence and bounded producer checks."
     },
     {
       "command": "axiom-plan-receipt",
@@ -307,6 +307,14 @@
       ]
     },
     {
+      "format": "AXIOM-CHECK-PLAN/0.7",
+      "schema": "check-plan-0.7.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-plan"
+      ]
+    },
+    {
       "format": "AXIOM-CLAIM-BUNDLE/0.1",
       "schema": "claim-bundle-0.1.schema.json",
       "role": "input",
@@ -366,6 +374,14 @@
       "role": "output",
       "candidate_commands": [
         "axiom-rational-record"
+      ]
+    },
+    {
+      "format": "AXIOM-FORMAL-CHECK/0.1",
+      "schema": "formal-check-0.1.schema.json",
+      "role": "output",
+      "candidate_commands": [
+        "axiom-plan"
       ]
     },
     {

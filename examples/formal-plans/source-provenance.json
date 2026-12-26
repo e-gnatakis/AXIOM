@@ -1,0 +1,68 @@
+{
+  "scope": "reviewed public bytes copied unchanged from pinned source revisions; commit labels are declared provenance, not authenticated identity",
+  "artifacts": [
+    {
+      "id": "identity",
+      "repository": "e-gnatakis/LibraryOfAlexandriAI",
+      "commit": "b07e47db8646d172580b4954577c4c651da8507a",
+      "assertion_path": "experiments/formal-sophie-germain/identity-assertion.json",
+      "report_path": "experiments/formal-sophie-germain/identity/verification.json",
+      "certificate_path": "experiments/formal-sophie-germain/identity/certificate.json"
+    },
+    {
+      "id": "interval",
+      "repository": "e-gnatakis/LibraryOfAlexandriAI",
+      "commit": "b07e47db8646d172580b4954577c4c651da8507a",
+      "assertion_path": "experiments/formal-interval-cover/quarter-root-square-assertion.json",
+      "report_path": "experiments/formal-interval-cover/quarter-root-square/verification.json",
+      "certificate_path": "experiments/formal-interval-cover/quarter-root-square/certificate.json"
+    },
+    {
+      "id": "box-proof",
+      "repository": "e-gnatakis/LibraryOfAlexandriAI",
+      "commit": "b07e47db8646d172580b4954577c4c651da8507a",
+      "assertion_path": "experiments/formal-box-cover/product-square-assertion.json",
+      "report_path": "experiments/formal-box-cover-certificates/product-square/verification.json",
+      "certificate_path": "experiments/formal-box-cover-certificates/product-square/certificate.json"
+    },
+    {
+      "id": "box-refutation",
+      "repository": "e-gnatakis/LibraryOfAlexandriAI",
+      "commit": "b07e47db8646d172580b4954577c4c651da8507a",
+      "assertion_path": "experiments/formal-box-cover/false-negative-assertion.json",
+      "report_path": "experiments/formal-box-cover-certificates/false-negative/verification.json",
+      "certificate_path": "experiments/formal-box-cover-certificates/false-negative/certificate.json"
+    },
+    {
+      "id": "box-nonproof",
+      "repository": "e-gnatakis/LibraryOfAlexandriAI",
+      "commit": "b07e47db8646d172580b4954577c4c651da8507a",
+      "assertion_path": "experiments/formal-box-cover/non-dyadic-root-assertion.json",
+      "report_path": "experiments/formal-box-cover/non-dyadic-root-report.json",
+      "certificate_path": null
+    },
+    {
+      "id": "function",
+      "repository": "e-gnatakis/AXIOM",
+      "commit": "67220db7d9802507e0122c1c7aba5e589e0c2e36",
+      "assertion_path": "examples/rational-function-identity/removable-pole.json",
+      "generation": "actual native certificate create and verify, exact bytes"
+    },
+    {
+      "id": "linear-proof",
+      "repository": "e-gnatakis/AXIOM",
+      "commit": "67220db7d9802507e0122c1c7aba5e589e0c2e36",
+      "assertion_path": "examples/linear-synthesis/two-dimensional.json",
+      "evidence_path": null,
+      "generation": "actual linear synthesis then independently executed native checker"
+    },
+    {
+      "id": "linear-nonproof",
+      "repository": "e-gnatakis/AXIOM",
+      "commit": "67220db7d9802507e0122c1c7aba5e589e0c2e36",
+      "assertion_path": "examples/linear-implication/contradictory-premises.json",
+      "evidence_path": "examples/linear-implication/contradictory-premises.evidence.json",
+      "generation": "actual native checker on pinned provided evidence"
+    }
+  ]
+}

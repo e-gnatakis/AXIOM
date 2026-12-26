@@ -51,6 +51,9 @@ def validate_result_envelope(report):
     locations. Consumers should call this helper as well as replaying their
     independently pinned artifacts. It never authenticates the producer.
     """
+    if isinstance(report, dict) and report.get("format") == "AXIOM-FORMAL-CHECK/0.1":
+        from axiom.formal_plan import validate_envelope
+        return validate_envelope(report)
     schema_path = RESULT_SCHEMA
     if isinstance(report, dict):
         if report.get("format") == FINITE_FORMAT:
