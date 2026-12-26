@@ -16,6 +16,13 @@
       "scope_and_requirements": "Up to 8x8, explicit x0,N, direct Ax0=b and A\u00b7N=0, independent rank(A)=n\u2212k and rank(N)=k, empty basis convention; direct or certified rank refutation, failed/missing evidence nonproof."
     },
     {
+      "command": "axiom-affine-bundle-verify",
+      "entrypoint": "axiom.affine_bundle:main",
+      "family": "formal-replay",
+      "purpose": "Independently verify decisive affine synthesis bundle against caller-pinned original system source",
+      "scope_and_requirements": "Exact original source and schema pins, literal generated A,b/ID or original dual, actual native proof and saved report replay, original claim disposition; no synthesis or producer identity trust."
+    },
+    {
       "command": "axiom-affine-synthesize",
       "entrypoint": "axiom.affine_synthesis:main",
       "family": "formal",
@@ -290,6 +297,14 @@
     }
   ],
   "artifacts": [
+    {
+      "format": "AXIOM-AFFINE-BASIS-SYNTHESIS/0.1",
+      "schema": null,
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-affine-bundle-verify"
+      ]
+    },
     {
       "format": "AXIOM-AFFINE-SOLUTION-BASIS-EVIDENCE/0.1",
       "schema": "affine-solution-basis-evidence-0.1.schema.json",
