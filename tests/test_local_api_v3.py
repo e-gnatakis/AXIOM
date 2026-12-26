@@ -110,6 +110,60 @@ class SourceAPITests(unittest.TestCase):
                 code,data=parse_response(raw_response(port,post_v3(port,encoded(request))))
                 self.assertEqual(code,400);self.assertNotIn('report',data)
 
+    def test_repinned_malformed_csv(self):
+        with serve() as port:
+            for case,mutate in ((CASES[0], lambda b: b+b"1980,339.00,0.10\n"),
+                                (CASES[2], lambda b: b.replace(b"Not enough blood for isotopes.",b'Not enough "blood" for isotopes.',1))):
+                request=req(case);old=(ROOT/case['source']).read_bytes();source=mutate(old);self.assertNotEqual(source,old)
+                repin(request,'source',source)
+                mapping=load_json((ROOT/case['mapping']).read_bytes());mapping['source_sha256']=digest(source)
+                repin(request,'mapping',encoded(mapping)+b'\n')
+                code,data=parse_response(raw_response(port,post_v3(port,encoded(request))))
+                self.assertEqual(code,400);self.assertNotIn('report',data)
+
+    def test_native_cli_entrypoint_on_live_v3_no_process_launch(self):
+        import io, os
+        from contextlib import redirect_stdout, redirect_stderr
+        from axiom.local_api import main
+        def invoke(args):
+            sink=io.BytesIO();out=io.TextIOWrapper(sink,encoding='utf-8')
+            with redirect_stdout(out):
+                code=main(args);out.flush();raw=sink.getvalue()
+            out.detach();return code,raw
+        with serve() as port,patch.dict(os.environ,{'AXIOM_LOCAL_TOKEN':TOKEN}):
+            self.assertEqual(invoke(['source-capabilities','--port',str(port)])[0],0)
+            for case in (CASES[0],CASES[-1]):
+                args=['verify-source','--port',str(port),'--method',case['method'],'--expect-status',case['status']]
+                for name in ('mapping','source','assertion'):
+                    args += ['--'+name,str(ROOT/case[name]),'--'+name+'-sha256',case[name+'_sha256']]
+                args += ['--mapping-schema-sha256',case['mapping_schema_sha256'],'--assertion-schema-sha256',case['assertion_schema_sha256']]
+                self.assertEqual(invoke(args),(0,(ROOT/case['report']).read_bytes()))
+            err=io.StringIO()
+            with patch.dict(os.environ,{'AXIOM_LOCAL_TOKEN':'different-fixture-token-1234567890-ABCDE'}),redirect_stderr(err):
+                with self.assertRaises(SystemExit) as exc:invoke(args)
+            self.assertEqual(exc.exception.code,2);self.assertNotIn(TOKEN,err.getvalue())
+
+    def test_forged_well_framed_source_report_rejected_by_client(self):
+        import socketserver, threading
+        request=req(CASES[0]);actual=verify_source_request(request)
+        actual['report']['actual_difference_millippm']+=1
+        actual['report_sha256']=digest(encoded(actual['report'])+b'\n');payload=encoded(actual)+b'\n'
+        head=(b'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: '+str(len(payload)).encode()+
+              b'\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n\r\n')
+        class Handler(socketserver.BaseRequestHandler):
+            def handle(self):
+                received=bytearray()
+                while b'\r\n\r\n' not in received:received.extend(self.request.recv(4096))
+                headers,body=bytes(received).split(b'\r\n\r\n',1)
+                length=int(next(l.split(b': ',1)[1] for l in headers.split(b'\r\n') if l.startswith(b'Content-Length: ')))
+                while len(body)<length:body+=self.request.recv(4096)
+                self.request.sendall(head+payload)
+        with socketserver.TCPServer(('127.0.0.1',0),Handler) as server:
+            thread=threading.Thread(target=server.handle_request,daemon=True);thread.start()
+            with self.assertRaisesRegex(ValueError,'LOCAL_NATIVE_REPORT_PARITY_MISMATCH'):
+                client_verify_source(server.server_address[1],TOKEN,request)
+            thread.join(timeout=3)
+
     def test_bad_pins_paths_bounds_and_expected_status(self):
         original=req(CASES[0])
         with serve() as port,patch('axiom.local_api.annual_claim.verify_bytes',side_effect=AssertionError('bad input reaches native')):
