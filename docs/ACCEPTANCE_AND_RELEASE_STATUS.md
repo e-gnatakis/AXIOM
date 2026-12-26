@@ -1,6 +1,6 @@
 # AXIOM acceptance and release status
 
-**Audited:** 2026-12-26 UTC · **Source revision:** `74bee4ef592f15a0f480b071bbdd8b8ba3519d34` (merged #69, tree `e7cfd130a239ba1206e67d232cbd82a5284b0ad3`). This is a scope and evidence crosswalk, not a percent-complete estimate or a release announcement.
+**Audited:** 2026-12-26 UTC · **Source revision:** `74bee4ef592f15a0f480b071bbdd8b8ba3519d34` (merged #69, tree `e7cfd130a239ba1206e67d232cbd82a5284b0ad3`). This is a scope and evidence crosswalk, not a percent-complete estimate or a release announcement. The [current release gates](RELEASE_GATES_CURRENT.md) record the newer #74 exact CI, additional actual workflows and actionable release decisions without overwriting the historical evidence below.
 
 ## What can be used today?
 
