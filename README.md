@@ -137,7 +137,7 @@ acceptance, rejection and inconclusive outcomes separate from consistency. The
 reexecutes both types of portable CVRs while keeping legacy 0.1–0.3 formats.
 The [0.5 polynomial archive plan](docs/CHECK_PLAN_0.5.md) adds actual bounded
 nonlinear replay alongside representative integer and rational records, while
-retaining the eight-step bound and previous formats. The [0.6 dependency plan](docs/CHECK_PLAN_0.6.md) runs only checks whose explicit prerequisite outcomes match, reports blocked checks as NOT_RUN, and distinguishes all-executed from partial completion.
+retaining the eight-step bound and previous formats. The [0.6 dependency plan](docs/CHECK_PLAN_0.6.md) runs only checks whose explicit prerequisite outcomes match, reports blocked checks as NOT_RUN, and distinguishes all-executed from partial completion. The [portable workflow receipt](docs/PLAN_RECEIPT_0.1.md) binds exact report/plan and artifact pins to a fresh local replay, including the actual NOAA and Palmer Library archive example. Receipt consistency is not scientific truth.
 
 ### Verify a bounded typed mathematical assertion
 

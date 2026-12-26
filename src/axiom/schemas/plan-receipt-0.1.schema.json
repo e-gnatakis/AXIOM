@@ -1,0 +1,385 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM portable dependency workflow receipt 0.1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "plan_format",
+    "plan_id",
+    "plan_sha256",
+    "plan_schema_sha256",
+    "report_format",
+    "report_sha256",
+    "receipt_schema_sha256",
+    "plan_status",
+    "plan_exit_code",
+    "counts",
+    "steps",
+    "executed_steps_recomputed",
+    "scientific_truth_established",
+    "producer_authenticated",
+    "canonical_promotion_authorized"
+  ],
+  "properties": {
+    "format": {
+      "const": "AXIOM-PLAN-RECEIPT/0.1"
+    },
+    "plan_format": {
+      "const": "AXIOM-CHECK-PLAN/0.6"
+    },
+    "plan_id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "plan_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "plan_schema_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "report_format": {
+      "const": "AXIOM-CHECK-PLAN-RESULT/0.6"
+    },
+    "report_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "receipt_schema_sha256": {
+      "$ref": "#/$defs/digest"
+    },
+    "plan_status": {
+      "enum": [
+        "ALL_EXPECTATIONS_MET",
+        "COMPLETED_WITH_NOT_RUN"
+      ]
+    },
+    "plan_exit_code": {
+      "enum": [
+        0,
+        1
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "executed",
+        "not_run"
+      ],
+      "properties": {
+        "executed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "not_run": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "method",
+          "state",
+          "decision_status",
+          "expected_status",
+          "requires",
+          "blocked_by",
+          "declared_artifacts",
+          "schema_pins",
+          "envelope_sha256"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/identifier"
+          },
+          "method": {
+            "enum": [
+              "validate-bundle",
+              "replay-exact",
+              "check-smt2",
+              "check-finite",
+              "replay-finite-record",
+              "replay-rational-record",
+              "replay-polynomial-record"
+            ]
+          },
+          "state": {
+            "enum": [
+              "EXECUTED",
+              "NOT_RUN"
+            ]
+          },
+          "decision_status": {
+            "enum": [
+              "VALIDATED",
+              "ACCEPTED",
+              "REJECTED",
+              "INCONCLUSIVE",
+              "SAT",
+              "UNSAT",
+              "NOT_RUN"
+            ]
+          },
+          "expected_status": {
+            "enum": [
+              "VALIDATED",
+              "ACCEPTED",
+              "REJECTED",
+              "INCONCLUSIVE",
+              "SAT",
+              "UNSAT"
+            ]
+          },
+          "requires": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "step_id",
+                "required_status"
+              ],
+              "properties": {
+                "step_id": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "required_status": {
+                  "enum": [
+                    "VALIDATED",
+                    "ACCEPTED",
+                    "REJECTED",
+                    "INCONCLUSIVE",
+                    "SAT",
+                    "UNSAT"
+                  ]
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 7
+          },
+          "blocked_by": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "step_id",
+                "required_status",
+                "observed_status"
+              ],
+              "properties": {
+                "step_id": {
+                  "$ref": "#/$defs/identifier"
+                },
+                "required_status": {
+                  "enum": [
+                    "VALIDATED",
+                    "ACCEPTED",
+                    "REJECTED",
+                    "INCONCLUSIVE",
+                    "SAT",
+                    "UNSAT"
+                  ]
+                },
+                "observed_status": {
+                  "enum": [
+                    "VALIDATED",
+                    "ACCEPTED",
+                    "REJECTED",
+                    "INCONCLUSIVE",
+                    "SAT",
+                    "UNSAT",
+                    "NOT_RUN"
+                  ]
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 7
+          },
+          "declared_artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "role",
+                "path",
+                "sha256"
+              ],
+              "properties": {
+                "role": {
+                  "enum": [
+                    "bundle_manifest",
+                    "reference",
+                    "candidate",
+                    "statement",
+                    "expected_keys",
+                    "record",
+                    "report",
+                    "smt2",
+                    "assertion"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 524
+                },
+                "sha256": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 6
+          },
+          "schema_pins": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "schema_sha256": {
+                "$ref": "#/$defs/digest"
+              },
+              "result_schema_sha256": {
+                "$ref": "#/$defs/digest"
+              },
+              "envelope_schema_sha256": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          },
+          "envelope_sha256": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "state": {
+                  "const": "NOT_RUN"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "decision_status": {
+                  "const": "NOT_RUN"
+                },
+                "blocked_by": {
+                  "minItems": 1
+                },
+                "envelope_sha256": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "decision_status": {
+                  "enum": [
+                    "VALIDATED",
+                    "ACCEPTED",
+                    "REJECTED",
+                    "INCONCLUSIVE",
+                    "SAT",
+                    "UNSAT"
+                  ]
+                },
+                "blocked_by": {
+                  "maxItems": 0
+                },
+                "envelope_sha256": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "executed_steps_recomputed": {
+      "const": true
+    },
+    "scientific_truth_established": {
+      "const": false
+    },
+    "producer_authenticated": {
+      "const": false
+    },
+    "canonical_promotion_authorized": {
+      "const": false
+    }
+  },
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "identifier": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$",
+      "minLength": 1,
+      "maxLength": 160
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "plan_status": {
+            "const": "ALL_EXPECTATIONS_MET"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "plan_exit_code": {
+            "const": 0
+          },
+          "counts": {
+            "properties": {
+              "not_run": {
+                "const": 0
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "plan_exit_code": {
+            "const": 1
+          },
+          "counts": {
+            "properties": {
+              "not_run": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

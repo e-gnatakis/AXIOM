@@ -1,0 +1,164 @@
+{
+  "format": "AXIOM-CHECK-PLAN/0.6",
+  "plan_id": "library-noaa-palmer-blocked-control",
+  "steps": [
+    {
+      "id": "finite-noaa-negative",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "experiments/finite-noaa/archive/negative-assertion.json",
+        "sha256": "28e271845017f932a2c5dc523a434411eeb88046dbb948f8b1154cae9ee41219"
+      },
+      "record": {
+        "path": "experiments/finite-noaa/archive/negative/record.json",
+        "sha256": "f30c33667049c7cc8a25654fb5f57a238b8579ab0911f15aed0c2eaa60559634"
+      },
+      "report": {
+        "path": "experiments/finite-noaa/archive/negative/report.json",
+        "sha256": "8475355145863b055ece9b6dd4d1e5487fdc4fd74594df0e84ee59b96176999f"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "noaa-annual-difference-millippm-negative",
+      "claim_kind": "axiom_claim",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f",
+      "expected_status": "REJECTED",
+      "requires": []
+    },
+    {
+      "id": "finite-noaa-accepted",
+      "method": "replay-finite-record",
+      "artifact": {
+        "path": "experiments/finite-noaa/archive/accepted-assertion.json",
+        "sha256": "eda2c0e3f5da54a91b1cd70dbdbfc633548a8eeb0f599c3a5e0c652bba154c81"
+      },
+      "record": {
+        "path": "experiments/finite-noaa/archive/accepted/record.json",
+        "sha256": "e27f0aa7e7fe1f5214b44282d12dd8cfdf44f231da9e25db9750d824b940879c"
+      },
+      "report": {
+        "path": "experiments/finite-noaa/archive/accepted/report.json",
+        "sha256": "4cb0860945a7d8ce39639a5ed111c995ba9fe1faf0c6c1f68cf6654baef47e79"
+      },
+      "schema_sha256": "1af292a1c72d4835797201d6a86a4013ac63edf5ff5125ab8e6de82ab5117129",
+      "envelope_schema_sha256": "d2c436ddee217e8c88cf79bfaca217e9e7523b626f2fb84be21a44cd4af988fd",
+      "claim_id": "noaa-annual-difference-millippm-accepted",
+      "claim_kind": "axiom_claim",
+      "source_commit": "776a94f6e119a48ecef44ca7b8fa853251359c0f",
+      "expected_status": "ACCEPTED",
+      "requires": [
+        {
+          "step_id": "finite-noaa-negative",
+          "required_status": "REJECTED"
+        }
+      ]
+    },
+    {
+      "id": "rational-palmer-gentoo-synthetic-negative",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "experiments/rational-palmer/archive/gentoo-synthetic-negative-assertion.json",
+        "sha256": "a74cdac19ad8dc7373c13f7adacdfc40308c211228c3d9bb6318460d78a5cee0"
+      },
+      "record": {
+        "path": "experiments/rational-palmer/archive/gentoo-synthetic-negative/record.json",
+        "sha256": "1e22af45b6d7c07815c15bea329159b7f8272b49b459e8fb3810caa509992a5a"
+      },
+      "report": {
+        "path": "experiments/rational-palmer/archive/gentoo-synthetic-negative/report.json",
+        "sha256": "85fc59cfdd98f3224a78efc15ce7180e0777937e1f53375bc4d2b05e04979a3e"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "palmer-gentoo-synthetic-negative",
+      "claim_kind": "axiom_claim",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56",
+      "expected_status": "REJECTED",
+      "requires": []
+    },
+    {
+      "id": "rational-palmer-adelie-accepted",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "experiments/rational-palmer/archive/adelie-accepted-assertion.json",
+        "sha256": "9f66de6c963857114f90ba2aca170b1c932a4d7918a383cee7e4bafb73798f5b"
+      },
+      "record": {
+        "path": "experiments/rational-palmer/archive/adelie-accepted/record.json",
+        "sha256": "1f0df8349dec0cae507403e144b201ece2c873644d03c6cc2e84da49b168dc6e"
+      },
+      "report": {
+        "path": "experiments/rational-palmer/archive/adelie-accepted/report.json",
+        "sha256": "b271d87ddbbf1fecbfafb0966f63cfbe3d9dc7a081b80bdbbda14745e4032593"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "palmer-adelie-accepted",
+      "claim_kind": "axiom_claim",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56",
+      "expected_status": "ACCEPTED",
+      "requires": [
+        {
+          "step_id": "rational-palmer-gentoo-synthetic-negative",
+          "required_status": "REJECTED"
+        }
+      ]
+    },
+    {
+      "id": "rational-palmer-chinstrap-accepted",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "experiments/rational-palmer/archive/chinstrap-accepted-assertion.json",
+        "sha256": "e5b51545525b4b5aa1c1015ee4e3c46110c0a78e8f42124a10af373beb37e140"
+      },
+      "record": {
+        "path": "experiments/rational-palmer/archive/chinstrap-accepted/record.json",
+        "sha256": "253a45ebb75e802c728c06a59bb351f4185a13906e44000d5485409aaedda015"
+      },
+      "report": {
+        "path": "experiments/rational-palmer/archive/chinstrap-accepted/report.json",
+        "sha256": "b62eb76afe27201cc0bb554330b5c3fd7ad7836e9f5f28b6682705a1bc6bea52"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "palmer-chinstrap-accepted",
+      "claim_kind": "axiom_claim",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56",
+      "expected_status": "ACCEPTED",
+      "requires": [
+        {
+          "step_id": "rational-palmer-gentoo-synthetic-negative",
+          "required_status": "REJECTED"
+        }
+      ]
+    },
+    {
+      "id": "rational-palmer-gentoo-accepted",
+      "method": "replay-rational-record",
+      "artifact": {
+        "path": "experiments/rational-palmer/archive/gentoo-accepted-assertion.json",
+        "sha256": "24e3ac0b83a9082480492c071b1c374f8cfd3f9d8a7fae0954cbd7d1e7d930fb"
+      },
+      "record": {
+        "path": "experiments/rational-palmer/archive/gentoo-accepted/record.json",
+        "sha256": "52b9ab8343c9fe517c3e9712f9faf1e38fedbf3627b275ce8bc2809a3990297d"
+      },
+      "report": {
+        "path": "experiments/rational-palmer/archive/gentoo-accepted/report.json",
+        "sha256": "9145741d46190e93fc3b6e611e90929fe0185a58c2921079ff178790d6a7dd93"
+      },
+      "schema_sha256": "7af8427855059ffa150dd057cf32e2198d0b5e9b6d8dcd29dccee7504c756e73",
+      "result_schema_sha256": "c81f62a31650779e2431f30e687efee93487990c59975c09a7791bf19c2884ff",
+      "claim_id": "palmer-gentoo-accepted",
+      "claim_kind": "axiom_claim",
+      "source_commit": "3c27b6540ccd9dc2669369e99b1dd53ff4d78f56",
+      "expected_status": "ACCEPTED",
+      "requires": [
+        {
+          "step_id": "rational-palmer-gentoo-synthetic-negative",
+          "required_status": "ACCEPTED"
+        }
+      ]
+    }
+  ]
+}
