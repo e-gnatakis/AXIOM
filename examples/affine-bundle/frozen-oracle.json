@@ -1,0 +1,235 @@
+{
+  "base": "3545fc3e92d0764227008d0eac9a641d33bc1130",
+  "cases": [
+    {
+      "bundle": "examples/affine-synthesis/unique-overdetermined-report.json",
+      "bundle_sha256": "dda6389c20aae3e1b33ba9119d2aefd70f635d5ba0651ca82813e19ec5c765b9",
+      "case": "unique-overdetermined",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "b6431b1085607271b8d44b9548902f09794b2cf33b24abac4f5818249e3e5fb7",
+      "source": "examples/linear-system/unique-overdetermined.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "efd27c8b7118d36af63557763881c466832e477b7b17127d1064aa2cb24627db"
+    },
+    {
+      "bundle": "examples/affine-synthesis/unique-refutes-inconsistent-report.json",
+      "bundle_sha256": "36121b996b40780a0ceef244847fac5734540df4d8b77fab4b562820132f8c4b",
+      "case": "unique-refutes-inconsistent",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "17526d069efeab3e8af7dcf897df247768ef292f066edbc7846c33fa9938ae79",
+      "source": "examples/linear-system/unique-refutes-inconsistent.json",
+      "source_claim_status": "REJECTED",
+      "source_sha256": "ff27f165c0e6c00fe4002fcdc0ff5b8176cd48d234e3eb6e3950fed45d081092"
+    },
+    {
+      "bundle": "examples/affine-synthesis/unique-consistent-report.json",
+      "bundle_sha256": "8fd1060818898aa6c5a314b1d0a06ae60e6ae9963229559c5f2ffab94bc8d745",
+      "case": "unique-consistent",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "dbc7a52ed2e74ef80b2ea6e2d18e44d9f0f713fd523bd567429e204f2cdf7504",
+      "source": "examples/linear-system/particular-consistent.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "2a1ad5aebf26170ccb87735903549e1c6b2a70b4a4c79db5693c5f6e2693ca27"
+    },
+    {
+      "bundle": "examples/affine-synthesis/two-solutions-refute-unique-report.json",
+      "bundle_sha256": "a1cbc9a65d06b587678802ba5732c1df97aec74f4c7bb4b0b8763df310d4f9d6",
+      "case": "two-solutions-refute-unique",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "0dd2481759ca40a5a02645e3c39e3219f04728e83e69049a081f417d2ece8fe6",
+      "source": "examples/linear-system/two-solutions-refute-unique.json",
+      "source_claim_status": "REJECTED",
+      "source_sha256": "375dbe4c15a65f9311d91285690e9a06a26094807b4108b0e70e03bd74d512e0"
+    },
+    {
+      "bundle": "examples/affine-synthesis/two-solutions-consistent-report.json",
+      "bundle_sha256": "2fef40909015ec83422ee52302e5f5c62a4bf7d2b81601e3c334893ffdb82219",
+      "case": "two-solutions-consistent",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "7448b60a811d19d127d64db85bc718cb08dcff878fdd84905704914e03b49669",
+      "source": "examples/linear-system/two-solutions-consistent.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "c6a8cdcf70cc3795793c38c3db06b3974be6646b6916e42e64a1c956415f1328"
+    },
+    {
+      "bundle": "examples/affine-synthesis/two-solutions-refute-inconsistent-report.json",
+      "bundle_sha256": "dbc9f4956cae532e1a1745571c62e4ddb40bb2ccab97c492d4c8be568162696f",
+      "case": "two-solutions-refute-inconsistent",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "488fc8ad14653f330c4f47d21ca1537687d26c48342fa231c65aba7c3dd0911c",
+      "source": "examples/linear-system/two-solutions-refute-inconsistent.json",
+      "source_claim_status": "REJECTED",
+      "source_sha256": "1cc65228b41a04f419709f3ae9d4e4e5d9e446ae798273edb92c57eef19c985c"
+    },
+    {
+      "bundle": "examples/affine-synthesis/nullity-two-report.json",
+      "bundle_sha256": "8c619e4e89a0f029ef44bf34cdd350591b13b49b8a9cdf4d8d10f4b78d05d12c",
+      "case": "nullity-two",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "53fc35d91ddf55fd4de78ee96b9f854a994bec890f75157626206d07018b6600",
+      "source": "examples/affine-synthesis/nullity-two.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "99e82abaa5bf4e7e41665796022a31f0207bcb4ef376fad89910cf1366e1b362"
+    },
+    {
+      "bundle": "examples/affine-synthesis/nullity-two-refutes-unique-report.json",
+      "bundle_sha256": "9aec9bec551a1d42ab1cfc342d28b6ba38d082f452c6663635e1faa706a1b485",
+      "case": "nullity-two-refutes-unique",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "4a282fc6acdd00b0cdb0928b2a9f1378c5068486c9e839b828175cf61b5c7fa7",
+      "source": "examples/affine-synthesis/nullity-two-refutes-unique.json",
+      "source_claim_status": "REJECTED",
+      "source_sha256": "721cfe46bb0b2b3a33c9bc8f54bbcbba3e6e6ab44736a5055eb2ee8d60e85a13"
+    },
+    {
+      "bundle": "examples/affine-synthesis/zero-system-full-basis-report.json",
+      "bundle_sha256": "f05b9851a12a8d966d2823c2015133fa4fe1904d9c36a0c83f7c037e349a04ba",
+      "case": "zero-system-full-basis",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "7067eb4f260ac8826505d47afbce27e99958902dab1254bb34ddbbd1e67d6d24",
+      "source": "examples/system-synthesis/zero-system-multiple.json",
+      "source_claim_status": "REJECTED",
+      "source_sha256": "1f6d109e746caeeefeb9c2cc88e8886c8655b85390ad195187c975cc3e69f276"
+    },
+    {
+      "bundle": "examples/affine-synthesis/dual-inconsistent-report.json",
+      "bundle_sha256": "f734c8b599cd545e19392106165f7a1a53f747d30fa9fe83e495426738b24d39",
+      "case": "dual-inconsistent",
+      "expected_verification": "VERIFIED",
+      "family_status": "INCONSISTENT_VERIFIED",
+      "native_verification_report_sha256": "74f6ea0af014f18e79b4d7c7e3477d921b358d635b8b14465148837f5d06005d",
+      "source": "examples/linear-system/dual-inconsistent.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "8595b9c67969eb24aebeffb28d3efd48aeaaab5e6c01c680540a30ceb660469f"
+    },
+    {
+      "bundle": "examples/affine-synthesis/dual-refutes-consistent-report.json",
+      "bundle_sha256": "50e9f9ab3d282437986b13ceb14fb940fb8ac258778631d43e792408c980175f",
+      "case": "dual-refutes-consistent",
+      "expected_verification": "VERIFIED",
+      "family_status": "INCONSISTENT_VERIFIED",
+      "native_verification_report_sha256": "1453df3c1fcf5461333a76abda1502593de6261679eeaf8f117947139dfdf0ee",
+      "source": "examples/linear-system/dual-refutes-consistent.json",
+      "source_claim_status": "REJECTED",
+      "source_sha256": "412ea83fd323b340f496d670234b0b21f182f6ae7564bbdd1c616ed73fe15317"
+    },
+    {
+      "bundle": "examples/affine-synthesis/dual-refutes-unique-report.json",
+      "bundle_sha256": "831915d9bdb8740b2ed4235d7f5c056b9c10373620adc6f8cb1ed7c1acfeede7",
+      "case": "dual-refutes-unique",
+      "expected_verification": "VERIFIED",
+      "family_status": "INCONSISTENT_VERIFIED",
+      "native_verification_report_sha256": "daf4f0a128737b09016783955de09b3b765fefbcc057b302ba4833c8f7c7cdab",
+      "source": "examples/linear-system/dual-refutes-unique.json",
+      "source_claim_status": "REJECTED",
+      "source_sha256": "4ed3f0c958a571098516a706d8c384d28a7b089cbb8454fa133d24932b94f5fd"
+    },
+    {
+      "bundle": "examples/affine-synthesis/zero-system-inconsistent-report.json",
+      "bundle_sha256": "a66011cb4b7d71359a81a3d7e72b4e0aa046cf7566d317dea9d13d4839effc38",
+      "case": "zero-system-inconsistent",
+      "expected_verification": "VERIFIED",
+      "family_status": "INCONSISTENT_VERIFIED",
+      "native_verification_report_sha256": "513ba054eea291b36190529bcbe017d9c5ebea125c2fd07ab253f4a93c176ab9",
+      "source": "examples/system-synthesis/zero-system-inconsistent.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "766ee44e90157aa1e3e08922249feee08a2e61091b4405b715e371b9d1dc9720"
+    },
+    {
+      "bundle": "examples/affine-synthesis/particular-literal-exhaustion-report.json",
+      "bundle_sha256": "e645316c6b6c704aa62ce8d1fdb4de4202969353545d7896fe29944807f7a113",
+      "case": "particular-literal-exhaustion",
+      "expected_verification": "REJECT_BUNDLE",
+      "family_status": "INCONCLUSIVE",
+      "source": "examples/system-synthesis/particular-literal-exhaustion.json",
+      "source_claim_status": "INCONCLUSIVE",
+      "source_sha256": "f6a67bbcddfca2ed53bd58ee219b1625c7afdec58c2d711205526f5e020d08a0"
+    },
+    {
+      "bundle": "examples/affine-synthesis/basis-literal-exhaustion-report.json",
+      "bundle_sha256": "fd068bc5c58bcd5893da55ea005aaa83755bb30faef642b0ca0db0c1982976ba",
+      "case": "basis-literal-exhaustion",
+      "expected_verification": "REJECT_BUNDLE",
+      "family_status": "INCONCLUSIVE",
+      "source": "examples/affine-synthesis/basis-literal-exhaustion.json",
+      "source_claim_status": "INCONCLUSIVE",
+      "source_sha256": "a8b1c5b5fb556b2d7dd74f8167e8c61bad02ee47944061648f27209112b873cc"
+    },
+    {
+      "bundle": "examples/affine-synthesis/dual-literal-exhaustion-report.json",
+      "bundle_sha256": "0e1a78b9cd484bb9627f3e2b7b46d8bec094f48f778011f73d6bfd48f7f007bc",
+      "case": "dual-literal-exhaustion",
+      "expected_verification": "REJECT_BUNDLE",
+      "family_status": "INCONCLUSIVE",
+      "source": "examples/system-synthesis/dual-literal-exhaustion.json",
+      "source_claim_status": "INCONCLUSIVE",
+      "source_sha256": "409723af356e4572b0a3c7edf2c99ee93a1188343a7e89a0cfad353addd8cd35"
+    },
+    {
+      "bundle": "examples/affine-synthesis/dense-elimination-limit-report.json",
+      "bundle_sha256": "eacde50f42fb6ddf6fb4f2801172c534ee54c1ef7a42322a8cbd079c4c9cbcaa",
+      "case": "dense-elimination-limit",
+      "expected_verification": "REJECT_BUNDLE",
+      "family_status": "INCONCLUSIVE",
+      "source": "examples/linear-system/resource-rank-not-unique-proof.json",
+      "source_claim_status": "INCONCLUSIVE",
+      "source_sha256": "0878c67bc4e1d564f47662d486b56b460ccc9668b2580d4f4f3a34666978298d"
+    },
+    {
+      "bundle": "examples/affine-synthesis/actual-rank-gate-limit-report.json",
+      "bundle_sha256": "6ff86210495ddf4f34973b72bdcc98f7eb3780c8e47a6b296ea18d20080637f6",
+      "case": "actual-rank-gate-limit",
+      "expected_verification": "REJECT_BUNDLE",
+      "family_status": "INCONCLUSIVE",
+      "source": "examples/system-synthesis/rank-synthesis-gate-limit.json",
+      "source_claim_status": "INCONCLUSIVE",
+      "source_sha256": "3e3638c67821eaef32638facd10c87e68dd0870a6be6053f7a3d067d9bb495de"
+    },
+    {
+      "bundle": "examples/affine-bundle/alternate-valid-basis.json",
+      "bundle_sha256": "5c131a652792cb3b1ac60359b3bdb54e1928e3b6964171eadd7dca45762548d7",
+      "case": "alternate-valid-basis",
+      "expected_verification": "VERIFIED",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "527c5b482bf8c9e12c336ba841cb5558c67ca6223a289f6c26b6c696df4014d6",
+      "note": "independently authored alternate basis and actual native verifier; elimination count deliberately unauthenticated",
+      "source": "examples/affine-synthesis/nullity-two.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "99e82abaa5bf4e7e41665796022a31f0207bcb4ef376fad89910cf1366e1b362"
+    },
+    {
+      "bundle": "examples/affine-bundle/equivalent-but-unrelated-matrix.json",
+      "bundle_sha256": "50c16d3e07ed398e32025940d5b1e0bb2a2458b810748fb388f895a3b955880f",
+      "case": "equivalent-but-unrelated-matrix",
+      "expected_verification": "REJECT_BUNDLE",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "1a584b3234c43b8490d517dd6899007ca7fdccba171200fe62ad6512bf969e48",
+      "note": "independently authored alternate basis and actual native verifier; elimination count deliberately unauthenticated",
+      "source": "examples/affine-synthesis/nullity-two.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "99e82abaa5bf4e7e41665796022a31f0207bcb4ef376fad89910cf1366e1b362"
+    },
+    {
+      "bundle": "examples/affine-bundle/unrelated-source-claim-proof.json",
+      "bundle_sha256": "3d4d2c38db370425732bdf67c36c76197801d2e05c1357baeca6d2233f1b7815",
+      "case": "unrelated-source-claim-proof",
+      "expected_verification": "REJECT_BUNDLE",
+      "family_status": "BASIS_VERIFIED",
+      "native_verification_report_sha256": "4a282fc6acdd00b0cdb0928b2a9f1378c5068486c9e839b828175cf61b5c7fa7",
+      "note": "actual valid native proof for different raw system claim, outer source metadata repinned but derived ID mismatches",
+      "source": "examples/affine-synthesis/nullity-two.json",
+      "source_claim_status": "ACCEPTED",
+      "source_sha256": "99e82abaa5bf4e7e41665796022a31f0207bcb4ef376fad89910cf1366e1b362"
+    }
+  ],
+  "oracle": "original 13 decisive plus 5 nonproof immutable synthesis reports, actual independent native rechecks before new verifier; separately authored valid alternate and exact source mismatch controls, no synthesis execution"
+}
