@@ -288,6 +288,8 @@ See the [current release gates](docs/RELEASE_GATES_CURRENT.md) for the latest ex
 
 The [historical Michelson cross-source replay](research/michelson-r-replay/README.md) recomputes three published numerical summaries from independently pinned R data, with native exact aggregate controls. Direct NIST raw replay remains NOT_RUN; this is not measurement or whole-paper verification.
 
+The [Count-catcher regression replay](research/count-catcher-nohint-replay/README.md) independently counts one pinned author-repository Boolean fixture with native finite enumeration and separate exact cross-checks, without executing the upstream proof tool or verifying its certificates.
+
 AXIOM is not a hostile-input multitenant service, deployed public verification API or universal proof engine. Source provenance, producer identity, sampling independence, scientific interpretation and the exact statement-to-claim correspondence require separate review.
 
 ## Development and reuse
