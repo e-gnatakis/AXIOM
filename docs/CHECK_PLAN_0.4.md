@@ -1,5 +1,7 @@
 # Local verification plan 0.4: portable rational CVR replay
 
+For the compatible extension that replays a portable polynomial CVR, see [plan 0.5](CHECK_PLAN_0.5.md). The 0.4 contract remains unchanged.
+
 The 0.4 plan extends [plan 0.3](CHECK_PLAN_0.3.md) with one explicit method:
 `replay-rational-record`. It reexecutes a
 [portable rational grid CVR](RATIONAL_RECORD_0.1.md) using the existing

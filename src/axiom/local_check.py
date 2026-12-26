@@ -24,6 +24,8 @@ FINITE_REPLAY_FORMAT = "AXIOM-LOCAL-CHECK/0.3"
 FINITE_REPLAY_SCHEMA = SCHEMA_PATH.with_name("local-check-0.3.schema.json")
 RATIONAL_REPLAY_FORMAT = "AXIOM-LOCAL-CHECK/0.4"
 RATIONAL_REPLAY_SCHEMA = SCHEMA_PATH.with_name("local-check-0.4.schema.json")
+POLYNOMIAL_REPLAY_FORMAT = "AXIOM-LOCAL-CHECK/0.5"
+POLYNOMIAL_REPLAY_SCHEMA = SCHEMA_PATH.with_name("local-check-0.5.schema.json")
 
 
 def envelope(method, status, provenance, result):
@@ -57,17 +59,19 @@ def validate_result_envelope(report):
             schema_path = FINITE_REPLAY_SCHEMA
         elif report.get("format") == RATIONAL_REPLAY_FORMAT:
             schema_path = RATIONAL_REPLAY_SCHEMA
+        elif report.get("format") == POLYNOMIAL_REPLAY_FORMAT:
+            schema_path = POLYNOMIAL_REPLAY_SCHEMA
     schema = json.loads(schema_path.read_bytes())
     Draft202012Validator(schema).validate(report)
     hashes = {item["role"]: item["sha256"]
               for item in report["provenance"]["inputs"]}
     result = report["result"]
-    if report["method"] == "replay-rational-record":
+    if report["method"] in ("replay-rational-record", "replay-polynomial-record"):
         if (any(hashes[role] != result[role + "_sha256"] for role in
                 ("assertion", "schema", "result_schema", "record", "report"))
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]*", result["claim_id"])
                 or result["source_commit_field_checked"] != (result["claimed_source_commit"] is not None)):
-            raise ValueError("rational CVR replay identity or provenance mismatch")
+            raise ValueError("polynomial CVR replay identity or provenance mismatch" if report["method"] == "replay-polynomial-record" else "rational CVR replay identity or provenance mismatch")
     elif report["method"] == "replay-finite-record":
         if (any(hashes[role] != result[role + "_sha256"] for role in
                 ("assertion", "schema", "envelope_schema", "record", "report"))
@@ -189,6 +193,33 @@ def recheck_saved_rational_record(args):
     actual = check_rational_record(args)
     if encoded(saved) != encoded(actual):
         raise ValueError("saved rational CVR replay envelope differs from independently recomputed result")
+    return actual
+
+
+def check_polynomial_record(args):
+    """Actually replay a portable polynomial CVR, retaining its recorded outcome."""
+    from axiom.polynomial_record import recheck as replay_record
+    result = replay_record(args, _read_local(args.record), _read_local(args.report))
+    if result["recorded_status"] != args.expect_status:
+        raise ValueError("polynomial CVR outcome differs from independent expectation")
+    result["claim_kind"] = args.claim_kind
+    result["claimed_source_commit"] = args.source_commit
+    report = envelope("replay-polynomial-record", "CONSISTENT", {
+        "backend": "AXIOM polynomial CVR replay",
+        "inputs": [{"role": role, "sha256": result[role + "_sha256"]}
+                   for role in ("assertion", "schema", "result_schema", "record", "report")],
+    }, result)
+    report["format"] = POLYNOMIAL_REPLAY_FORMAT
+    return validate_result_envelope(report)
+
+
+def recheck_saved_polynomial_record(args):
+    saved = validate_result_envelope(load_json(_read_local(args.compare_envelope)))
+    if saved["method"] != "replay-polynomial-record":
+        raise ValueError("saved envelope method differs from explicitly requested method")
+    actual = check_polynomial_record(args)
+    if encoded(saved) != encoded(actual):
+        raise ValueError("saved polynomial CVR replay envelope differs from independently recomputed result")
     return actual
 
 
@@ -399,10 +430,23 @@ def main(argv=None):
     rational_archive.add_argument("--source-commit")
     rational_archive.add_argument("--expect-status", required=True, choices=("ACCEPTED", "REJECTED", "INCONCLUSIVE"))
     rational_archive.add_argument("--compare-envelope", type=Path)
+    polynomial_archive = methods.add_parser("replay-polynomial-record", help="replay a pinned portable polynomial CVR")
+    polynomial_archive.add_argument("assertion", type=Path)
+    for pin_name in ("input-sha256", "schema-sha256", "result-schema-sha256", "record-sha256", "report-sha256"):
+        polynomial_archive.add_argument("--" + pin_name, required=True)
+    polynomial_archive.add_argument("--record", type=Path, required=True)
+    polynomial_archive.add_argument("--report", type=Path, required=True)
+    polynomial_archive.add_argument("--claim-id", required=True)
+    polynomial_archive.add_argument("--claim-kind", choices=CLAIM_KINDS, default="axiom_claim")
+    polynomial_archive.add_argument("--source-commit")
+    polynomial_archive.add_argument("--expect-status", required=True, choices=("ACCEPTED", "REJECTED", "INCONCLUSIVE"))
+    polynomial_archive.add_argument("--compare-envelope", type=Path)
     args = parser.parse_args(argv)
     try:
         # Argparse rejects unknown methods before any artifact or backend runs.
-        if args.method == "replay-rational-record":
+        if args.method == "replay-polynomial-record":
+            result = recheck_saved_polynomial_record(args) if args.compare_envelope is not None else check_polynomial_record(args)
+        elif args.method == "replay-rational-record":
             result = recheck_saved_rational_record(args) if args.compare_envelope is not None else check_rational_record(args)
         elif args.method == "replay-finite-record":
             result = recheck_saved_finite_record(args) if args.compare_envelope is not None else check_finite_record(args)

@@ -135,6 +135,9 @@ finite CVRs with independently pinned records and reports, keeping recorded
 acceptance, rejection and inconclusive outcomes separate from consistency. The
 [0.4 mixed integer/rational archive example](docs/CHECK_PLAN_0.4.md) independently
 reexecutes both types of portable CVRs while keeping legacy 0.1–0.3 formats.
+The [0.5 polynomial archive plan](docs/CHECK_PLAN_0.5.md) adds actual bounded
+nonlinear replay alongside representative integer and rational records, while
+retaining the eight-step bound and previous formats.
 
 ### Verify a bounded typed mathematical assertion
 
@@ -149,7 +152,7 @@ domains or treats an empty applicable domain as accepted.
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
 | Finite portable record | `axiom-finite-record`, `axiom-check replay-finite-record` | Complete CVR export, independently pinned finite report/record replay |
-| Polynomial portable record | `axiom-polynomial-record` | Exact nonlinear report CVR export and independently pinned raw record/report replay |
+| Polynomial portable record | `axiom-polynomial-record`, `axiom-check replay-polynomial-record` | Exact nonlinear report CVR export and independently pinned raw record/report replay |
 | Finite polynomial grid | `axiom-polynomial-check` | Exact bounded nonlinear products/powers, rational counterexamples and saved-report replay |
 | Rational portable record | `axiom-rational-record`, `axiom-check replay-rational-record` | Exact rational report CVR export and independently pinned raw record/report replay |
 | Finite rational grid | `axiom-rational-check` | Exact rational grid enumeration, weighted bounds and rational counterexamples |
