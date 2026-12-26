@@ -22,7 +22,7 @@ The default branch includes the versioned [Claim Bundle 0.1 contract](CLAIM_BUND
 
 | Component | Upstream license checked | Intended role | Decision |
 |---|---|---|---|
-| [Trivy](https://github.com/aquasecurity/trivy) | Apache-2.0 ([LICENSE](https://github.com/aquasecurity/trivy/blob/main/LICENSE)) | Dependency, secret, configuration and SBOM scanning | Add to CI when the first build workflow exists; it is not a runtime dependency. |
+| [Trivy](https://github.com/aquasecurity/trivy) | Apache-2.0 ([LICENSE](https://github.com/aquasecurity/trivy/blob/main/LICENSE)) | Dependency, secret, configuration and SBOM scanning | Planned, not implemented in the audited CI revision; it is not a runtime dependency. A reviewed dependency/SBOM/security scan remains a release gate. |
 | [Superpowers](https://github.com/obra/superpowers) | MIT ([LICENSE](https://github.com/obra/superpowers/blob/main/LICENSE)) | Optional agent-development workflow | Reuse workflow ideas or install as an external developer tool; do not vendor its code into AXIOM. |
 
 ## Experimental research-only candidate
@@ -53,7 +53,7 @@ Rattle is not a drop-in generic solver: it is a Rust-like verified programming l
 2. Completed baseline: establish the Python reference validator, adversarial bundle tests, and wheel packaging smoke check before adding proof backends.
 3. Completed first adapter: optional Z3 SMT-LIB integration with SAT/UNSAT/UNKNOWN, input hashing, version/timeout provenance, input bounds, and focused tests. Reviewed formula-to-claim encodings and isolated execution remain future work.
 4. Completed first proof adapter: pinned Lean 4.37.0 Lake comparator with sandbox preflight, source/lockfile hashes, timeout handling, paranoid external checkers, and a deliberately rejected custom-axiom fixture. Browser/hosted orchestration and stronger OS resource quotas remain out of scope.
-5. Add CI security scanning with Trivy and dependency/license inventory once the dependency surface stabilizes.
+5. Still open at the acceptance audit: reviewed CI security scanning and complete dependency/license/SBOM inventory. See [acceptance and release status](ACCEPTANCE_AND_RELEASE_STATUS.md).
 6. Only then consider broader proof backends such as Rocq, AnTT, or Rattle.
 
 ## License and provenance note
