@@ -81,9 +81,9 @@ actual enumeration against independently pinned input, schema, claim and
 status, and equality of every field. Both kinds of replay exit 2 with
 empty stdout on mismatch.
 
-No changes to Common Verification Record 0.1 or Library admission rules:
-a new reviewed export/import contract is necessary before promoting a finite
-result into a portable verification record, and scientific claim interpretation
-remains independent. No arbitrary code or network execution, no solver
+No changes to Common Verification Record 0.1 or Library admission rules.
+[Finite portable CVR export and replay](FINITE_RECORD_0.1.md) is supported for
+one finite result at a time; a plan report is not itself a CVR. Scientific
+claim interpretation and registry admission remain independent. No arbitrary code or network execution, no solver
 selection or hidden agent reasoning, no general proof or scientific truth
 claim. Controlled local artifact roots only.

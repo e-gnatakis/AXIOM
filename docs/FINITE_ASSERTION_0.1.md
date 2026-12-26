@@ -93,7 +93,7 @@ requires an independently specified expected status.
 This checker does not claim general theorem proving, unrestricted logic,
 cryptographically authenticated provenance, or hostile-input service isolation.
 The direct IR remains available; [local check and plan 0.2](CHECK_PLAN_0.2.md)
-also integrate finite verification under reviewed input and schema pins. CVR
-and Library ingestion still require a separately reviewed portable contract. Future broader
+also integrate finite verification under reviewed input and schema pins. [Portable finite CVR export and replay](FINITE_RECORD_0.1.md)
+are supported; Library ingestion still requires separately reviewed admission rules. Future broader
 claim semantics require typed additional predicates/quantifiers, exact translation
 review and independent positive/negative/counterexample verification.

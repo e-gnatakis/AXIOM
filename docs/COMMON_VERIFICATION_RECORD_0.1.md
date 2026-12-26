@@ -285,3 +285,11 @@ a sample-design-verified comparison.
 A manifest cannot establish data provenance, sampling independence, scientific
 validity or correctness of the original data transformation. It only
 constrains which keyed observations were included in this replay.
+
+## Finite integer assertion export and replay
+
+See [finite portable CVR 0.1](FINITE_RECORD_0.1.md) for bounded integer
+assertion execution, complete report export and independently pinned actual
+replay across ACCEPTED, REJECTED and INCONCLUSIVE outcomes. Its method is
+`test` and its backend is `AXIOM finite integer enumeration`. All existing
+CVR transport and consumer safeguards apply.
