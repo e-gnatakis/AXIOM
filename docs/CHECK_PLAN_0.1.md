@@ -116,14 +116,16 @@ for SMT, or verified statement-to-claim translation.
 
 ## Acceptance criteria beyond this local prototype
 
-| Goal | Current boundary | Evidence required to advance |
-| --- | --- | --- |
-| Typed claim specification and IR | Versioned local plans express methods, artifacts and expected backend outcomes, not claim semantics | Explicit typed claim/assumption representation and reviewed mapping to backend input; roundtrip and ambiguity/negation tests; reject unsupported mappings |
-| Orchestration | Ordered read-only pinned checks with replay; no inter-step artifacts | Define typed dependencies, artifact identities and failure semantics; demonstrate actual multi-method workflow with independent replay and negative cases |
-| Broader formal backends | Existing Z3 adapter and separate Lean comparator; no plan-level Lean or new backend | Bring verified archived Lean exchange into the typed contract; for each additional supported checker (e.g. AnTT/Rocq), pin actual toolchain, test real accepted/rejected/inconclusive inputs, archive complete evidence and replay |
-| Consumer integration | Local results; no canonical approval | Library-side ingestion tests with independently reviewed plan/input pins, preserve each status, reject tampering and unsupported versions; no automatic scientific verdict |
-| Trusted service | Local controlled process | Separate authenticated producers/owners, signed provenance and key policy, isolated resource limits and authorization, negative tenant/security/integrity tests and a deployable service |
-| Scientific interpretation | Backend-scoped decisions, never automatic truth | Independently reviewed claim-to-formula/data translation, artifact origin, assumptions, sampling and analysis; preserve uncertainty, disagreements and unresolved review |
+The implementation has advanced since plan 0.1. The table distinguishes observed, currently supported local capability from remaining research and deployment acceptance. It is not a percentage-complete estimate.
 
-Do not treat passing unit tests or this example alone as completion of these
-broader goals.
+| Goal | Implemented and exercised locally | Remaining evidence required |
+| --- | --- | --- |
+| Typed claim specification and IR | Bounded finite integer/rational/nonlinear polynomial grids; symbolic identities and domain-restricted rational-function identities; sufficient interval and bivariate rectangle nonnegativity; independent exact certificates; explicit NOAA annual and Palmer sample mean mappings, literal NOEMA quantity bridge | General typed assumptions and claim semantics beyond these supported languages; independently reviewed translations, explicit rejection of ambiguity and unsupported operations; roundtrip and negation checks for each new mapping |
+| Orchestration | Plans 0.1–0.6 with pinned local inputs, dependency-aware explicit status gates, NOT_RUN and partial execution, fresh mixed plan replay and source-bound preflight even for skipped steps | Broader typed inter-step artifacts and methods (including independently runnable formal backends); fail-closed provenance and resource/authorization rules for production orchestration |
+| Formal backends | Actual local optional Z3 formula execution and archive replay; independent bounded exact mathematical methods and certificates; historical Lean comparator archive metadata recheck | Fresh isolated Lean kernel replay in a supported environment: nested sandbox namespace restrictions blocked the tested CI attempt, no fallback accepted. Actual pinned AnTT/Rocq toolchains, real accepted/rejected/inconclusive inputs, evidence and independent replay not yet implemented |
+| Consumer integration | Actual Library exact archive replay, reviewed NOAA/Palmer typed evidence and local mixed workflow receipts; explicitly noncanonical candidate association; literal NOEMA bridge | Broader interchange and cross-system schema/version tests; independent scientific interpretation and reviewed admissions, never automatic truth |
+| User access | Installed local profile catalog, pinned format identification, actual fixed-fixture doctor checks and native CLI quickstarts | Independent user trials; production interface/service with accessibility, operational reliability and meaningful workflow feedback |
+| Trusted service | Controlled local process with independent digest checks; declared producer metadata only | Separate authenticated producers/owners, signed provenance and key policy, isolated resource limits and authorization, negative tenant/security/integrity tests and a deployable service |
+| Scientific interpretation | Backend-scoped results, exact dataset arithmetic for pinned source subsets, explicit assumptions and counterexamples; no canonical approval | Independently reviewed claim-to-formula/data translation, artifact origin, assumptions, sampling and analysis; preserve uncertainty, disagreements and unresolved review |
+
+Passing local tests or diagnostic fixtures alone is not completion of these broader goals. No universal scientific verification, authentication or production service is asserted.
