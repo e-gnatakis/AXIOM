@@ -1,0 +1,72 @@
+{
+  "format": "AXIOM-FINITE-RATIONAL-ASSERTION/0.1",
+  "claim_id": "mean-grid-nonstrict-bound",
+  "variables": [
+    {
+      "name": "x",
+      "min": {
+        "num": 1,
+        "den": 10
+      },
+      "max": {
+        "num": 1,
+        "den": 5
+      },
+      "step": {
+        "num": 1,
+        "den": 10
+      }
+    },
+    {
+      "name": "y",
+      "min": {
+        "num": 1,
+        "den": 5
+      },
+      "max": {
+        "num": 3,
+        "den": 10
+      },
+      "step": {
+        "num": 1,
+        "den": 10
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "terms": {
+        "x": {
+          "num": 1,
+          "den": 1
+        },
+        "y": {
+          "num": 1,
+          "den": 1
+        }
+      },
+      "op": "le",
+      "rhs": {
+        "num": 2,
+        "den": 5
+      }
+    }
+  ],
+  "conclusion": {
+    "terms": {
+      "x": {
+        "num": 1,
+        "den": 2
+      },
+      "y": {
+        "num": 1,
+        "den": 2
+      }
+    },
+    "op": "le",
+    "rhs": {
+      "num": 1,
+      "den": 5
+    }
+  }
+}
