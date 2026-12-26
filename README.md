@@ -128,10 +128,19 @@ three-step example checks bundle integrity, replays a rejected exact comparison
 and executes an integer SMT formula. Each result retains its own meaning; an
 overall successful execution is not a claim-level truth judgement.
 
+### Verify a bounded typed mathematical assertion
+
+[Finite assertion 0.1](docs/FINITE_ASSERTION_0.1.md) explicitly declares integer
+domains, assumptions and a linear conclusion. The local checker exhausts up
+to 10,000 assignments using exact arithmetic and returns a concrete
+counterexample when the assertion fails. It never generalizes beyond those
+domains or treats an empty applicable domain as accepted.
+
 ## Verification tools
 
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
+| Finite integer assertion | `axiom-finite-check` | Exact bounded exhaustive check and counterexample with saved-report replay |
 | Local multi-check plan | `axiom-plan` | Ordered, independently pinned local checks with full saved-report replay; no arbitrary commands |
 | Claim validator | `axiom-validate` | Structure, references and evidence integrity; no theorem execution |
 | Exact pairs | `axiom-exact-pairs run`, `recheck` | Exact keyed-byte comparison, Common Verification Record (CVR), independently recomputed report |
@@ -189,13 +198,14 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - Exact-pairs run/recheck, including reviewed expected-key manifests.
 - Explicit local router for bundle, exact-pairs and bounded optional Z3 SMT checks; independently pinned saved-envelope rechecks (SAT/UNSAT only for SMT).
 - Typed local check plans with pinned inputs, explicit result expectations and saved-report replay.
+- Typed finite integer universal assertion subset with exact exhaustive verification and counterexample evidence.
 - Separate sandboxed Lean comparator adapter.
 - Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
 **Still open**
 
 - Broader verification backends such as AnTT and Rocq; method selection remains explicit.
-- Typed claim-semantics specification, dependency-aware orchestration and a production verification service. The local plan is only their first bounded IR; see [acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
+- Broader typed claim-semantics specification beyond finite integer assertions, dependency-aware orchestration and a production verification service. The local plan is only their first bounded IR; see [acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
 - Trusted producer authentication, independent scientific interpretation, and a general-purpose evidence registry.
 
 AXIOM is not a hostile-input multitenant service, deployed verification API or universal proof engine. Source provenance, producer identity, sampling independence, scientific interpretation and the exact statement-to-claim correspondence require separate review.
