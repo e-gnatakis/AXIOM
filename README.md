@@ -115,6 +115,10 @@ This matters because AXIOM preserves disagreement rather than silently rounding 
 
 See the [bound-key replay handoff](https://github.com/e-gnatakis/LibraryOfAlexandriAI/blob/9551c6dd30ebd4df75df62bf25d87c44bd6f7ba7/experiments/exp019-replay/bound-key-handoff.json) for the recorded evidence and digests.
 
+## Local verification API
+
+The [local-only verification API](docs/LOCAL_VERIFICATION_API_0.1.md) runs the explicit propositional resolution and linear evidence methods on loopback with caller-supplied token access, pinned raw bytes and strict bounded HTTP framing. The native client independently rechecks exact result parity. This is a working controlled local service, not a public authenticated multitenant deployment.
+
 ## Unified local entry point
 
 Choose the method explicitly. All three return a structured
