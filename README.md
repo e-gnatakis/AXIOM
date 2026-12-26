@@ -151,7 +151,7 @@ The [symbolic identity checker](docs/POLYNOMIAL_IDENTITY_0.1.md) establishes coe
 
 ### Check exact polynomial nonnegativity over an interval
 
-The [Bernstein interval checker](docs/POLYNOMIAL_NONNEGATIVITY_0.1.md) uses exact nonnegative coefficient bounds and dyadic subdivision to establish a sufficient proof on a whole closed rational interval. It rejects only with an independently evaluated negative rational witness; an unresolved bound remains INCONCLUSIVE. The [independent interval certificate](docs/NONNEGATIVITY_CERTIFICATE_0.1.md) checks every exact dyadic leaf directly from an integer-expanded polynomial, with no producer splitter, and verifies a negative witness by integer-pair AST evaluation.
+The [Bernstein interval checker](docs/POLYNOMIAL_NONNEGATIVITY_0.1.md) uses exact nonnegative coefficient bounds and dyadic subdivision to establish a sufficient proof on a whole closed rational interval. It rejects only with an independently evaluated negative rational witness; an unresolved bound remains INCONCLUSIVE. The [independent interval certificate](docs/NONNEGATIVITY_CERTIFICATE_0.1.md) checks every exact dyadic leaf directly from an integer-expanded polynomial, with no producer splitter, and verifies a negative witness by integer-pair AST evaluation. The [portable interval CVR](docs/NONNEGATIVITY_RECORD_0.1.md) binds that independent whole-interval proof or exact refutation into a noncanonical evidence archive.
 
 ### Verify a bounded typed mathematical assertion
 
