@@ -1,0 +1,81 @@
+name: Lean interval count comparator
+
+on:
+  pull_request:
+    paths:
+      - "examples/lean-interval-count-comparator/**"
+      - ".github/workflows/lean-interval-count-comparator.yml"
+      - "src/axiom/backends/lean.py"
+      - "pyproject.toml"
+  push:
+    branches: [main]
+    paths:
+      - "examples/lean-interval-count-comparator/**"
+      - ".github/workflows/lean-interval-count-comparator.yml"
+      - "src/axiom/backends/lean.py"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+
+jobs:
+  comparator:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - name: Assert pinned Lean toolchain
+        run: test "$(cat examples/lean-interval-count-comparator/lean-toolchain)" = "leanprover/lean4:v4.37.0"
+
+      - name: Install pinned Lean toolchain
+        uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+          lake-package-directory: examples/lean-interval-count-comparator
+
+      - name: Install bubblewrap sandbox
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes bubblewrap
+
+      - name: Verify dependency-free manifest and clean workspace
+        working-directory: examples/lean-interval-count-comparator
+        run: |
+          lake update
+          git diff --exit-code -- lake-manifest.json
+          python -c "import json; assert json.load(open('lake-manifest.json'))['packages'] == []"
+          rm -rf .lake
+          test ! -e .lake
+
+      - name: Install AXIOM
+        env:
+          SOURCE_DATE_EPOCH: "315532800"
+        run: python -m pip install .
+
+      - name: Accept exact interval and dyadic count theorems
+        run: |
+          report="$RUNNER_TEMP/interval-count-accepted.json"
+          status=0
+          axiom-lean-verify examples/lean-interval-count-comparator --timeout-seconds 300 > "$report" || status=$?
+          cat "$report"
+          sha256sum "$report"
+          test "$status" -eq 0
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); assert r['status']=='ACCEPTED' and r['exit_code']==0 and r['claim_outcome'] is None and r['axiom_outcome'] is None and r['comparator_report']['sandboxed'] is True" "$report"
+
+      - name: Reject proof using unpermitted axiom
+        run: |
+          rm -rf examples/lean-interval-count-comparator/.lake
+          report="$RUNNER_TEMP/interval-count-rejected.json"
+          status=0
+          axiom-lean-verify examples/lean-interval-count-comparator --config comparator-bad.json --timeout-seconds 300 > "$report" || status=$?
+          cat "$report"
+          sha256sum "$report"
+          test "$status" -eq 1
+          python -c "import json,sys; r=json.load(open(sys.argv[1])); s=r['comparator_report']['report']; assert r['status']=='REJECTED' and r['exit_code']==1 and r['claim_outcome'] is None and s['compare_statements']['judgement']=='success' and s['check_axioms']['judgement']=='failure'" "$report"
