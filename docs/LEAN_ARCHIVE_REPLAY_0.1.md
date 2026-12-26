@@ -88,8 +88,8 @@ expect the archived outcome; there is no success for INCONCLUSIVE archives.
 A changed outcome is a failed replay, not an automatic new claim verdict.
 
 Output `AXIOM-LEAN-ARCHIVE-REPLAY/0.1` separates historical consistency,
-historical recorded status, actual fresh status, statement and axiom stage
-judgements, and all individual kernel judgements. `actual_comparator_executed`
+historical recorded status, actual fresh status, installed Lean/Lake version outputs, all five preparation
+stages, statement and axiom stage judgements, and all individual kernel judgements. `actual_comparator_executed`
 indicates the real rerun, while `all_six_kernels_accepted` is true only on
 genuine accepted proofs. Policy rejection is separately flagged. The new
 output directory holds the complete fresh adapter report and reconstructed

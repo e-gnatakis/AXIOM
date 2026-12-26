@@ -12,7 +12,7 @@ import tempfile
 
 from jsonschema import ValidationError
 
-from axiom.backends.lean import PINNED_LEAN_TOOLCHAIN, _manifest_digest, _load_json, PARANOID_KERNELS
+from axiom.backends.lean import PINNED_LEAN_TOOLCHAIN, _manifest_digest, _load_json, PARANOID_KERNELS, PREPARATION
 from axiom.exact import digest
 from axiom.exact_cli import _read_local
 from axiom.lean_record import export_record
@@ -183,17 +183,28 @@ def run_isolated(args, project, config):
         diagnostic = err.read(2048).decode("utf-8", errors="replace")
     if code != 0 or len(raw) > MAX_PROJECT_BYTES:
         raise ValueError(f"INCONCLUSIVE: required network-isolated replay failed: {diagnostic.strip()}")
-    report = _load_json(raw.decode("utf-8"))
+    worker = _load_json(raw.decode("utf-8"))
+    if (not isinstance(worker, dict)
+            or set(worker) != {"format", "lean_version", "lake_version", "adapter_report"}
+            or worker["format"] != "AXIOM-LEAN-ARCHIVE-WORKER/0.1"
+            or not isinstance(worker["lean_version"], str)
+            or not isinstance(worker["lake_version"], str)
+            or not re.search(r"\bversion 4\.37\.0(?=[, )]|$)", worker["lean_version"])
+            or not re.search(r"\bLean version 4\.37\.0(?=[, )]|$)", worker["lake_version"])):
+        raise ValueError("INCONCLUSIVE: invalid installed toolchain version report from isolated worker")
+    report = worker["adapter_report"]
     if report["status"] not in ("ACCEPTED", "REJECTED"):
         raise ValueError("INCONCLUSIVE: no decisive live comparator result")
-    return report
+    return report, {"lean": worker["lean_version"], "lake": worker["lake_version"]}
 
 
 def replay(args):
+    if args.output_dir.exists() or args.output_dir.is_symlink():
+        raise ValueError("choose a new output directory")
     with tempfile.TemporaryDirectory(prefix="axiom-lean-replay-") as work:
         project = Path(work) / "project"
         archived, offline = prepare_archive(args, project)
-        fresh = run_isolated(args, project, archived["comparator_config"]["path"])
+        fresh, versions = run_isolated(args, project, archived["comparator_config"]["path"])
         if (fresh["status"] != args.expect_status
                 or fresh["project_source_manifest_sha256"] != args.project_manifest_sha256
                 or fresh["comparator_config"] != archived["comparator_config"]):
@@ -214,6 +225,8 @@ def replay(args):
         "fresh_status": fresh["status"],
         "actual_comparator_executed": True,
         "outer_network_isolation_required": True,
+        "installed_toolchain_versions": versions,
+        "preparation_judgements": {name: stages[name]["judgement"] for name in PREPARATION},
         "statement_judgement": stages["compare_statements"]["judgement"],
         "axiom_judgement": stages["check_axioms"]["judgement"],
         "kernel_judgements": kernels,

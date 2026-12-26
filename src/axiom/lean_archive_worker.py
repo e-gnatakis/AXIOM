@@ -18,7 +18,9 @@ def main():
         raise ValueError("actual installed Lean/Lake binaries are not pinned 4.37.0")
     result = verify_lean_project(project, config_file=config, timeout_seconds=int(timeout),
                                  lake_executable=lake)
-    print(json.dumps(result, allow_nan=False))
+    print(json.dumps({"format": "AXIOM-LEAN-ARCHIVE-WORKER/0.1",
+                      "lean_version": lean_version.strip(), "lake_version": lake_version.strip(),
+                      "adapter_report": result}, allow_nan=False))
     return 0
 
 

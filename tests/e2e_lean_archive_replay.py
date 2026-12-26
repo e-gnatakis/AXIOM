@@ -39,6 +39,8 @@ def actual(args, project, status, output):
         raise RuntimeError(f"real network-isolated replay failed: {result.stderr}")
     observed=json.loads(result.stdout)
     assert observed["actual_comparator_executed"] and observed["outer_network_isolation_required"]
+    assert set(observed["preparation_judgements"].values())=={"success"} and len(observed["preparation_judgements"])==5
+    assert "4.37.0" in observed["installed_toolchain_versions"]["lean"] and "4.37.0" in observed["installed_toolchain_versions"]["lake"]
     assert observed["historical_recheck_consistent"] and observed["historical_recorded_status"] == observed["fresh_status"] == status
     assert observed["canonical_promotion_authorized"] is False and observed["producer_authenticated"] is False and observed["truth_established"] is False
     assert sha(output/"adapter.json")==observed["fresh_report_sha256"] and sha(output/"record.json")==observed["fresh_record_sha256"]
