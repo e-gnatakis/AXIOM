@@ -198,6 +198,13 @@
       "scope_and_requirements": "Independent record/source/schema/report pins; exact bounded scope."
     },
     {
+      "command": "axiom-rank-synthesize",
+      "entrypoint": "axiom.rank_synthesis:main",
+      "family": "formal",
+      "purpose": "Synthesize bounded exact rational matrix rank certificates then independently verify them",
+      "scope_and_requirements": "Up to 8x8; deterministic original pivot rows/columns, exact B V=A[I,:] solve, independent minor/factor verifier; no evidence published for resource, unsupported factor literal or inconclusive verification."
+    },
+    {
       "command": "axiom-rational-check",
       "entrypoint": "axiom.rational_check:main",
       "family": "finite",
@@ -585,7 +592,8 @@
       "schema": "matrix-rank-0.1.schema.json",
       "role": "input",
       "candidate_commands": [
-        "axiom-matrix-rank"
+        "axiom-matrix-rank",
+        "axiom-rank-synthesize"
       ]
     },
     {

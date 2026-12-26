@@ -1,0 +1,482 @@
+{
+  "base_checker_commit": "9caf2665b8822ecdad7dc534a02116a9425d84d9",
+  "cases": [
+    {
+      "assertion": "examples/rank-synthesis/pivot-swap-nontrivial-factor.json",
+      "assertion_sha256": "6177aefc360bd26098afe8eda9be01696cfd1ce1cd3151e1f61f6a44d6a2bf44",
+      "case": "pivot-swap-nontrivial-factor",
+      "expected_status": "ACCEPTED",
+      "left_factor": [
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 2
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 2
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "minor_columns": [
+        0,
+        2
+      ],
+      "minor_rows": [
+        0,
+        1
+      ],
+      "oracle_minor_determinant": {
+        "den": 1,
+        "num": -2
+      },
+      "oracle_rank": 2,
+      "right_factor": [
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 2
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 2,
+            "num": -5
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 2,
+            "num": 3
+          }
+        ]
+      ]
+    },
+    {
+      "assertion": "examples/rank-synthesis/pivot-swap-false-rank.json",
+      "assertion_sha256": "2e83651ee60c7d889494e3528616027a1d40650233c4c2718d3334e193c69179",
+      "case": "pivot-swap-false-rank",
+      "expected_status": "REJECTED",
+      "left_factor": [
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 2
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 2
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "minor_columns": [
+        0,
+        2
+      ],
+      "minor_rows": [
+        0,
+        1
+      ],
+      "oracle_minor_determinant": {
+        "den": 1,
+        "num": -2
+      },
+      "oracle_rank": 2,
+      "right_factor": [
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 2
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 2,
+            "num": -5
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 2,
+            "num": 3
+          }
+        ]
+      ]
+    },
+    {
+      "assertion": "examples/rank-synthesis/rank-one-literal-exhaustion.json",
+      "assertion_sha256": "239d3c0189ca840fc46c32308004eab38cc2de57af6d507621078259895a9448",
+      "case": "rank-one-literal-exhaustion",
+      "expected_status": "INCONCLUSIVE",
+      "left_factor": [
+        [
+          {
+            "den": 1000000000,
+            "num": 1
+          }
+        ]
+      ],
+      "minor_columns": [
+        0
+      ],
+      "minor_rows": [
+        0
+      ],
+      "oracle_minor_determinant": {
+        "den": 1000000000,
+        "num": 1
+      },
+      "oracle_rank": 1,
+      "right_factor": [
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 1000000000000000000
+          }
+        ]
+      ]
+    },
+    {
+      "assertion": "examples/matrix-rank/zero-rank.json",
+      "assertion_sha256": "d7bbc2daacbf5c4e7dbf32363eac06e3040334ce870251f605b05d9efdc00b77",
+      "case": "zero",
+      "expected_status": "ACCEPTED",
+      "left_factor": [
+        [],
+        []
+      ],
+      "minor_columns": [],
+      "minor_rows": [],
+      "oracle_minor_determinant": {
+        "den": 1,
+        "num": 1
+      },
+      "oracle_rank": 0,
+      "right_factor": []
+    },
+    {
+      "assertion": "examples/matrix-rank/false-zero-rank.json",
+      "assertion_sha256": "7a72ec63e10a65dd2dc193027fc25c39f2bbbd29fd5ffe03e1e3bf99ec5414b7",
+      "case": "false-zero",
+      "expected_status": "REJECTED",
+      "left_factor": [
+        [],
+        []
+      ],
+      "minor_columns": [],
+      "minor_rows": [],
+      "oracle_minor_determinant": {
+        "den": 1,
+        "num": 1
+      },
+      "oracle_rank": 0,
+      "right_factor": []
+    },
+    {
+      "assertion": "examples/matrix-rank/rectangular-rank-two.json",
+      "assertion_sha256": "9c3635b8720bed13e34d6a11e6f54b38a812eccf08abaf9847ce5634d447b9f7",
+      "case": "rectangular",
+      "expected_status": "ACCEPTED",
+      "left_factor": [
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 3,
+            "num": 2
+          }
+        ],
+        [
+          {
+            "den": 5,
+            "num": 3
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 5,
+            "num": -6
+          },
+          {
+            "den": 3,
+            "num": 1
+          }
+        ]
+      ],
+      "minor_columns": [
+        0,
+        1
+      ],
+      "minor_rows": [
+        0,
+        1
+      ],
+      "oracle_minor_determinant": {
+        "den": 5,
+        "num": -2
+      },
+      "oracle_rank": 2,
+      "right_factor": [
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 3,
+            "num": 10
+          },
+          {
+            "den": 12,
+            "num": 5
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 2,
+            "num": 3
+          },
+          {
+            "den": 2,
+            "num": -3
+          }
+        ]
+      ]
+    },
+    {
+      "assertion": "examples/matrix-rank/resource-full-rank.json",
+      "assertion_sha256": "455125dfa4707dee536b859875a132f5a329ded7078b48239cd2cce7aa43567b",
+      "case": "dense-known-eight",
+      "expected_status": "INCONCLUSIVE",
+      "oracle_rank": 8
+    },
+    {
+      "assertion": "examples/matrix-rank/pivot-swap-full-rank.json",
+      "assertion_sha256": "1ffc297c1ced72bd93bfdb60c6d3073612f1d807d58daacb51af889066dd40c1",
+      "case": "full-three",
+      "expected_status": "ACCEPTED",
+      "left_factor": [
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 3,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 2
+          }
+        ],
+        [
+          {
+            "den": 5,
+            "num": -2
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 3
+          },
+          {
+            "den": 1,
+            "num": 4
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ]
+      ],
+      "minor_columns": [
+        0,
+        1,
+        2
+      ],
+      "minor_rows": [
+        0,
+        1,
+        2
+      ],
+      "oracle_minor_determinant": {
+        "den": 5,
+        "num": -11
+      },
+      "oracle_rank": 3,
+      "right_factor": [
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ]
+    }
+  ],
+  "oracle": "independent Fraction row reduction, signed permutation determinants and Cramer factor solve frozen before synthesis implementation"
+}
