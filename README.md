@@ -30,7 +30,7 @@ Each method has a specific scope. AXIOM does not replace scientific peer review 
 
 ## Quickstart
 
-Package metadata declares Python 3.10+, with current CI executing CPython 3.12 on Ubuntu; the broader compatibility matrix is not verified. Use an authorized local checkout. Install the base package (including JSON Schema validation) once; all checks below run locally without a network service. Package installation may need internet access unless the dependencies and build tools are already installed or available in a local wheel cache. The examples use a POSIX shell and a fresh temporary directory.
+Package metadata declares Python 3.10+. Ubuntu CI runs the base and optional Z3 test suites on CPython 3.12; a separate hash-locked CPython 3.11.18 Linux x86_64 base installation passed the 13 fixed native smoke checks and exact Longley receipt replay ([CI evidence](https://github.com/e-gnatakis/AXIOM/actions/runs/51934200583), [3.11 target notes](release/cpython311-linux-x86_64/README.md)). This does not establish a full 3.11 suite, Z3 on 3.11, or Python 3.10 compatibility. See the [3.12 target notes](release/cpython312-linux-x86_64/README.md) for the bounded private reproducible-build observation. Use an authorized local checkout. Install the base package (including JSON Schema validation) once; all checks below run locally without a network service. Package installation may need internet access unless the dependencies and build tools are already installed or available in a local wheel cache. The examples use a POSIX shell and a fresh temporary directory.
 
 ```sh
 python -m pip install -e .
