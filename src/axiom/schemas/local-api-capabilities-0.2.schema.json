@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AXIOM local independent certificate verification capabilities 0.2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "methods",
+    "request_schema_sha256",
+    "response_schema_sha256",
+    "max_body_bytes",
+    "max_response_bytes",
+    "token_required",
+    "bind_address",
+    "schema_digests_are_local_measurements_not_independent_trust",
+    "producer_authenticated",
+    "scientific_truth_established",
+    "canonical_promotion_authorized",
+    "production_readiness_established"
+  ],
+  "properties": {
+    "format": {
+      "const": "AXIOM-LOCAL-CAPABILITIES/0.2"
+    },
+    "methods": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity-certificate",
+        "interval-certificate",
+        "box-certificate",
+        "rational-function-certificate"
+      ],
+      "properties": {
+        "identity-certificate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assertion_format",
+            "certificate_format",
+            "schema_sha256",
+            "certificate_schema_sha256",
+            "max_assertion_bytes",
+            "max_certificate_bytes"
+          ],
+          "properties": {
+            "assertion_format": {
+              "type": "string"
+            },
+            "certificate_format": {
+              "type": "string"
+            },
+            "schema_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "certificate_schema_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "max_assertion_bytes": {
+              "const": 65536
+            },
+            "max_certificate_bytes": {
+              "const": 262144
+            }
+          }
+        },
+        "interval-certificate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assertion_format",
+            "certificate_format",
+            "schema_sha256",
+            "certificate_schema_sha256",
+            "max_assertion_bytes",
+            "max_certificate_bytes"
+          ],
+          "properties": {
+            "assertion_format": {
+              "type": "string"
+            },
+            "certificate_format": {
+              "type": "string"
+            },
+            "schema_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "certificate_schema_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "max_assertion_bytes": {
+              "const": 65536
+            },
+            "max_certificate_bytes": {
+              "const": 262144
+            }
+          }
+        },
+        "box-certificate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assertion_format",
+            "certificate_format",
+            "schema_sha256",
+            "certificate_schema_sha256",
+            "max_assertion_bytes",
+            "max_certificate_bytes"
+          ],
+          "properties": {
+            "assertion_format": {
+              "type": "string"
+            },
+            "certificate_format": {
+              "type": "string"
+            },
+            "schema_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "certificate_schema_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "max_assertion_bytes": {
+              "const": 65536
+            },
+            "max_certificate_bytes": {
+              "const": 262144
+            }
+          }
+        },
+        "rational-function-certificate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "assertion_format",
+            "certificate_format",
+            "schema_sha256",
+            "certificate_schema_sha256",
+            "max_assertion_bytes",
+            "max_certificate_bytes"
+          ],
+          "properties": {
+            "assertion_format": {
+              "type": "string"
+            },
+            "certificate_format": {
+              "type": "string"
+            },
+            "schema_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "certificate_schema_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            "max_assertion_bytes": {
+              "const": 65536
+            },
+            "max_certificate_bytes": {
+              "const": 262144
+            }
+          }
+        }
+      }
+    },
+    "request_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "response_schema_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "max_body_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_response_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "token_required": {
+      "const": true
+    },
+    "bind_address": {
+      "const": "127.0.0.1"
+    },
+    "schema_digests_are_local_measurements_not_independent_trust": {
+      "const": true
+    },
+    "producer_authenticated": {
+      "const": false
+    },
+    "scientific_truth_established": {
+      "const": false
+    },
+    "canonical_promotion_authorized": {
+      "const": false
+    },
+    "production_readiness_established": {
+      "const": false
+    }
+  }
+}

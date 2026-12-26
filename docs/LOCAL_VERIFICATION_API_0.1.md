@@ -1,6 +1,6 @@
 # Local verification API (loopback only)
 
-AXIOM now provides an actual local HTTP interface for two explicitly allowed pure native methods: [propositional resolution evidence](PROPOSITIONAL_RESOLUTION_0.1.md) and [rational affine implication evidence](LINEAR_IMPLICATION_0.1.md). It is a controlled local service, **not** a public, remotely authenticated, multi-tenant or production deployment.
+Version 0.1 provides an actual local HTTP interface for two explicitly allowed pure native methods: [propositional resolution evidence](PROPOSITIONAL_RESOLUTION_0.1.md) and [rational affine implication evidence](LINEAR_IMPLICATION_0.1.md). It is a controlled local service, **not** a public, remotely authenticated, multi-tenant or production deployment.
 
 ## Start and use
 
@@ -31,7 +31,7 @@ Actual native-equivalent resolution report SHA-256 `b15ec2b065e0152f9d39fb94f5d4
 
 ## Closed request/response contract
 
-The minimal strict HTTP/1.1 subset has exactly two routes. Both require `Authorization: Bearer <caller-token>` and Host `127.0.0.1:<actual-port>`.
+The minimal strict v1 HTTP/1.1 subset has exactly two routes. The separate [v2 independent certificate API](LOCAL_CERTIFICATE_API_0.2.md) uses its own explicit endpoints and schemas without changing these v1 responses. Both require `Authorization: Bearer <caller-token>` and Host `127.0.0.1:<actual-port>`.
 
 - GET `/v1/capabilities`: no body. Returns the fixed method names, packaged schema digest measurements and bounds, not independent trust or producer identity.
 - POST `/v1/verify`: `Content-Type: application/json`, exact canonical decimal `Content-Length`, typed `AXIOM-LOCAL-VERIFY-REQUEST/0.1` JSON: the literal method (resolution or linear-implication), canonical base64 assertion and optional evidence raw bytes, independently expected lowercase SHA-256 for each, both packaged schema digests, explicit EXPECTED status ACCEPTED/REJECTED/INCONCLUSIVE. Evidence and its pin are both null when absent. Unknown keys and methods fail. No file path, shell, subprocess, network fetch, inference or external backend is accepted by the server.
@@ -44,4 +44,4 @@ This is intentionally not a general HTTP server. The strict raw parser accepts C
 
 Headers ≤16 KiB, individual line ≤8 KiB, ≤32 header fields; body ≤768 KiB with declared exact length checked before allocation; each decoded artifact is subject to its native method limits (resolution 256 KiB, linear 64 KiB). Absolute header deadline 3 seconds, body deadline 5 seconds even for slow trickle, response write deadline 3 seconds. Strict response framing includes exact Content-Length, JSON type, close, no-store, nosniff, and bounded size ≤768 KiB. The local raw client additionally requires end-of-stream after exact bytes and rejects malformed/duplicate response framing or surplus. Server rejects surplus bytes read with a request and closes after one request, never processing a second pipelined request. It cannot promise to diagnose delayed bytes arriving after a request has completed. Native verification retains its own exact arithmetic/evidence bounds.
 
-Single served connection at a time; no arbitrary commands, external solvers, filesystem paths from requests, subprocesses or external network access. Access control is possession of the supplied local capability token, not authenticated personal identity, and transport has no TLS because it is loopback-only. Do not expose it through a proxy, tunnel, port forwarding or public host. A hostile local process with access to the token remains able to use it. Production authentication, tenant isolation, operational security, deployment, independent scientific interpretation and scientific truth all remain separate unmet goals.
+Single served connection at a time; no arbitrary commands, external solvers, filesystem paths from requests, subprocesses or external network access. Access control is possession of the supplied local capability token, not authenticated personal identity, and transport has no TLS because it is loopback-only. Do not expose it through a proxy, tunnel, port forwarding or public host. A hostile local process with access to the token remains able to use it. Make sure the selected port belongs to the instance you started: loopback token possession does not authenticate the server to the client. Production authentication, tenant isolation, operational security, deployment, independent scientific interpretation and scientific truth all remain separate unmet goals.
