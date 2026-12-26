@@ -22,6 +22,7 @@ axiom-exact-pairs = "axiom.exact_cli:main"
 axiom-check = "axiom.local_check:main"
 axiom-plan = "axiom.verification_plan:main"
 axiom-finite-check = "axiom.finite_check:main"
+axiom-finite-record = "axiom.finite_record:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

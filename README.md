@@ -143,6 +143,7 @@ domains or treats an empty applicable domain as accepted.
 
 | Tool | Interface | Returned evidence and scope |
 | --- | --- | --- |
+| Finite portable record | `axiom-finite-record` | Complete CVR export, independently pinned finite report/record replay |
 | Finite integer assertion | `axiom-finite-check`, `axiom-check check-finite` | Exact bounded exhaustive check and counterexample with saved-report replay |
 | Local multi-check plan | `axiom-plan` | Ordered, independently pinned local checks with full saved-report replay; no arbitrary commands |
 | Claim validator | `axiom-validate` | Structure, references and evidence integrity; no theorem execution |
@@ -201,7 +202,7 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - Exact-pairs run/recheck, including reviewed expected-key manifests.
 - Explicit local router for bundle, exact-pairs and bounded optional Z3 SMT checks; independently pinned saved-envelope rechecks (SAT/UNSAT only for SMT).
 - Typed local check plans with pinned inputs, explicit result expectations and saved-report replay.
-- Typed finite integer universal assertion subset with exact exhaustive verification and counterexample evidence.
+- Typed finite integer universal assertion subset with exact exhaustive verification and counterexample evidence. [Portable finite CVRs](docs/FINITE_RECORD_0.1.md) can be independently replayed without canonical admission.
 - Separate sandboxed Lean comparator adapter.
 - Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
