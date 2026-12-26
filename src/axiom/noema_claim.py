@@ -23,7 +23,7 @@ PALMER_REPORT = "561ad242c3a9ddca36c864307bea7f1a0fd03afea3a9ca9092f3a98243de45f
 NOAA_REPORT = "21092c7eb3e503aec589a4e7628ebc47b2995d2d2f247e51d751ecef86290faa"
 MAX_PROJECTION = 16 * 1024
 MAX_REPORT = 256 * 1024
-ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,159}")
+ID = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,63}")
 PROFILES = {
     "palmer": ("palmer-adelie-complete-male-female", PALMER_URL, "sample-mean-body-mass-difference",
                "Adelie complete male minus female", "g", PALMER_REPORT),
