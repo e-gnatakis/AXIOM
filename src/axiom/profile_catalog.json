@@ -16,6 +16,13 @@
       "scope_and_requirements": "Up to 8x8, explicit x0,N, direct Ax0=b and A\u00b7N=0, independent rank(A)=n\u2212k and rank(N)=k, empty basis convention; direct or certified rank refutation, failed/missing evidence nonproof."
     },
     {
+      "command": "axiom-affine-synthesize",
+      "entrypoint": "axiom.affine_synthesis:main",
+      "family": "formal",
+      "purpose": "Synthesize independently verified bounded exact rational affine solution families or an inconsistency dual",
+      "scope_and_requirements": "Pinned original linear system; exact free-variable basis, required independent rank certs plus full-family checker, separate verified inconsistency and original claim disposition; one atomic decisive bundle only."
+    },
+    {
       "command": "axiom-annual-claim",
       "entrypoint": "axiom.annual_claim:main",
       "family": "source-mapping",
@@ -518,7 +525,8 @@
       "role": "input",
       "candidate_commands": [
         "axiom-linear-system",
-        "axiom-system-synthesize"
+        "axiom-system-synthesize",
+        "axiom-affine-synthesize"
       ]
     },
     {
