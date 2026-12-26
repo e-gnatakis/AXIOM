@@ -9,6 +9,7 @@ from unittest.mock import patch
 from lean_reports import report_for
 from axiom.backends.lean import (
     comparator_status,
+    _manifest_digest, _source_manifest,
     LeanAdapterError,
     verify_lean_project,
     inspect_lean_project,
@@ -344,6 +345,56 @@ class LeanAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(LeanAdapterError, "symlink"):
                 inspect_lean_project(self.root, config_file="linked.json")
         popen.assert_not_called()
+
+    def raw_pins(self):
+        manifest = _source_manifest(self.root)
+        hashes = {item["path"]: item["sha256"] for item in manifest}
+        return dict(expected_project_manifest_sha256=_manifest_digest(manifest),
+                    expected_config_sha256=hashes["comparator.json"])
+
+    def test_path_locks_cannot_prepare_or_pass_paired_pins(self):
+        # Shape emitted by Lake 4.37.0 for [[require]] path = "../dep".
+        package = {"type": "path", "scope": "", "name": "dep",
+                   "manifestFile": "lake-manifest.json", "inherited": False,
+                   "dir": "../dep", "copy": False, "configFile": "lakefile.toml"}
+        for directory in ("../dep", "inside/dep", "/absolute/dep", ".lake/packages/dep"):
+            with self.subTest(directory=directory):
+                (self.root / "lake-manifest.json").write_text(json.dumps({
+                    "version": "1.3.0", "packages": [dict(package, dir=directory)]
+                }))
+                with patch("subprocess.Popen", side_effect=AssertionError) as launch:
+                    with self.assertRaisesRegex(LeanAdapterError, "path dependencies"):
+                        inspect_lean_project(self.root)
+                    with self.assertRaisesRegex(LeanAdapterError, "path dependencies"):
+                        verify_lean_project(self.root, **self.raw_pins())
+                    launch.assert_not_called()
+        # Unpinned execution deliberately retains its legacy behavior and fields.
+        with patch("subprocess.Popen", side_effect=self.fake_popen(self.report())):
+            result = verify_lean_project(self.root)
+        self.assertEqual(result["status"], "ACCEPTED")
+        self.assertNotIn("input_pins", result)
+
+    def test_paired_input_dependency_manifest_requires_unambiguous_shape(self):
+        for manifest in ([], {}, {"packages": None}, {"packages": {}},
+                         {"packages": [None]}, {"packages": [{}]},
+                         {"packages": [{"type": "PATH"}]},
+                         {"packages": [{"type": "git"}]},
+                         {"packages": [{"type": "git", "rev": "main"}]}):
+            (self.root / "lake-manifest.json").write_text(json.dumps(manifest))
+            with self.subTest(manifest=manifest), patch("subprocess.Popen", side_effect=AssertionError) as launch:
+                with self.assertRaisesRegex(LeanAdapterError, "pinned"):
+                    inspect_lean_project(self.root)
+                with self.assertRaisesRegex(LeanAdapterError, "pinned"):
+                    verify_lean_project(self.root, **self.raw_pins())
+                launch.assert_not_called()
+        # Match the package's type, never substring search on its other fields.
+        (self.root / "lake-manifest.json").write_text(json.dumps({"packages": [
+            {"type": "git", "name": "path", "url": "https://example.invalid/path",
+             "rev": "a" * 40}]}))
+        self.assertEqual(inspect_lean_project(self.root)["status"], "INSPECTED")
+        with patch("subprocess.Popen", side_effect=self.fake_popen(self.report())):
+            result = verify_lean_project(self.root, **self.raw_pins())
+        self.assertIn("input_pins", result)
 
     def test_inspection_is_read_only_without_environment_dependencies(self):
         (self.root / ".lake").mkdir()
