@@ -2,9 +2,9 @@ import Lean
 
 namespace RecurrenceTransfer
 
-def prefix (d : Nat → Int) : Nat → Int
+def «prefix» (d : Nat → Int) : Nat → Int
   | 0 => 1
-  | n + 1 => prefix d n * d (n + 2)
+  | n + 1 => «prefix» d n * d (n + 2)
 
 def numeratorPair (a c d : Nat → Int) : Nat → Int × Int
   | 0 => (1, a 1)

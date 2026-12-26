@@ -31,8 +31,8 @@ private theorem transfer_adjacent (u a c d : Nat → Int) (h0 : u 0 = 0)
     (recurrence : ∀ k : Nat,
       d (k + 2) * u (k + 2) = a (k + 1) * u (k + 1) - c (k + 1) * u k)
     (n : Nat) :
-    (prefix d n * u (n + 1) = u 1 * numerator a c d n) ∧
-    (prefix d (n + 1) * u (n + 2) = u 1 * numerator a c d (n + 1)) := by
+    («prefix» d n * u (n + 1) = u 1 * numerator a c d n) ∧
+    («prefix» d (n + 1) * u (n + 2) = u 1 * numerator a c d (n + 1)) := by
   induction n with
   | zero =>
     constructor
@@ -49,10 +49,10 @@ private theorem transfer_adjacent (u a c d : Nat → Int) (h0 : u 0 = 0)
   | succ n ih =>
     constructor
     · exact ih.2
-    · change ((prefix d n * d (n + 2)) * d (n + 3)) * u (n + 3) =
+    · change ((«prefix» d n * d (n + 2)) * d (n + 3)) * u (n + 3) =
         u 1 * numerator a c d (n + 2)
       rw [numerator_step]
-      exact algebra_step (prefix d n) (d (n + 2)) (d (n + 3))
+      exact algebra_step («prefix» d n) (d (n + 2)) (d (n + 3))
         (a (n + 2)) (c (n + 2)) (u (n + 2)) (u (n + 1))
         (u (n + 3)) (u 1) (numerator a c d (n + 1)) (numerator a c d n)
         ih.2 ih.1 (recurrence (n + 1))
@@ -61,7 +61,7 @@ theorem cleared_transfer (u a c d : Nat → Int) (h0 : u 0 = 0)
     (recurrence : ∀ k : Nat,
       d (k + 2) * u (k + 2) = a (k + 1) * u (k + 1) - c (k + 1) * u k)
     (n : Nat) :
-    prefix d n * u (n + 1) = u 1 * numerator a c d n :=
+    «prefix» d n * u (n + 1) = u 1 * numerator a c d n :=
   (transfer_adjacent u a c d h0 recurrence n).1
 
 end RecurrenceTransfer
