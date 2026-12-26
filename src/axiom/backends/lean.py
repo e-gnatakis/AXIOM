@@ -201,6 +201,7 @@ def inspect_lean_project(project_path: Path | str, *, config_file: str = "compar
     """Measure inputs for review without executing a proof or checking environment availability."""
     root, config, records, toolchain = _project_inputs(Path(project_path), config_file, require_clean=False)
     hashes = {entry["path"]: entry["sha256"] for entry in records}
+    _validate_pinnable_dependencies(root, hashes["lake-manifest.json"])
     return {
         "format": "AXIOM-LEAN-PROJECT-INSPECTION/0.1",
         "status": "INSPECTED",
@@ -226,6 +227,30 @@ def _validate_input_pins(project_pin: str | None, config_pin: str | None) -> Non
     for pin in (project_pin, config_pin):
         if pin is not None and (not isinstance(pin, str) or not SHA256_PATTERN.fullmatch(pin)):
             raise LeanAdapterError("expected SHA-256 pins must be 64 lowercase hexadecimal characters")
+
+
+def _validate_pinnable_dependencies(root: Path, expected_sha256: str) -> None:
+    """Refuse dependency kinds the local source pin cannot bound."""
+    path = root / "lake-manifest.json"
+    if path.is_symlink() or not path.is_file():
+        raise LeanAdapterError("pinned Lake manifest must be a regular file")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != expected_sha256:
+        raise LeanAdapterError("Lake manifest changed during pinned input validation")
+    manifest = _load_json(raw.decode("utf-8"))
+    packages = manifest.get("packages") if isinstance(manifest, dict) else None
+    if not isinstance(packages, list):
+        raise LeanAdapterError("pinned Lake manifest must contain a packages array")
+    for package in packages:
+        if not isinstance(package, dict):
+            raise LeanAdapterError("malformed package in pinned Lake manifest")
+        if package.get("type") == "path":
+            raise LeanAdapterError("path dependencies are unsupported for paired input pins")
+        if package.get("type") != "git":
+            raise LeanAdapterError("unknown or malformed dependency type in pinned Lake manifest")
+        revision = package.get("rev")
+        if not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{40}", revision):
+            raise LeanAdapterError("pinned git dependency requires a full commit revision")
 
 
 def _read_output(handle: Any) -> tuple[str, bool]:
@@ -311,6 +336,7 @@ def verify_lean_project(
             raise LeanAdapterError(f"project source manifest differs from expected SHA-256 (observed {before_digest})")
         if source_hashes[config_file] != expected_config_sha256:
             raise LeanAdapterError(f"selected comparator configuration differs from expected SHA-256 (observed {source_hashes[config_file]})")
+        _validate_pinnable_dependencies(root, source_hashes["lake-manifest.json"])
     challenge_source_path = "/".join(config["challenge_module"].split(".")) + ".lean"
     solution_source_path = "/".join(config["solution_module"].split(".")) + ".lean"
     command = [lake_path, "comparator", "--paranoid", "--json"]
