@@ -1,0 +1,35 @@
+{
+  "format": "AXIOM-POLYNOMIAL-NONNEGATIVITY/0.1",
+  "claim_id": "negative",
+  "variable": "x",
+  "interval": {
+    "lower": {
+      "num": -1,
+      "den": 1
+    },
+    "upper": {
+      "num": 1,
+      "den": 1
+    }
+  },
+  "polynomial": {
+    "op": "add",
+    "args": [
+      {
+        "op": "pow",
+        "base": {
+          "op": "var",
+          "name": "x"
+        },
+        "exponent": 2
+      },
+      {
+        "op": "const",
+        "value": {
+          "num": -1,
+          "den": 4
+        }
+      }
+    ]
+  }
+}

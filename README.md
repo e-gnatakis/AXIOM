@@ -149,6 +149,10 @@ The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes ex
 
 The [symbolic identity checker](docs/POLYNOMIAL_IDENTITY_0.1.md) establishes coefficient equality over the formal polynomial ring Q[X], or constructs and independently evaluates a concrete counterexample. Unlike finite-grid enumeration, this proves equality for every rational substitution within its supported polynomial expression language; it is not a general theorem prover. The [portable algebraic certificate](docs/POLYNOMIAL_IDENTITY_CERTIFICATE_0.1.md) is verified by an independent integer common-denominator convolution algorithm and exact original-expression witness evaluation. A [portable formal verification record](docs/POLYNOMIAL_IDENTITY_RECORD_0.1.md) binds that independent execution to its exact certificate, assertion and report for noncanonical evidence exchange.
 
+### Check exact polynomial nonnegativity over an interval
+
+The [Bernstein interval checker](docs/POLYNOMIAL_NONNEGATIVITY_0.1.md) uses exact nonnegative coefficient bounds and dyadic subdivision to establish a sufficient proof on a whole closed rational interval. It rejects only with an independently evaluated negative rational witness; an unresolved bound remains INCONCLUSIVE.
+
 ### Verify a bounded typed mathematical assertion
 
 [Finite assertion 0.1](docs/FINITE_ASSERTION_0.1.md) explicitly declares integer
