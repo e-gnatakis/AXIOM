@@ -1,0 +1,12 @@
+{
+  "challenge_module": "PackingChallenge",
+  "solution_module": "PackingSolutionBad",
+  "theorem_names": [
+    "WeightedIncidence.finite_packing_bound"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
