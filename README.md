@@ -162,6 +162,7 @@ domains or treats an empty applicable domain as accepted.
 | Exact pairs | `axiom-exact-pairs run`, `recheck` | Exact keyed-byte comparison, Common Verification Record (CVR), independently recomputed report |
 | Z3 SMT | `axiom-check check-smt2`, `axiom.backends.z3.solve_smt2` | `SAT`, `UNSAT`, or `UNKNOWN` for one encoded assertion context |
 | Lean comparator | `axiom-lean-verify` | `ACCEPTED`, `REJECTED`, or `INCONCLUSIVE` for the supplied challenge and solution under its policy |
+| Lean archived execution replay | `axiom-lean-replay` | Actual network-isolated pinned comparator rerun on a reviewed dependency-free archive, fresh evidence |
 | Lean record exchange | `axiom-lean-export`, `axiom-lean-recheck` | Export a complete comparator execution and reconstruct the CVR from archived evidence |
 
 **Optional Z3:** install with `python -m pip install -e '.[z3]'`. A solver result concerns the submitted formula and assumptions, not an informal claim. The CLI bounds input size (1 MB), nesting, lexical tokens and solver time; its worker deadline also covers parsing and startup. The standalone in-process Python adapter bounds solver checking, not startup/parsing. Neither is an OS memory/security sandbox; use controlled local inputs. See [Z3 Adapter 0.1](docs/Z3_ADAPTER_0.1.md).
@@ -216,7 +217,7 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - Typed local check plans with pinned inputs, explicit result expectations and saved-report replay.
 - Typed finite integer universal assertion subset with exact exhaustive verification and counterexample evidence. [Finite rational grids](docs/RATIONAL_ASSERTION_0.1.md) extend standalone exact checking to rational coordinates and coefficients without unit scaling; [portable rational CVRs](docs/RATIONAL_RECORD_0.1.md) preserve full rational witnesses and scoped outcomes. [Portable finite CVRs](docs/FINITE_RECORD_0.1.md) can be independently replayed without canonical admission.
 - Standalone [bounded polynomial-grid assertions](docs/POLYNOMIAL_ASSERTION_0.1.md) support exact nonlinear rational terms without generalization beyond the declared finite grid. [Portable polynomial CVRs](docs/POLYNOMIAL_RECORD_0.1.md) preserve actual exact monomial witnesses and replay evidence.
-- Separate sandboxed Lean comparator adapter.
+- Separate sandboxed Lean comparator adapter and [actual dependency-free archived comparator replay](docs/LEAN_ARCHIVE_REPLAY_0.1.md), distinct from offline metadata recheck.
 - Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
 **Still open**

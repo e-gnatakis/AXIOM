@@ -17,6 +17,7 @@ z3 = ["z3-solver>=4.13,<5"]
 axiom-validate = "axiom.validate:main"
 axiom-lean-verify = "axiom.backends.lean:main"
 axiom-lean-recheck = "axiom.lean_recheck:main"
+axiom-lean-replay = "axiom.lean_archive_replay:main"
 axiom-lean-export = "axiom.lean_record:main"
 axiom-exact-pairs = "axiom.exact_cli:main"
 axiom-check = "axiom.local_check:main"

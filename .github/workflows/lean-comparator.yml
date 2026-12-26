@@ -6,6 +6,10 @@ on:
       - "src/axiom/backends/lean.py"
       - "src/axiom/lean_record.py"
       - "src/axiom/lean_recheck.py"
+      - "src/axiom/lean_archive_replay.py"
+      - "src/axiom/lean_archive_worker.py"
+      - "tests/test_lean_archive_replay.py"
+      - "tests/e2e_lean_archive_replay.py"
       - "src/axiom/schemas/verification-record-0.1.schema.json"
       - "tests/e2e_lean_library.py"
       - "tests/test_lean_backend.py"
@@ -24,6 +28,10 @@ on:
       - "src/axiom/backends/lean.py"
       - "src/axiom/lean_record.py"
       - "src/axiom/lean_recheck.py"
+      - "src/axiom/lean_archive_replay.py"
+      - "src/axiom/lean_archive_worker.py"
+      - "tests/test_lean_archive_replay.py"
+      - "tests/e2e_lean_archive_replay.py"
       - "src/axiom/schemas/verification-record-0.1.schema.json"
       - "tests/e2e_lean_library.py"
       - "tests/test_lean_backend.py"
@@ -111,3 +119,9 @@ jobs:
             --source-commit 86db0ef009029729c1f26d3a644a207151c3ca40 \
             --report-sha256 61e43607457cd2eaca9d0620fa1b74db747b0837b006e94dc2dbb4c3b5ce380a \
             --expect-status ACCEPTED
+
+
+      - name: Actually rerun archived proofs with paranoid comparator and no outer network
+        run: |
+          lake_binary=$(cd examples/lean-comparator && elan which lake)
+          python tests/e2e_lean_archive_replay.py library-consumer "$RUNNER_TEMP" "$lake_binary"
