@@ -1,0 +1,48 @@
+{
+  "profile": "NOEMA-DISCOURSE/0.2",
+  "context": "noaa",
+  "participants": [
+    "a",
+    "b"
+  ],
+  "records": [
+    {
+      "type": "scope",
+      "id": "s1",
+      "speaker": "b",
+      "dimension": "sample",
+      "target": "noaa-annual-1980-1989-vs-2010-2019"
+    },
+    {
+      "type": "source",
+      "id": "e1",
+      "speaker": "b",
+      "url": "https://raw.githubusercontent.com/e-gnatakis/LibraryOfAlexandriAI/316dc369c02c07de4a0d498aca473c4f4c714724/data/noaa-co2/result.json"
+    },
+    {
+      "type": "claim",
+      "id": "c1",
+      "speaker": "b",
+      "actor": "Library",
+      "mode": "reported",
+      "scope": "s1",
+      "certainty": "certain",
+      "statement": {
+        "kind": "quantity",
+        "metric": "annual-mean-co2-difference",
+        "subject": "2010-2019 minus 1980-1989 equal-weight published annual means",
+        "unit": "ppm",
+        "value": {
+          "numerator": "26939",
+          "denominator": "500"
+        },
+        "uncertainty": {
+          "kind": "not-stated"
+        }
+      },
+      "evidence": [
+        "e1"
+      ]
+    }
+  ]
+}
