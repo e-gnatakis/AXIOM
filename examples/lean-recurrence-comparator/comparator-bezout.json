@@ -1,0 +1,13 @@
+{
+  "challenge_module": "BezoutChallenge",
+  "solution_module": "BezoutSolution",
+  "theorem_names": [
+    "RecurrenceTransfer.bezout_cancel_explicit",
+    "RecurrenceTransfer.recurrence_bezout_witness"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
