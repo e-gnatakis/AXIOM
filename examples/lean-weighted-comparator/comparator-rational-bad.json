@@ -1,0 +1,12 @@
+{
+  "challenge_module": "RationalChallenge",
+  "solution_module": "RationalSolutionBad",
+  "theorem_names": [
+    "WeightedIncidence.weighted_bound_rat"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

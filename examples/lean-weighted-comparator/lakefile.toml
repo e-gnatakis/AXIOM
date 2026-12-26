@@ -1,6 +1,6 @@
 name = "AxiomWeightedIncidenceFixture"
 version = "0.1.0"
-defaultTargets = ["Common", "Challenge", "Solution", "SolutionBad"]
+defaultTargets = ["Common", "Challenge", "Solution", "SolutionBad", "RationalCommon", "RationalChallenge", "RationalSolution", "RationalSolutionBad"]
 
 [[lean_lib]]
 name = "Common"
@@ -13,3 +13,15 @@ name = "Solution"
 
 [[lean_lib]]
 name = "SolutionBad"
+
+[[lean_lib]]
+name = "RationalCommon"
+
+[[lean_lib]]
+name = "RationalChallenge"
+
+[[lean_lib]]
+name = "RationalSolution"
+
+[[lean_lib]]
+name = "RationalSolutionBad"
