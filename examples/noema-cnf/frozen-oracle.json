@@ -1,0 +1,48 @@
+{
+  "author_fixture_sha256": "fe0c6406fe5e16f94d5652d8980d59b92ffe98feeb5c2c689fbf11134a5ef4b1",
+  "expected_statuses": [
+    "ACCEPTED",
+    "REJECTED",
+    "INCONCLUSIVE"
+  ],
+  "fixture_pins": {
+    "bound_json": "b15fa1622ec626e1630804628d7a31797941d2224259a7262ecd9840cbb38520",
+    "manifest": "0f90b6555945553f1753b53fdce6968117d25b3e5838b32523b0ab90d4c1c924",
+    "prior": "414b958e6ddf55ea4b21ef90943bca0c20ad2a29bd30ecb7566493c5b2c2e44c",
+    "schema": "4bb9669e8e04c6d871c38752e01355dca093d88d9b4d25f46ca01398b323561f",
+    "wire": "71edf25af6e8cf589a25a0ae6007c8e766e83fe1ab7983b0ace5bc8f5c312080"
+  },
+  "native_and_bound_equal": true,
+  "oracle": "Actual stable native and bound contract equivalence; exhaustive Boolean source truth table separate from evidence validation; failed evidence remains a nonproof regardless of source truth.",
+  "recorded_comparison": "MATCH",
+  "source_commit": "413270487310634c2c24d9b63a0551e69674e589",
+  "source_pins": {
+    "distributed-contradiction": {
+      "assertion_path": "examples/resolution/distributed-contradiction.json",
+      "assertion_sha256": "f52be15b5ec73f890eb8d40043e54f85ba58f4341f2c1f95da66f2cf3153601e",
+      "evidence_path": "examples/resolution/distributed-contradiction.evidence.json",
+      "evidence_sha256": "87bf3dabc4a84b15428457412814740a10c1c34744b9373b6b3313b52309f90a",
+      "report_sha256": "b15ec2b065e0152f9d39fb94f5d445a4026dbf6c751da348e8b0976cc831e4d1"
+    },
+    "invented-resolvent": {
+      "assertion_path": "examples/resolution/invented-resolvent.json",
+      "assertion_sha256": "90e032d764bb1994c032fc1e22dc449a5b196e0672d41eb3d384cc58002e1d78",
+      "evidence_path": "examples/resolution/invented-resolvent.evidence.json",
+      "evidence_sha256": "5fee5d9b939da28965ebf05ddabe4895de17f7a7c81ae8ff6d4df499b2d005e2",
+      "report_sha256": "23d42b6e320a016a728c81fdd9ef4aeb1dce6e5a6df68dc68892ab62545bdef8"
+    },
+    "satisfiable": {
+      "assertion_path": "examples/resolution/satisfiable.json",
+      "assertion_sha256": "e54969d670b4fe4d67a83d31af988ea911c69e56bc8fc778f9de3038299ff901",
+      "evidence_path": "examples/resolution/satisfiable.evidence.json",
+      "evidence_sha256": "43bf151e2cbac6f2283a3728193a5f0fe88f8199f1b1add2ce9c054fc40be440",
+      "report_sha256": "d3ccf161220ad245340e414904ef8afd9f3455a0b877c2d469c4640aca0bd1fe"
+    }
+  },
+  "source_report_bytes_equal": true,
+  "source_schema_pins": {
+    "assertion": "a36dd9db0bea8d8074af9e722557abdd7af14579e64a5a8482bf332d08f70c36",
+    "evidence": "f471eaf9cb1149c14c9111dd47f0cc4d612b04a2ff6a824a58acfa5fe2515270"
+  },
+  "source_tree": "489bce59d3b784d5d69203d29830c024a310d223"
+}
