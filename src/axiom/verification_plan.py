@@ -9,8 +9,10 @@ from jsonschema import Draft202012Validator, ValidationError
 
 from axiom.exact import digest, encoded
 from axiom.exact_cli import _read_local, load_json, MAX_FILE_BYTES
-from axiom.local_check import check_bundle, check_exact, check_smt, check_finite, check_finite_record, FINITE_RESULT_SCHEMA, provenance_hashes, validate_result_envelope
+from axiom.local_check import check_bundle, check_exact, check_smt, check_finite, check_finite_record, check_rational_record, FINITE_RESULT_SCHEMA, provenance_hashes, validate_result_envelope
 from axiom.finite_check import FINITE_SCHEMA
+from axiom.rational_check import RATIONAL_SCHEMA
+from axiom.rational_record import RATIONAL_RESULT_SCHEMA
 from axiom.safe_read import open_regular
 from axiom.validate import BundleValidationError, SCHEMA_PATH
 
@@ -23,6 +25,9 @@ PLAN_SCHEMA_02 = SCHEMA_PATH.with_name("check-plan-0.2.schema.json")
 PLAN_FORMAT_03 = "AXIOM-CHECK-PLAN/0.3"
 RESULT_FORMAT_03 = "AXIOM-CHECK-PLAN-RESULT/0.3"
 PLAN_SCHEMA_03 = SCHEMA_PATH.with_name("check-plan-0.3.schema.json")
+PLAN_FORMAT_04 = "AXIOM-CHECK-PLAN/0.4"
+RESULT_FORMAT_04 = "AXIOM-CHECK-PLAN-RESULT/0.4"
+PLAN_SCHEMA_04 = SCHEMA_PATH.with_name("check-plan-0.4.schema.json")
 MAX_PLAN_BYTES = 256 * 1024
 
 
@@ -69,6 +74,8 @@ def load_plan(path, expected_sha):
             schema_path = PLAN_SCHEMA_02
         elif plan.get("format") == PLAN_FORMAT_03:
             schema_path = PLAN_SCHEMA_03
+        elif plan.get("format") == PLAN_FORMAT_04:
+            schema_path = PLAN_SCHEMA_04
     schema = load_json(schema_path.read_bytes())
     Draft202012Validator(schema).validate(plan)
     ids = set()
@@ -137,6 +144,22 @@ def prepare_step(step, root):
         return args, {"assertion": args.input_sha256, "schema": args.schema_sha256,
                       "envelope_schema": args.envelope_schema_sha256, "record": args.record_sha256,
                       "report": args.report_sha256}
+    if method == "replay-rational-record":
+        assertion = checked_artifact(root, step["artifact"])
+        record = checked_artifact(root, step["record"])
+        report = checked_artifact(root, step["report"])
+        if (digest(RATIONAL_SCHEMA.read_bytes()) != step["schema_sha256"]
+                or digest(RATIONAL_RESULT_SCHEMA.read_bytes()) != step["result_schema_sha256"]):
+            raise ValueError("rational replay schema differs from reviewed plan")
+        args = SimpleNamespace(assertion=assertion, input_sha256=step["artifact"]["sha256"],
+                               schema_sha256=step["schema_sha256"], result_schema_sha256=step["result_schema_sha256"],
+                               record=record, record_sha256=step["record"]["sha256"],
+                               report=report, report_sha256=step["report"]["sha256"],
+                               claim_id=step["claim_id"], claim_kind=step["claim_kind"], source_commit=step.get("source_commit"),
+                               expect_status=step["expected_status"])
+        return args, {"assertion": args.input_sha256, "schema": args.schema_sha256,
+                      "result_schema": args.result_schema_sha256, "record": args.record_sha256,
+                      "report": args.report_sha256}
     raise ValueError("unsupported explicit method")
 
 
@@ -173,6 +196,8 @@ def run_plan(path, root, expected_sha, compare_report=None):
                 result = check_finite(arg)
             elif method == "replay-finite-record":
                 result = check_finite_record(arg)
+            elif method == "replay-rational-record":
+                result = check_rational_record(arg)
             else:
                 raise ValueError("unsupported explicit method")
             validate_result_envelope(result)
@@ -182,7 +207,7 @@ def run_plan(path, root, expected_sha, compare_report=None):
             raise ValueError(f"step {step['id']} failed: {exc}") from exc
         entries.append({"id": step["id"], "envelope": result})
     report = {
-        "format": {PLAN_FORMAT_02: RESULT_FORMAT_02, PLAN_FORMAT_03: RESULT_FORMAT_03}.get(plan["format"], RESULT_FORMAT),
+        "format": {PLAN_FORMAT_02: RESULT_FORMAT_02, PLAN_FORMAT_03: RESULT_FORMAT_03, PLAN_FORMAT_04: RESULT_FORMAT_04}.get(plan["format"], RESULT_FORMAT),
         "plan_id": plan["plan_id"],
         "plan_sha256": expected_sha,
         "status": "ALL_EXPECTATIONS_MET",
