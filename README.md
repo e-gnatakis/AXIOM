@@ -137,7 +137,7 @@ acceptance, rejection and inconclusive outcomes separate from consistency. The
 reexecutes both types of portable CVRs while keeping legacy 0.1–0.3 formats.
 The [0.5 polynomial archive plan](docs/CHECK_PLAN_0.5.md) adds actual bounded
 nonlinear replay alongside representative integer and rational records, while
-retaining the eight-step bound and previous formats.
+retaining the eight-step bound and previous formats. The [0.6 dependency plan](docs/CHECK_PLAN_0.6.md) runs only checks whose explicit prerequisite outcomes match, reports blocked checks as NOT_RUN, and distinguishes all-executed from partial completion.
 
 ### Verify a bounded typed mathematical assertion
 
@@ -222,7 +222,7 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 **Still open**
 
 - Broader verification backends such as AnTT and Rocq; method selection remains explicit.
-- Broader typed claim-semantics specification beyond finite integer assertions, dependency-aware orchestration and a production verification service. The local plan is only their first bounded IR; see [acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
+- Broader typed claim-semantics specification beyond the bounded finite integer, rational and polynomial subsets, orchestration beyond local bounded dependency plans and a production verification service. The local plan is only their first bounded IR; see [acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
 - Trusted producer authentication, independent scientific interpretation, and a general-purpose evidence registry.
 
 AXIOM is not a hostile-input multitenant service, deployed verification API or universal proof engine. Source provenance, producer identity, sampling independence, scientific interpretation and the exact statement-to-claim correspondence require separate review.
