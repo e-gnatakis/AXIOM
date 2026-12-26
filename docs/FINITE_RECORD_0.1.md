@@ -4,6 +4,7 @@
 [finite integer assertion checker](FINITE_ASSERTION_0.1.md) using the existing
 [Common Verification Record 0.1](COMMON_VERIFICATION_RECORD_0.1.md) schema.
 No schema version change or automatic claim-outcome mapping is introduced.
+The [0.3 mixed plan](CHECK_PLAN_0.3.md) also supports this archive replay under independently pinned inputs.
 The record can preserve ACCEPTED, REJECTED or INCONCLUSIVE. Its method is
 `test`, with backend `AXIOM finite integer enumeration` version `0.1`:
 it exhaustively tests each assignment in the exact finite declared domain,
