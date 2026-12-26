@@ -113,11 +113,15 @@ adapter's declared local manifest, not all files, dependency authenticity or
 the toolchain binary. Inspection for paired pins and pinned execution reject
 Lake manifest `type: path` dependency entries (including paths inside the
 project): the lockfile records a mutable location, not a revision. The
-manifest must have a packages array of recognized git entries with full
-commit revisions, or an empty array. Legacy execution without a pair
-remains supported but does not check this dependency boundary. This policy
-does not authenticate git dependencies, verify their bytes or establish full
-transitive input integrity. Review all imports independently. Use an isolated stable checkout; this comparison does not
+manifest must have a `packages` array of objects whose `type` is `git` and
+whose `rev` is a 40-character lowercase hexadecimal string, or an empty
+array. This policy checks only that structure, dependency type and revision
+syntax; it does not validate the full Lake manifest schema or other fields
+such as package name and URL. Legacy execution without a pair remains
+supported but does not check this dependency boundary. This policy does not
+authenticate git dependencies, verify their bytes or establish full
+transitive input integrity. Review all imports independently. Use an
+isolated stable checkout; this comparison does not
 create a snapshot or eliminate concurrent mutation races. Never derive the
 expected pair from the same unreviewed submission and treat it as trust.
 
