@@ -97,8 +97,9 @@ jobs:
           nat_add_zero n = refl
           NEGATIVE
           sha256sum positive/antt-project.json positive/src/Lib.antt negative/antt-project.json negative/src/Lib.antt
-          # Each check receives a distinct empty cache. No enabled native extensions,
-          # admitted axioms, holes or reused interface/cache data.
+          # Each fixture receives its own empty cache; fast serializes and its
+          # corresponding slow check replays that same per-fixture cache.
+          # No native extensions, admitted axioms, holes or prior cache data.
           antt="$PWD/upstream/antt/target/release/antt"
           core="$PWD/upstream/antt/target/release/antt-core"
           positive_cache="$(mktemp -d "$PWD/positive-cache.XXXXXX")"
@@ -136,7 +137,8 @@ jobs:
           timeout --kill-after=5s 90s "$core" --kernel proved --show axiomfixture.nat_add_zero "$negative_cache" > negative-slow.log 2>&1 || rc=$?
           echo "negative slow exit=$rc"
           show_log negative-slow.log
-          # Require refusal, not resource/usage error, crash or mere failure to start.
+          # Require the documented missing-definition refusal of the named target,
+          # not generic failure or an independently checked malformed proof.
           test "$rc" = 1
-          grep -F 'axiomfixture.nat_add_zero' negative-slow.log
+          grep -F 'the inputs have no definition named' negative-slow.log | grep -F 'axiomfixture.nat_add_zero'
           echo "Candidate execution complete; independent review of full statement, assumptions and negative diagnostics REQUIRED."
