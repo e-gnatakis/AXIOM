@@ -175,3 +175,63 @@ class FormalPlanTests(unittest.TestCase):
             self.assertEqual(result["steps"][0]["decision_status"],"VALIDATED")
             self.assertEqual(result["steps"][1]["decision_status"],"INCONCLUSIVE")
             self.assertEqual(result["steps"][1]["envelope"]["result"]["reason"],"no_evidence")
+
+    def test_repinned_blocked_nested_report_malformed(self):
+        # A reviewed-looking new raw digest cannot make malformed structure
+        # eligible, even if a dependency later prevents actual execution.
+        mutations=[
+            ("linear-proof",lambda d:d.update(witness="malformed",combined_affine=123)),
+            ("linear-proof",lambda d:d["witness"].update(assignment={"x":{"num":1,"den":3}})),
+            ("linear-proof",lambda d:d["witness"].update(premise_values=[{"num":0,"den":1}])),
+            ("linear-proof",lambda d:d["witness"].update(conclusion_value={"num":2,"den":2})),
+            ("linear-proof",lambda d:d["combined_affine"].update(coefficients={"wrong":{"num":1,"den":1}})),
+            ("linear-proof",lambda d:d["combined_affine"].update(constant={"num":0,"den":1,"extra":True})),
+            ("linear-nonproof",lambda d:d.update(reason=123)),
+            ("box-nonproof",lambda d:d["leaves"][0].update(coefficients="malformed")),
+            ("box-nonproof",lambda d:d["leaves"][0].update(box=[{"lower":{"num":0,"den":1}}])),
+            ("box-nonproof",lambda d:d["leaves"][0].update(path="000000000")),
+            ("box-nonproof",lambda d:d["leaves"].pop()),
+            ("box-nonproof",lambda d:d["leaves"][0]["box"][0].update(upper={"num":1,"den":8})),
+            ("box-nonproof",lambda d:d.update(root_tensor_coefficients=[[{"num":1,"den":1}],[]])),
+            ("box-nonproof",lambda d:d.update(coverage_complete="true")),
+        ]
+        for step_id,mutate in mutations:
+            with self.subTest(step=step_id,mutation=mutate),tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)/"examples";shutil.copytree(ROOT/"formal-plans",root/"formal-plans")
+                path=root/"formal-plans/blocked.json";plan=load_json(path.read_bytes())
+                # Box nonproof normally runs in blocked fixture; additionally
+                # block it so structural validation cannot be attributed to execution.
+                box=next(s for s in plan["steps"] if s["id"]=="box-nonproof")
+                box["requires"][0]["required_status"]="ACCEPTED"
+                step=next(s for s in plan["steps"] if s["id"]==step_id)
+                report=root/step["report"]["path"];data=load_json(report.read_bytes())
+                mutate(data)
+                report.write_bytes(encoded(data)+b"\n")
+                step["report"]["sha256"]=digest(report.read_bytes())
+                path.write_bytes(encoded(plan)+b"\n")
+                with patch("axiom.formal_plan.execute_formal",side_effect=AssertionError("no backend before complete preflight")), \
+                     patch("axiom.formal_plan.linear_implication.verify",side_effect=AssertionError("no linear backend before preflight")), \
+                     patch("axiom.formal_plan.bernstein_box.verify",side_effect=AssertionError("no box backend before preflight")):
+                    with self.assertRaisesRegex(ValueError,step_id+" preflight"):
+                        self.run_fixture("blocked",root,path)
+
+    def test_actual_box_producer_decisive_report_shapes(self):
+        from axiom.bernstein_box import verify as produce_box,BOX_SCHEMA
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)/"examples";shutil.copytree(ROOT/"formal-plans",root/"formal-plans")
+            path=root/"formal-plans/producer.json";original=load_json((PLAN/"complete.json").read_bytes())
+            source_step=next(s for s in original["steps"] if s["id"]=="box-nonproof")
+            for case,status in (("box-proof","ACCEPTED"),("box-refutation","REJECTED")):
+                base=root/"formal-plans/artifacts"/case
+                raw=(base/"assertion.json").read_bytes()
+                report=produce_box(raw,BOX_SCHEMA.read_bytes())
+                self.assertEqual(report["status"],status)
+                dst=base/"producer-report.json";dst.write_bytes(encoded(report)+b"\n")
+                step=deepcopy(source_step);step.update(id=case,claim_id=report["claim_id"],requires=[],expected_status=status,
+                    artifact={"path":str((base/"assertion.json").relative_to(root)),"sha256":digest(raw)},
+                    report={"path":str(dst.relative_to(root)),"sha256":digest(dst.read_bytes())})
+                path.write_bytes(encoded({"format":PLAN_FORMAT_07,"plan_id":case,"steps":[step]})+b"\n")
+                result=self.run_fixture("complete",root,path)
+                self.assertEqual(result["counts"],{"executed":1,"not_run":0})
+                self.assertEqual(result["steps"][0]["decision_status"],status)
+                self.assertEqual(result["steps"][0]["envelope"]["status"],status)
