@@ -1,0 +1,237 @@
+{
+  "format": "AXIOM-CHECK-PLAN-RESULT/0.7",
+  "plan_id": "longley-pinned-rounding-replay",
+  "plan_sha256": "c70d6ff889454fdde0ea57ed6dee1e8510d600c64f062376a3a01ca2f9af9cb2",
+  "status": "ALL_EXPECTATIONS_MET",
+  "steps": [
+    {
+      "id": "longley-adjacent-higher-false-lower",
+      "state": "EXECUTED",
+      "decision_status": "REJECTED",
+      "requires": [],
+      "blocked_by": [],
+      "envelope": {
+        "format": "AXIOM-FORMAL-CHECK/0.1",
+        "method": "verify-interval-certificate",
+        "status": "CERTIFICATE_VALID",
+        "decision_status": "REJECTED",
+        "claim_id": "longley-adjacent-higher-false-lower",
+        "declared_source_commit": "0748b419f2a177c1189e93229dc7a05dbd8e21f9",
+        "result": {
+          "format": "AXIOM-NONNEGATIVITY-CERTIFICATE-VERIFICATION/0.1",
+          "status": "CERTIFICATE_VALID",
+          "verified_outcome": "REJECTED",
+          "certificate_sha256": "3d3fc0cc7dd66c3e0f9e66f01f855bd2ea0faace15393a32d976923251122b5b",
+          "assertion_sha256": "f7d58f401055e09c6f8a696b18e7a858a8f889dfae126eb9f203878c682999a7",
+          "assertion_schema_sha256": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af",
+          "certificate_schema_sha256": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23",
+          "independent_integer_operations": 852,
+          "nonnegativity_established": false,
+          "canonical_promotion_authorized": false,
+          "scientific_truth_established": false,
+          "producer_authenticated": false
+        },
+        "provenance": {
+          "inputs": [
+            {
+              "role": "assertion",
+              "sha256": "f7d58f401055e09c6f8a696b18e7a858a8f889dfae126eb9f203878c682999a7"
+            },
+            {
+              "role": "certificate",
+              "sha256": "3d3fc0cc7dd66c3e0f9e66f01f855bd2ea0faace15393a32d976923251122b5b"
+            },
+            {
+              "role": "certificate_schema",
+              "sha256": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23"
+            },
+            {
+              "role": "formal_envelope_schema",
+              "sha256": "7750ebcb4b60186583e857ce91d8a806c4d579b8c755aa468f7bcd18b341415d"
+            },
+            {
+              "role": "report",
+              "sha256": "f90cf50687fe21e6a5de7b11122de1dbc3a5b62ca01d5ce0ecfbf275e05108c1"
+            },
+            {
+              "role": "schema",
+              "sha256": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af"
+            }
+          ]
+        },
+        "producer_authenticated": false,
+        "scientific_truth_established": false,
+        "canonical_promotion_authorized": false
+      },
+      "method": "verify-interval-certificate",
+      "preflight_pins": {
+        "assertion": "f7d58f401055e09c6f8a696b18e7a858a8f889dfae126eb9f203878c682999a7",
+        "report": "f90cf50687fe21e6a5de7b11122de1dbc3a5b62ca01d5ce0ecfbf275e05108c1",
+        "formal_envelope_schema": "7750ebcb4b60186583e857ce91d8a806c4d579b8c755aa468f7bcd18b341415d",
+        "schema": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af",
+        "certificate_schema": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23",
+        "certificate": "3d3fc0cc7dd66c3e0f9e66f01f855bd2ea0faace15393a32d976923251122b5b"
+      },
+      "preflight_status": "PIN_CHECKED"
+    },
+    {
+      "id": "longley-published-lower",
+      "state": "EXECUTED",
+      "decision_status": "ACCEPTED",
+      "requires": [
+        {
+          "required_status": "REJECTED",
+          "step_id": "longley-adjacent-higher-false-lower"
+        }
+      ],
+      "blocked_by": [],
+      "envelope": {
+        "format": "AXIOM-FORMAL-CHECK/0.1",
+        "method": "verify-interval-certificate",
+        "status": "CERTIFICATE_VALID",
+        "decision_status": "ACCEPTED",
+        "claim_id": "longley-published-lower",
+        "declared_source_commit": "0748b419f2a177c1189e93229dc7a05dbd8e21f9",
+        "result": {
+          "format": "AXIOM-NONNEGATIVITY-CERTIFICATE-VERIFICATION/0.1",
+          "status": "CERTIFICATE_VALID",
+          "verified_outcome": "ACCEPTED",
+          "certificate_sha256": "894c953aaa088292e458b8971ee391b1acd02ba04c3335d539983fc9193bddf9",
+          "assertion_sha256": "6713f59759fe0f80f9f07e35c1f14ee798582894d457c88889fcec57861ed675",
+          "assertion_schema_sha256": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af",
+          "certificate_schema_sha256": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23",
+          "independent_integer_operations": 550,
+          "nonnegativity_established": true,
+          "canonical_promotion_authorized": false,
+          "scientific_truth_established": false,
+          "producer_authenticated": false
+        },
+        "provenance": {
+          "inputs": [
+            {
+              "role": "assertion",
+              "sha256": "6713f59759fe0f80f9f07e35c1f14ee798582894d457c88889fcec57861ed675"
+            },
+            {
+              "role": "certificate",
+              "sha256": "894c953aaa088292e458b8971ee391b1acd02ba04c3335d539983fc9193bddf9"
+            },
+            {
+              "role": "certificate_schema",
+              "sha256": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23"
+            },
+            {
+              "role": "formal_envelope_schema",
+              "sha256": "7750ebcb4b60186583e857ce91d8a806c4d579b8c755aa468f7bcd18b341415d"
+            },
+            {
+              "role": "report",
+              "sha256": "ae97009f19aba6e9b2e07f0481e2c1b19a036ca192074a2c993ff75ddf63cd83"
+            },
+            {
+              "role": "schema",
+              "sha256": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af"
+            }
+          ]
+        },
+        "producer_authenticated": false,
+        "scientific_truth_established": false,
+        "canonical_promotion_authorized": false
+      },
+      "method": "verify-interval-certificate",
+      "preflight_pins": {
+        "assertion": "6713f59759fe0f80f9f07e35c1f14ee798582894d457c88889fcec57861ed675",
+        "report": "ae97009f19aba6e9b2e07f0481e2c1b19a036ca192074a2c993ff75ddf63cd83",
+        "formal_envelope_schema": "7750ebcb4b60186583e857ce91d8a806c4d579b8c755aa468f7bcd18b341415d",
+        "schema": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af",
+        "certificate_schema": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23",
+        "certificate": "894c953aaa088292e458b8971ee391b1acd02ba04c3335d539983fc9193bddf9"
+      },
+      "preflight_status": "PIN_CHECKED"
+    },
+    {
+      "id": "longley-published-upper",
+      "state": "EXECUTED",
+      "decision_status": "ACCEPTED",
+      "requires": [
+        {
+          "required_status": "ACCEPTED",
+          "step_id": "longley-published-lower"
+        }
+      ],
+      "blocked_by": [],
+      "envelope": {
+        "format": "AXIOM-FORMAL-CHECK/0.1",
+        "method": "verify-interval-certificate",
+        "status": "CERTIFICATE_VALID",
+        "decision_status": "ACCEPTED",
+        "claim_id": "longley-published-upper",
+        "declared_source_commit": "0748b419f2a177c1189e93229dc7a05dbd8e21f9",
+        "result": {
+          "format": "AXIOM-NONNEGATIVITY-CERTIFICATE-VERIFICATION/0.1",
+          "status": "CERTIFICATE_VALID",
+          "verified_outcome": "ACCEPTED",
+          "certificate_sha256": "d6766355cd760c13f7dc1cf61f561b4e8d9e5a838f86043798445c3af6c9f3ab",
+          "assertion_sha256": "3f27bfa5d4aced87b28e0848d80d936c02cd711f4ea745f489b06073657298c9",
+          "assertion_schema_sha256": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af",
+          "certificate_schema_sha256": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23",
+          "independent_integer_operations": 550,
+          "nonnegativity_established": true,
+          "canonical_promotion_authorized": false,
+          "scientific_truth_established": false,
+          "producer_authenticated": false
+        },
+        "provenance": {
+          "inputs": [
+            {
+              "role": "assertion",
+              "sha256": "3f27bfa5d4aced87b28e0848d80d936c02cd711f4ea745f489b06073657298c9"
+            },
+            {
+              "role": "certificate",
+              "sha256": "d6766355cd760c13f7dc1cf61f561b4e8d9e5a838f86043798445c3af6c9f3ab"
+            },
+            {
+              "role": "certificate_schema",
+              "sha256": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23"
+            },
+            {
+              "role": "formal_envelope_schema",
+              "sha256": "7750ebcb4b60186583e857ce91d8a806c4d579b8c755aa468f7bcd18b341415d"
+            },
+            {
+              "role": "report",
+              "sha256": "9d6e50d811758b68962799982d926249241e0509a298e4b522851540e8330137"
+            },
+            {
+              "role": "schema",
+              "sha256": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af"
+            }
+          ]
+        },
+        "producer_authenticated": false,
+        "scientific_truth_established": false,
+        "canonical_promotion_authorized": false
+      },
+      "method": "verify-interval-certificate",
+      "preflight_pins": {
+        "assertion": "3f27bfa5d4aced87b28e0848d80d936c02cd711f4ea745f489b06073657298c9",
+        "report": "9d6e50d811758b68962799982d926249241e0509a298e4b522851540e8330137",
+        "formal_envelope_schema": "7750ebcb4b60186583e857ce91d8a806c4d579b8c755aa468f7bcd18b341415d",
+        "schema": "ede1a57b7da8d7cf8d4736fb1fabdd2a4becb7d790c49a72da8cf9a498f0a9af",
+        "certificate_schema": "9cf041aa918c3a7e2dffbc58e0eb5567725d9f21747ff7743905683b54848f23",
+        "certificate": "d6766355cd760c13f7dc1cf61f561b4e8d9e5a838f86043798445c3af6c9f3ab"
+      },
+      "preflight_status": "PIN_CHECKED"
+    }
+  ],
+  "claim_outcome": null,
+  "truth_established": false,
+  "producer_authenticated": false,
+  "canonical_promotion_authorized": false,
+  "counts": {
+    "executed": 3,
+    "not_run": 0
+  },
+  "plan_schema_sha256": "d2bd2d6fa358babc382bb8c215df21cb078548168e18b1b4d7a2f01073b49982"
+}

@@ -13,7 +13,7 @@
       "entrypoint": "axiom.affine_basis:main",
       "family": "formal",
       "purpose": "Independently verify complete exact rational affine solution families with independent nullspace basis",
-      "scope_and_requirements": "Up to 8x8, explicit x0,N, direct Ax0=b and A\u00b7N=0, independent rank(A)=n\u2212k and rank(N)=k, empty basis convention; direct or certified rank refutation, failed/missing evidence nonproof."
+      "scope_and_requirements": "Up to 8x8, explicit x0,N, direct Ax0=b and A·N=0, independent rank(A)=n−k and rank(N)=k, empty basis convention; direct or certified rank refutation, failed/missing evidence nonproof."
     },
     {
       "command": "axiom-affine-bundle-verify",
@@ -187,7 +187,7 @@
       "command": "axiom-plan",
       "entrypoint": "axiom.verification_plan:main",
       "family": "workflow",
-      "purpose": "Execute explicit pinned typed plan 0.1\u20130.7",
+      "purpose": "Execute explicit pinned typed plan 0.1–0.7",
       "scope_and_requirements": "Caller-owned local artifacts/root; dependency expectations, NOT_RUN and outcomes preserved; 0.7 also independently executes formal evidence and bounded producer checks."
     },
     {
@@ -195,7 +195,7 @@
       "entrypoint": "axiom.plan_receipt:main",
       "family": "workflow",
       "purpose": "Create or independently recheck a portable workflow receipt",
-      "scope_and_requirements": "Pin plan, report, schemas and receipt; fresh local replay, not claim truth."
+      "scope_and_requirements": "Explicit receipt 0.1 for plan 0.6 or 0.2 for plan 0.7. Pin plan, report, schemas and receipt; fresh local replay, not claim truth."
     },
     {
       "command": "axiom-polynomial-check",
@@ -272,7 +272,7 @@
       "entrypoint": "axiom.resolution_synthesis:main",
       "family": "formal",
       "purpose": "Synthesize bounded exact CNF resolution proof or satisfying assignment and independently verify it",
-      "scope_and_requirements": "At most8 vars/24 source clauses, bounded deterministic Davis\u2013Putnam projection and total reconstruction; independent resolution verifier must confirm evidence; no general SAT or completeness claim."
+      "scope_and_requirements": "At most8 vars/24 source clauses, bounded deterministic Davis–Putnam projection and total reconstruction; independent resolution verifier must confirm evidence; no general SAT or completeness claim."
     },
     {
       "command": "axiom-source-plan",
@@ -408,7 +408,8 @@
       "schema": "check-plan-0.7.schema.json",
       "role": "input",
       "candidate_commands": [
-        "axiom-plan"
+        "axiom-plan",
+        "axiom-plan-receipt"
       ]
     },
     {
@@ -697,6 +698,14 @@
     {
       "format": "AXIOM-PLAN-RECEIPT/0.1",
       "schema": "plan-receipt-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-plan-receipt"
+      ]
+    },
+    {
+      "format": "AXIOM-PLAN-RECEIPT/0.2",
+      "schema": "plan-receipt-0.2.schema.json",
       "role": "evidence",
       "candidate_commands": [
         "axiom-plan-receipt"

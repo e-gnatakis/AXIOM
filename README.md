@@ -274,9 +274,9 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 - Exact symbolic polynomial and common-domain rational-function identities, sufficient whole-interval and bivariate rectangle nonnegativity, independent integer/polynomial certificate verification, and scoped portable formal records where explicitly supported.
 - Exact rational linear implication and propositional resolution proof/refutation, rational matrix rank, system consistency/inconsistency/uniqueness and complete affine solution-basis verification; bounded exact synthesis independently checks every decisive candidate.
 - Actual NOAA/Palmer source mapping, literal NOEMA quantity bridge, dependency-aware workflows, and independently replayed Library-bound plan receipts. Standalone affine decisive bundle verification independently checks original source and native proof, without rerunning synthesis.
-- Installed native profile catalog (42 commands, 51 packaged schemas, 4 additional known format identifiers), pinned format-only inspection and fixed local doctor smoke checks.
+- Installed native profile catalog (42 commands, 52 packaged schemas, 4 additional known format identifiers), pinned format-only inspection and fixed local doctor smoke checks.
 - Token-controlled bounded loopback API v1/v2/v3 for explicitly supported resolution/linear evidence, independent certificates and fixed NOAA/Palmer source-only mappings; actual live local socket/native parity, not a public service.
-- Portable CVR export and offline replay; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
+- Portable CVR export and offline replay; [explicit receipt 0.2](docs/PLAN_RECEIPT_0.2.md) supports independently pinned formal plan 0.7 replay without changing legacy receipt 0.1; cross-repository integration with [LibraryOfAlexandriAI](https://github.com/e-gnatakis/LibraryOfAlexandriAI) uses separate reviewed candidate evidence, not automatic promotion.
 
 **Still open**
 

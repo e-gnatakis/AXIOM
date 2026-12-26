@@ -82,3 +82,5 @@ with the canonical registry.
 
 Only plan version 0.6 is supported by this receipt contract. The original
 plan CLI and earlier plan versions are unchanged.
+
+For formal dependency plan 0.7, use the separate explicit [receipt 0.2 contract](PLAN_RECEIPT_0.2.md). The default 0.1 receipt and verification bytes remain unchanged.
