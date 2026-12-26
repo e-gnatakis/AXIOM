@@ -1,0 +1,1 @@
+{"assertion_sha256":"6de3d0d86b045a58de54870cb02d1503c0dcc2e6b05578a508c0a2b7dc467b7d","assignment":{"x":{"den":1,"num":0},"y":{"den":1,"num":0}},"format":"AXIOM-LINEAR-IMPLICATION-EVIDENCE/0.1","kind":"nonnegative_combination","slack":{"den":1,"num":0},"weights":[{"den":1,"num":1},{"den":1,"num":2}]}

@@ -100,6 +100,13 @@
       "scope_and_requirements": "Separate pinned Lean toolchain and working sandbox required; live isolated archive replay blocked in tested CI; not confirmed by doctor."
     },
     {
+      "command": "axiom-linear-implication",
+      "entrypoint": "axiom.linear_implication:main",
+      "family": "formal",
+      "purpose": "Check exact rational affine implication evidence or direct refutation",
+      "scope_and_requirements": "Explicit premises and goal ge_zero, nonnegative combination plus feasible rational witness or direct counterexample. No solver completeness or vacuity."
+    },
+    {
       "command": "axiom-noema-claim",
       "entrypoint": "axiom.noema_claim:main",
       "family": "source-mapping",
@@ -361,6 +368,22 @@
       "candidate_commands": [
         "axiom-exact-pairs",
         "axiom-check"
+      ]
+    },
+    {
+      "format": "AXIOM-LINEAR-IMPLICATION-EVIDENCE/0.1",
+      "schema": "linear-implication-evidence-0.1.schema.json",
+      "role": "evidence",
+      "candidate_commands": [
+        "axiom-linear-implication"
+      ]
+    },
+    {
+      "format": "AXIOM-LINEAR-IMPLICATION/0.1",
+      "schema": "linear-implication-0.1.schema.json",
+      "role": "input",
+      "candidate_commands": [
+        "axiom-linear-implication"
       ]
     },
     {
