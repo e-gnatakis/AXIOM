@@ -147,7 +147,7 @@ The [annual aggregate mapping](docs/ANNUAL_MEAN_DIFFERENCE_0.1.md) recomputes ex
 
 ### Prove a bounded formal polynomial identity
 
-The [symbolic identity checker](docs/POLYNOMIAL_IDENTITY_0.1.md) establishes coefficient equality over the formal polynomial ring Q[X], or constructs and independently evaluates a concrete counterexample. Unlike finite-grid enumeration, this proves equality for every rational substitution within its supported polynomial expression language; it is not a general theorem prover.
+The [symbolic identity checker](docs/POLYNOMIAL_IDENTITY_0.1.md) establishes coefficient equality over the formal polynomial ring Q[X], or constructs and independently evaluates a concrete counterexample. Unlike finite-grid enumeration, this proves equality for every rational substitution within its supported polynomial expression language; it is not a general theorem prover. The [portable algebraic certificate](docs/POLYNOMIAL_IDENTITY_CERTIFICATE_0.1.md) is verified by an independent integer common-denominator convolution algorithm and exact original-expression witness evaluation.
 
 ### Verify a bounded typed mathematical assertion
 
