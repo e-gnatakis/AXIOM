@@ -219,6 +219,13 @@
       "scope_and_requirements": "Exact CNF and canonical literal indices, explicit prior proof references and oriented pivot; accept only checked empty clause, reject only total satisfying assignment. No automatic solver."
     },
     {
+      "command": "axiom-resolution-synthesize",
+      "entrypoint": "axiom.resolution_synthesis:main",
+      "family": "formal",
+      "purpose": "Synthesize bounded exact CNF resolution proof or satisfying assignment and independently verify it",
+      "scope_and_requirements": "At most8 vars/24 source clauses, bounded deterministic Davis–Putnam projection and total reconstruction; independent resolution verifier must confirm evidence; no general SAT or completeness claim."
+    },
+    {
       "command": "axiom-source-plan",
       "entrypoint": "axiom.source_plan:main",
       "family": "workflow",
@@ -343,7 +350,8 @@
       "schema": "cnf-unsat-0.1.schema.json",
       "role": "input",
       "candidate_commands": [
-        "axiom-resolution"
+        "axiom-resolution",
+        "axiom-resolution-synthesize"
       ]
     },
     {
