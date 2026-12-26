@@ -280,7 +280,7 @@ The Claim Bundle separately supports `PROVED`, `DISPROVED`, `TESTED`, `REPRODUCE
 
 **Still open**
 
-- Broader verification backends such as AnTT and Rocq; method selection remains explicit.
+- General AnTT and Rocq backends remain open; the [first bounded AnTT experiment](docs/ANTT_FIRST_EXECUTED_OBSERVATION.md) actually checked a fixed natural-number identity and an incorrect-proof control. It is not a supported backend, independent proof assistant or universal scientific check.
 - General typed claim semantics beyond the supported finite, exact symbolic and source-specific subsets; orchestration beyond local bounded dependency plans and a production verification service. See the [updated acceptance criteria](docs/CHECK_PLAN_0.1.md#acceptance-criteria-beyond-this-local-prototype).
 - Trusted producer authentication, independent scientific interpretation, and a general-purpose evidence registry.
 
