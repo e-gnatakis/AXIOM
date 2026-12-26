@@ -1,0 +1,694 @@
+{
+  "base": "52bcbbeb1960e7a0930f8171242b74ae9c2a48d6",
+  "cases": [
+    {
+      "case": "unique-overdetermined",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "b80cf1b1ded9fddc31b144b411d99e43c76f8aef156473f31f08090957bf002a",
+      "expected_source_claim_status": "ACCEPTED",
+      "nullspace_basis": [
+        [],
+        []
+      ],
+      "oracle_fact": "UNIQUE",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 2,
+      "particular": [
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 1,
+          "num": -2
+        }
+      ],
+      "source": "examples/linear-system/unique-overdetermined.json",
+      "source_sha256": "efd27c8b7118d36af63557763881c466832e477b7b17127d1064aa2cb24627db"
+    },
+    {
+      "case": "unique-refutes-inconsistent",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "46668994a18c6bf249230d15924ed2c3c1210297daa2a8c9fbd93d7bd3a519fa",
+      "expected_source_claim_status": "REJECTED",
+      "nullspace_basis": [
+        [],
+        []
+      ],
+      "oracle_fact": "UNIQUE",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 2,
+      "particular": [
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 1,
+          "num": -2
+        }
+      ],
+      "source": "examples/linear-system/unique-refutes-inconsistent.json",
+      "source_sha256": "ff27f165c0e6c00fe4002fcdc0ff5b8176cd48d234e3eb6e3950fed45d081092"
+    },
+    {
+      "case": "unique-consistent",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "5caca084e1f7caa1f283d43fa76f741bc1b7ef4239eda67c0132f1cc8d18a509",
+      "expected_source_claim_status": "ACCEPTED",
+      "nullspace_basis": [
+        [],
+        []
+      ],
+      "oracle_fact": "UNIQUE",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 2,
+      "particular": [
+        {
+          "den": 2,
+          "num": 3
+        },
+        {
+          "den": 1,
+          "num": -2
+        }
+      ],
+      "source": "examples/linear-system/particular-consistent.json",
+      "source_sha256": "2a1ad5aebf26170ccb87735903549e1c6b2a70b4a4c79db5693c5f6e2693ca27"
+    },
+    {
+      "case": "two-solutions-refute-unique",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "47d97e22e989e1c0492bcb171d6368ae96f4f44a54742dea49d6d01a43cc9b12",
+      "expected_source_claim_status": "REJECTED",
+      "nullspace_basis": [
+        [
+          {
+            "den": 2,
+            "num": -1
+          }
+        ],
+        [
+          {
+            "den": 2,
+            "num": -1
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_nullity": 1,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 2,
+      "particular": [
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "source": "examples/linear-system/two-solutions-refute-unique.json",
+      "source_sha256": "375dbe4c15a65f9311d91285690e9a06a26094807b4108b0e70e03bd74d512e0"
+    },
+    {
+      "case": "two-solutions-consistent",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "cdabca79d0c2011a98cf4bcd4b2ff883fdbbbfe7908af89c2252e6bd18ea2bad",
+      "expected_source_claim_status": "ACCEPTED",
+      "nullspace_basis": [
+        [
+          {
+            "den": 2,
+            "num": -1
+          }
+        ],
+        [
+          {
+            "den": 2,
+            "num": -1
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_nullity": 1,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 2,
+      "particular": [
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "source": "examples/linear-system/two-solutions-consistent.json",
+      "source_sha256": "c6a8cdcf70cc3795793c38c3db06b3974be6646b6916e42e64a1c956415f1328"
+    },
+    {
+      "case": "two-solutions-refute-inconsistent",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "eb8641b589e4f26ee5daae16cea8858632141d43c83e38fff8b7e5c0af48bd3b",
+      "expected_source_claim_status": "REJECTED",
+      "nullspace_basis": [
+        [
+          {
+            "den": 2,
+            "num": -1
+          }
+        ],
+        [
+          {
+            "den": 2,
+            "num": -1
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_nullity": 1,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 2,
+      "particular": [
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "source": "examples/linear-system/two-solutions-refute-inconsistent.json",
+      "source_sha256": "1cc65228b41a04f419709f3ae9d4e4e5d9e446ae798273edb92c57eef19c985c"
+    },
+    {
+      "case": "nullity-two",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "c9e13ab397669965ca6c24ac9f2d5554c4205450bc6e68d142f6d22444634fc0",
+      "expected_source_claim_status": "ACCEPTED",
+      "nullspace_basis": [
+        [
+          {
+            "den": 2,
+            "num": -1
+          },
+          {
+            "den": 1,
+            "num": -1
+          }
+        ],
+        [
+          {
+            "den": 2,
+            "num": -1
+          },
+          {
+            "den": 2,
+            "num": 1
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_nullity": 2,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 2,
+      "particular": [
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "source": "examples/affine-synthesis/nullity-two.json",
+      "source_sha256": "99e82abaa5bf4e7e41665796022a31f0207bcb4ef376fad89910cf1366e1b362"
+    },
+    {
+      "case": "nullity-two-refutes-unique",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "0c45c3c6d72a921fcea81e0340fa72fe398669fd2528882e388da5f6b54ee5e3",
+      "expected_source_claim_status": "REJECTED",
+      "nullspace_basis": [
+        [
+          {
+            "den": 2,
+            "num": -1
+          },
+          {
+            "den": 1,
+            "num": -1
+          }
+        ],
+        [
+          {
+            "den": 2,
+            "num": -1
+          },
+          {
+            "den": 2,
+            "num": 1
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_nullity": 2,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 2,
+      "particular": [
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 2
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "source": "examples/affine-synthesis/nullity-two-refutes-unique.json",
+      "source_sha256": "721cfe46bb0b2b3a33c9bc8f54bbcbba3e6e6ab44736a5055eb2ee8d60e85a13"
+    },
+    {
+      "case": "zero-system-full-basis",
+      "expected_family_status": "BASIS_VERIFIED",
+      "expected_generated_assertion_sha256": "d62a8ec4a61b3b547e7392e56ada87b24135e709ef251666a86b890dba0c2105",
+      "expected_source_claim_status": "REJECTED",
+      "nullspace_basis": [
+        [
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          },
+          {
+            "den": 1,
+            "num": 0
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 0
+          },
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_nullity": 3,
+      "oracle_rank_a": 0,
+      "oracle_rank_augmented": 0,
+      "particular": [
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "source": "examples/system-synthesis/zero-system-multiple.json",
+      "source_sha256": "1f6d109e746caeeefeb9c2cc88e8886c8655b85390ad195187c975cc3e69f276"
+    },
+    {
+      "case": "dual-inconsistent",
+      "dual": [
+        {
+          "den": 2,
+          "num": -1
+        },
+        {
+          "den": 1,
+          "num": 1
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_family_status": "INCONSISTENT_VERIFIED",
+      "expected_source_claim_status": "ACCEPTED",
+      "oracle_fact": "INCONSISTENT",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 3,
+      "source": "examples/linear-system/dual-inconsistent.json",
+      "source_sha256": "8595b9c67969eb24aebeffb28d3efd48aeaaab5e6c01c680540a30ceb660469f"
+    },
+    {
+      "case": "dual-refutes-consistent",
+      "dual": [
+        {
+          "den": 2,
+          "num": -1
+        },
+        {
+          "den": 1,
+          "num": 1
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_family_status": "INCONSISTENT_VERIFIED",
+      "expected_source_claim_status": "REJECTED",
+      "oracle_fact": "INCONSISTENT",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 3,
+      "source": "examples/linear-system/dual-refutes-consistent.json",
+      "source_sha256": "412ea83fd323b340f496d670234b0b21f182f6ae7564bbdd1c616ed73fe15317"
+    },
+    {
+      "case": "dual-refutes-unique",
+      "dual": [
+        {
+          "den": 2,
+          "num": -1
+        },
+        {
+          "den": 1,
+          "num": 1
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_family_status": "INCONSISTENT_VERIFIED",
+      "expected_source_claim_status": "REJECTED",
+      "oracle_fact": "INCONSISTENT",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 2,
+      "oracle_rank_augmented": 3,
+      "source": "examples/linear-system/dual-refutes-unique.json",
+      "source_sha256": "4ed3f0c958a571098516a706d8c384d28a7b089cbb8454fa133d24932b94f5fd"
+    },
+    {
+      "case": "zero-system-inconsistent",
+      "dual": [
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 1
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_family_status": "INCONSISTENT_VERIFIED",
+      "expected_source_claim_status": "ACCEPTED",
+      "oracle_fact": "INCONSISTENT",
+      "oracle_nullity": 2,
+      "oracle_rank_a": 0,
+      "oracle_rank_augmented": 1,
+      "source": "examples/system-synthesis/zero-system-inconsistent.json",
+      "source_sha256": "766ee44e90157aa1e3e08922249feee08a2e61091b4405b715e371b9d1dc9720"
+    },
+    {
+      "case": "particular-literal-exhaustion",
+      "expected_family_status": "INCONCLUSIVE",
+      "expected_source_claim_status": "INCONCLUSIVE",
+      "nullspace_basis": [
+        []
+      ],
+      "oracle_fact": "UNIQUE",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 1,
+      "oracle_rank_augmented": 1,
+      "particular": [
+        {
+          "den": 1,
+          "num": 1000000000000000000
+        }
+      ],
+      "source": "examples/system-synthesis/particular-literal-exhaustion.json",
+      "source_sha256": "f6a67bbcddfca2ed53bd58ee219b1625c7afdec58c2d711205526f5e020d08a0"
+    },
+    {
+      "case": "basis-literal-exhaustion",
+      "expected_family_status": "INCONCLUSIVE",
+      "expected_source_claim_status": "INCONCLUSIVE",
+      "nullspace_basis": [
+        [
+          {
+            "den": 1,
+            "num": -1000000000000000000
+          }
+        ],
+        [
+          {
+            "den": 1,
+            "num": 1
+          }
+        ]
+      ],
+      "oracle_fact": "MULTIPLE_SOLUTIONS",
+      "oracle_nullity": 1,
+      "oracle_rank_a": 1,
+      "oracle_rank_augmented": 1,
+      "particular": [
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "source": "examples/affine-synthesis/basis-literal-exhaustion.json",
+      "source_sha256": "a8b1c5b5fb556b2d7dd74f8167e8c61bad02ee47944061648f27209112b873cc"
+    },
+    {
+      "case": "dual-literal-exhaustion",
+      "dual": [
+        {
+          "den": 1,
+          "num": -1000000000000000000
+        },
+        {
+          "den": 1,
+          "num": 1
+        }
+      ],
+      "dual_rhs_product": {
+        "den": 1,
+        "num": 1
+      },
+      "expected_family_status": "INCONCLUSIVE",
+      "expected_source_claim_status": "INCONCLUSIVE",
+      "oracle_fact": "INCONSISTENT",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 1,
+      "oracle_rank_augmented": 2,
+      "source": "examples/system-synthesis/dual-literal-exhaustion.json",
+      "source_sha256": "409723af356e4572b0a3c7edf2c99ee93a1188343a7e89a0cfad353addd8cd35"
+    },
+    {
+      "case": "dense-elimination-limit",
+      "expected_family_status": "INCONCLUSIVE",
+      "expected_source_claim_status": "INCONCLUSIVE",
+      "oracle_fact": "UNIQUE",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 8,
+      "oracle_rank_augmented": 8,
+      "source": "examples/linear-system/resource-rank-not-unique-proof.json",
+      "source_sha256": "0878c67bc4e1d564f47662d486b56b460ccc9668b2580d4f4f3a34666978298d"
+    },
+    {
+      "case": "actual-rank-gate-limit",
+      "expected_family_status": "INCONCLUSIVE",
+      "expected_source_claim_status": "INCONCLUSIVE",
+      "nullspace_basis": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "oracle_fact": "UNIQUE",
+      "oracle_nullity": 0,
+      "oracle_rank_a": 8,
+      "oracle_rank_augmented": 8,
+      "particular": [
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        },
+        {
+          "den": 1,
+          "num": 0
+        }
+      ],
+      "source": "examples/system-synthesis/rank-synthesis-gate-limit.json",
+      "source_sha256": "3e3638c67821eaef32638facd10c87e68dd0870a6be6053f7a3d067d9bb495de"
+    }
+  ],
+  "oracle": "independent Fraction rank(A), rank([A|b]), hand-derived direct particular/nullspace basis and dual; generated assertion bytes frozen before synthesis implementation"
+}
