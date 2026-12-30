@@ -36,6 +36,45 @@ class RouterTests(unittest.TestCase):
                          digest((bundle / "bundle.json").read_bytes()))
         self.assertNotIn("manifest_sha256", validate_bundle(bundle))
 
+    def test_bundle_uses_the_same_schema_bytes_it_pins(self):
+        from unittest.mock import patch
+        from axiom import local_check, validate
+        from axiom.exact import encoded
+        real = ROOT / "examples/minimal"
+        schema = validate.SCHEMA_PATH
+        original_schema = schema.read_bytes()
+        original_manifest = (real / "bundle.json").read_bytes()
+        good_pins = {"bundle_manifest": digest(original_manifest), "schema": digest(original_schema)}
+        good = local_check.validate_result_envelope(local_check.check_bundle(real, good_pins))
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            invalid = json.loads(original_manifest)
+            invalid.update(claims=[], evidence=[], verifications=[])
+            raw = encoded(invalid) + b"\n"
+            (folder / "bundle.json").write_bytes(raw)
+            pins = {"bundle_manifest": digest(raw), "schema": good_pins["schema"]}
+            with self.assertRaises(validate.BundleValidationError):
+                local_check.check_bundle(folder, pins)
+            normal_read = Path.read_bytes
+            observed = []
+
+            def schema_interleaving(path):
+                if path == schema:
+                    observed.append(path)
+                    return b"{}" if len(observed) == 2 else original_schema
+                return normal_read(path)
+
+            with patch.object(Path, "read_bytes", schema_interleaving):
+                self.assertEqual(digest(schema.read_bytes()), pins["schema"])
+                with self.assertRaisesRegex(validate.BundleValidationError,
+                                            "schema differs from independently pinned digest"):
+                    local_check.validate_result_envelope(local_check.check_bundle(folder, pins))
+                self.assertEqual(len(observed), 2)
+            again = local_check.validate_result_envelope(local_check.check_bundle(real, good_pins))
+            self.assertEqual(encoded(good), encoded(again))
+            self.assertNotIn("builtin_schema_sha256", again["result"])
+            self.assertNotIn("builtin_schema_sha256", validate.validate_bundle(real))
+
     def test_unsupported_method_and_tampered_bundle_fail_closed(self):
         unsupported = cli("execute-code", "arbitrary")
         self.assertEqual(unsupported.returncode, 2)

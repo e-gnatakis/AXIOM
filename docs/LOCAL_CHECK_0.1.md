@@ -16,7 +16,7 @@ axiom-check validate-bundle examples/minimal
 The versioned [JSON Schema](../src/axiom/schemas/local-check-0.1.schema.json)
 declares the success envelope `AXIOM-LOCAL-CHECK/0.1`. Its status is
 `VALIDATED` when bundle structure and evidence integrity pass. It binds the
-exact parsed manifest bytes and trusted built-in schema hashes; the manifest
+exact parsed manifest bytes and the exact built-in schema bytes used for validation. The built-in schema is read once for this validation, checked against any independently supplied schema pin before structural validation, and the same raw digest is recorded in provenance. This does not authenticate the host or establish an atomic snapshot of all files. The manifest
 contains the independently verified evidence hashes. The manifest read is
 limited to 16 MiB. No claims are executed or judged.
 

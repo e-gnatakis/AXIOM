@@ -234,12 +234,15 @@ def check_bundle(bundle, pins=None):
         raise ValueError("expected local bundle directory with a regular manifest")
     result = validate_bundle(bundle, include_manifest_digest=True,
                              max_manifest_bytes=MAX_FILE_BYTES,
-                             expected_manifest_sha256=pins["bundle_manifest"] if pins else None)
+                             expected_manifest_sha256=pins["bundle_manifest"] if pins else None,
+                             expected_builtin_schema_sha256=pins["schema"] if pins else None,
+                             include_builtin_schema_digest=True)
+    schema_sha256 = result.pop("builtin_schema_sha256")
     return envelope("validate-bundle", "VALIDATED", {
         "backend": "AXIOM claim bundle validator",
         "inputs": [
             {"role": "bundle_manifest", "sha256": result["manifest_sha256"]},
-            {"role": "schema", "sha256": digest(SCHEMA_PATH.read_bytes())},
+            {"role": "schema", "sha256": schema_sha256},
         ],
     }, result)
 

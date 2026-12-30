@@ -51,7 +51,10 @@ def _load_json(path: Path) -> Any:
 
 
 def _schema_errors(bundle: Any, schema_path: Path) -> list[str]:
-    schema = _load_json(schema_path)
+    return _schema_errors_for(bundle, _load_json(schema_path))
+
+
+def _schema_errors_for(bundle: Any, schema: Any) -> list[str]:
     Draft202012Validator.check_schema(schema)
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
     errors = sorted(validator.iter_errors(bundle), key=lambda error: list(map(str, error.absolute_path)))
@@ -95,7 +98,9 @@ def _safe_evidence_file(root: Path, relative_path: str) -> Path:
 def validate_bundle(bundle_path: Path, schema_path: Path | None = None, *,
                     include_manifest_digest: bool = False,
                     max_manifest_bytes: int | None = None,
-                    expected_manifest_sha256: str | None = None) -> dict[str, Any]:
+                    expected_manifest_sha256: str | None = None,
+                    expected_builtin_schema_sha256: str | None = None,
+                    include_builtin_schema_digest: bool = False) -> dict[str, Any]:
     """Validate a bundle directory and return an auditable summary."""
     bundle_path = bundle_path.resolve(strict=True)
     if not bundle_path.is_dir():
@@ -103,7 +108,11 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None, *,
     manifest_path = bundle_path / "bundle.json"
     bundle, manifest_bytes = _read_json(manifest_path, max_manifest_bytes, expected_manifest_sha256)
     # A caller-supplied schema may constrain the contract, never relax it.
-    errors = _schema_errors(bundle, SCHEMA_PATH)
+    schema, schema_bytes = _read_json(SCHEMA_PATH)
+    schema_sha256 = hashlib.sha256(schema_bytes).hexdigest()
+    if expected_builtin_schema_sha256 is not None and schema_sha256 != expected_builtin_schema_sha256:
+        raise BundleValidationError("built-in schema differs from independently pinned digest")
+    errors = _schema_errors_for(bundle, schema)
     if not errors and schema_path and schema_path != SCHEMA_PATH:
         errors = _schema_errors(bundle, schema_path)
     if errors:
@@ -195,6 +204,8 @@ def validate_bundle(bundle_path: Path, schema_path: Path | None = None, *,
     }
     if include_manifest_digest:
         result["manifest_sha256"] = hashlib.sha256(manifest_bytes).hexdigest()
+    if include_builtin_schema_digest:
+        result["builtin_schema_sha256"] = schema_sha256
     return result
 
 
