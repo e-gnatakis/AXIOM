@@ -134,6 +134,36 @@ class FormalReceiptTests(unittest.TestCase):
                 self.assertEqual(digest(verified.stdout),v)
                 self.assertFalse(json.loads(verified.stdout)["received_receipt_paths_accessed"])
 
+    def test_saved_report_rechecked_after_actual_receipt_replay(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from axiom import plan_receipt
+        self.create()
+        original_report = self.report.read_bytes()
+        original_receipt = self.receipt.read_bytes()
+        args = SimpleNamespace(plan=self.plan, root=EXAMPLES,
+            plan_sha256=sha(self.plan), plan_schema_sha256=sha(PLAN_SCHEMA_07),
+            report=self.report, report_sha256=digest(original_report),
+            receipt=self.receipt, receipt_sha256=digest(original_receipt),
+            receipt_schema_sha256=SCHEMA_02_PIN)
+        real_run = plan_receipt.run_plan
+        for method in (plan_receipt.receipt_bytes_v02, plan_receipt.verify_v02):
+            for change in (lambda: self.report.write_bytes(original_report+b" "), self.report.unlink):
+                with self.subTest(method=method.__name__, change=change.__name__):
+                    self.report.write_bytes(original_report)
+                    def run_and_change(*a, **kw):
+                        actual = real_run(*a, **kw)
+                        self.assertEqual(actual["counts"], {"executed": 8, "not_run": 0})
+                        change()
+                        return actual
+                    with patch.object(plan_receipt, "run_plan", side_effect=run_and_change) as backend:
+                        with self.assertRaises((ValueError, OSError)):
+                            method(args)
+                        self.assertEqual(backend.call_count, 1)
+        self.report.write_bytes(original_report)
+        self.assertEqual(plan_receipt.receipt_bytes_v02(args), original_receipt)
+        self.assertEqual(json.loads(plan_receipt.verify_v02(args))["status"], "CONSISTENT")
+
     def test_longley_generic_pinned_bundle(self):
         self.plan=LONGLEY/"receipt-plan-v07.json"
         self.assertEqual(sha(self.plan),LONGLEY_PINS[0])

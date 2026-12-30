@@ -24,8 +24,9 @@ checked, including for blocked steps, then the eligible backend checks are
 actually recomputed. The entire saved raw plan CLI report must match the
 fresh one byte-for-byte, not merely as equivalent JSON. Receipt generation
 compares the actual preflight role map to the declared artifact and schema
-roles and binds the exact receipt schema/plan/report digests. Both top-level
-schema pins are rechecked after execution. Verification recomputes the receipt
+roles and binds the exact receipt schema/plan/report digests. The independently pinned raw saved report
+and both top-level schema pins are rechecked after execution. These are
+bounded sequential checks, not an atomic filesystem snapshot. Verification recomputes the receipt
 and compares exact bytes without parsing or following any received receipt
 path. Received paths are descriptive, never authorization. Caller must trust
 and separately supply the pinned local root and reviewed source artifacts.
