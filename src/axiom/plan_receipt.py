@@ -141,6 +141,8 @@ def receipt_bytes_v02(args):
                       plan_schema_sha256=args.plan_schema_sha256)
     if (serialized(actual) + "\n").encode("utf-8") != saved_report:
         raise ValueError("saved report bytes differ from actual local replay")
+    if pinned_bytes(args.report, args.report_sha256, MAX_FILE_BYTES) != saved_report:
+        raise ValueError("saved report changed during receipt replay")
     if pinned_bytes(PLAN_SCHEMA_07, args.plan_schema_sha256, MAX_RECEIPT_BYTES) != plan_schema:
         raise ValueError("plan schema changed during replay")
     if pinned_bytes(RECEIPT_SCHEMA_02, args.receipt_schema_sha256, MAX_RECEIPT_BYTES) != receipt_schema:
