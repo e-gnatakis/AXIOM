@@ -174,7 +174,7 @@ def decision_status(method, result):
     return status
 
 
-def prepare_step(step, root):
+def prepare_step(step, root, *, validate_native_finite=False):
     """Preflight pinned inputs for all steps before performing a single check."""
     method = step["method"]
     if method in FORMAL_METHODS:
@@ -204,8 +204,18 @@ def prepare_step(step, root):
         return args, {"smt2": args.input_sha256}
     if method == "check-finite":
         path = checked_artifact(root, step["artifact"])
-        if digest(FINITE_SCHEMA.read_bytes()) != step["schema_sha256"]:
+        schema_raw = FINITE_SCHEMA.read_bytes()
+        if digest(schema_raw) != step["schema_sha256"]:
             raise ValueError("finite assertion schema differs from reviewed plan")
+        if validate_native_finite:
+            from axiom.finite_check import validate_assertion, MAX_INPUT
+            with open_regular(path) as stream:
+                raw = stream.read(MAX_INPUT + 1)
+            if len(raw) > MAX_INPUT or digest(raw) != step["artifact"]["sha256"]:
+                raise ValueError("finite assertion size or digest differs from reviewed plan")
+            doc, _, _ = validate_assertion(raw, schema_raw)
+            if doc["claim_id"] != step["claim_id"]:
+                raise ValueError("finite assertion claim identity differs from reviewed plan")
         args = SimpleNamespace(assertion=path, input_sha256=step["artifact"]["sha256"],
                                schema_sha256=step["schema_sha256"], claim_id=step["claim_id"],
                                expect_status=step["expected_status"])
@@ -284,7 +294,7 @@ def run_plan(path, root, expected_sha, compare_report=None, *, plan_schema_sha25
     prepared = []
     for step in steps:
         try:
-            prepared.append(prepare_step(step, root))
+            prepared.append(prepare_step(step, root, validate_native_finite=formal))
         except (ValueError, OSError, TypeError, KeyError, ValidationError, RecursionError) as exc:
             raise ValueError(f"step {step['id']} preflight: {exc}") from exc
     entries = []
