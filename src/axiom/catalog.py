@@ -215,6 +215,7 @@ def doctor(run_smoke=False):
     return {"format": "AXIOM-LOCAL-DOCTOR/0.1", "status": "LOCAL_CHECKS_PASSED" if ok else "LOCAL_CHECKS_FAILED",
             "installation": installed, "optional_backends": {"Z3": z3,
                 "Lean": {"status": "NOT_EXECUTED", "note": "live isolated archive replay blocked in tested CI"},
+                "Carcara": {"status": "NOT_EXECUTED", "note": "explicit local opt-in, externally provided pinned executable"},
                 "AnTT": {"status": "NOT_IMPLEMENTED"}, "Rocq": {"status": "NOT_IMPLEMENTED"}},
             "smoke_requested": run_smoke, "smoke_executed": bool(rows), "smoke_results": rows,
             "all_profiles_executed": False, "user_artifacts_executed": False, "production_readiness_established": False,
