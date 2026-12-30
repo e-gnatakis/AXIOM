@@ -58,6 +58,13 @@
       "scope_and_requirements": "Noncanonical evidence scoped to exact closed rectangle."
     },
     {
+      "command": "axiom-carcara-plan",
+      "entrypoint": "axiom.carcara_plan:main",
+      "family": "formal-replay",
+      "purpose": "Opt-in check of a pinned local Alethe proof against a pinned problem with fixed Carcara 1.2.0 Linux x86_64 executable",
+      "scope_and_requirements": "Explicit local opt-in, exact independently reviewed plan and artifacts, no solver/network service or sandbox claim; VALID only acceptance; INVALID rejects the proof, HOLEY/INCONCLUSIVE nonproof. Separate from generic AXIOM plans and receipts."
+    },
+    {
       "command": "axiom-check",
       "entrypoint": "axiom.local_check:main",
       "family": "router",
@@ -351,6 +358,22 @@
         "axiom-box-certificate",
         "axiom-box-record",
         "axiom-local-api"
+      ]
+    },
+    {
+      "format": "AXIOM-CARCARA-LOCAL-PLAN/0.1",
+      "schema": null,
+      "role": "input",
+      "candidate_commands": [
+        "axiom-carcara-plan"
+      ]
+    },
+    {
+      "format": "AXIOM-CARCARA-LOCAL-REPORT/0.1",
+      "schema": null,
+      "role": "output",
+      "candidate_commands": [
+        "axiom-carcara-plan"
       ]
     },
     {

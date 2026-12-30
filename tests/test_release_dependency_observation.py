@@ -15,14 +15,17 @@ class DependencyObservationTest(unittest.TestCase):
 
     def test_exact_declaration_and_canonical_encoding(self):
         self.assertEqual(self.raw, (json.dumps(self.doc, sort_keys=True, indent=2, ensure_ascii=True) + "\n").encode())
-        # Keep the exact historical observation unchanged. The only approved
-        # departure from that declaration is the reviewed build-tool floor.
+        # Keep the exact historical observation unchanged. Reverse only the
+        # reviewed build-tool floor and the explicitly added CLI entry point.
+        # The historical observation is not a new dependency resolution.
         self.assertEqual(hashlib.sha256(self.raw).hexdigest(), "5bd2e95de01a22f23c614573ac9a269ee85877286fd0dcb7d94793b97e5285c9")
         current = (ROOT / "pyproject.toml").read_bytes()
         before, after = b'"setuptools>=69"', b'"setuptools>=84.1.0"'
         self.assertEqual(current.count(after), 1)
         self.assertNotIn(before, current)
-        historical = current.replace(after, before, 1)
+        carcara_entry = b'axiom-carcara-plan = "axiom.carcara_plan:main"\n'
+        self.assertEqual(current.count(carcara_entry), 1)
+        historical = current.replace(after, before, 1).replace(carcara_entry, b"", 1)
         self.assertEqual(self.doc["pyproject_sha256"], hashlib.sha256(historical).hexdigest())
         self.assertEqual(self.doc["project"], {"name": "axiom-verification", "requires-python": ">=3.10", "version": "0.1.0"})
         self.assertEqual(self.doc["declared_roots"], {"base": ["jsonschema>=4.23,<5"], "optional-z3": ["z3-solver>=4.13,<5"], "build": ["setuptools>=69", "wheel"]})
