@@ -91,6 +91,45 @@ class FormalPlanTests(unittest.TestCase):
                 broken=subprocess.run(cmd+["--compare-report",str(report)],capture_output=True)
                 self.assertEqual(broken.returncode,2)
 
+    def test_saved_aggregate_report_pin_refuses_before_backend_preflight(self):
+        path=PLAN/"complete.json"
+        valid=(serialized(self.run_fixture("complete"))+"\n").encode("utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            report=Path(tmp)/"report.json"
+            report.write_bytes(valid+b" ")
+            for target,pin in [(report,digest(valid)),
+                               (report,"malformed"),
+                               (Path(tmp)/"missing.json",digest(valid))]:
+                with self.subTest(target=target,pin=pin), \
+                     patch("axiom.verification_plan.prepare_step",
+                           side_effect=AssertionError("must refuse before preparing steps")), \
+                     patch("axiom.formal_plan.execute_formal",
+                           side_effect=AssertionError("must refuse before backend execution")):
+                    with self.assertRaises((ValueError,OSError)):
+                        run_plan(path,ROOT,COMPLETE,compare_report=target,
+                                 plan_schema_sha256=PLAN_PIN,report_sha256=pin)
+
+    def test_saved_aggregate_report_rechecked_after_actual_execution(self):
+        path=PLAN/"complete.json"
+        expected=self.run_fixture("complete")
+        valid=(serialized(expected)+"\n").encode("utf-8")
+        with tempfile.TemporaryDirectory() as tmp:
+            report=Path(tmp)/"report.json";report.write_bytes(valid)
+            with patch("axiom.formal_plan.execute_formal",wraps=execute_formal) as actual:
+                checked=run_plan(path,ROOT,COMPLETE,compare_report=report,
+                                 plan_schema_sha256=PLAN_PIN,report_sha256=digest(valid))
+                self.assertEqual(actual.call_count,8)
+                self.assertEqual(checked,expected)
+            def execute_then_change(*args,**kwargs):
+                result=execute_formal(*args,**kwargs)
+                report.write_bytes(valid+b" ")
+                return result
+            with patch("axiom.formal_plan.execute_formal",side_effect=execute_then_change) as actual:
+                with self.assertRaisesRegex(ValueError,"artifact SHA-256 differs from independent pin"):
+                    run_plan(path,ROOT,COMPLETE,compare_report=report,
+                             plan_schema_sha256=PLAN_PIN,report_sha256=digest(valid))
+                self.assertEqual(actual.call_count,8)
+
     def test_preflight_even_blocked_and_repinned_forgery(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"examples";shutil.copytree(ROOT/"formal-plans",root/"formal-plans")
