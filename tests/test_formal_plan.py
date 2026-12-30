@@ -130,6 +130,55 @@ class FormalPlanTests(unittest.TestCase):
                              plan_schema_sha256=PLAN_PIN,report_sha256=digest(valid))
                 self.assertEqual(actual.call_count,8)
 
+    def test_native_finite_blocked_structural_preflight(self):
+        from axiom.finite_check import FINITE_SCHEMA
+        from axiom.local_check import check_finite
+        from axiom.verification_plan import PLAN_FORMAT_06
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); gate = root / 'gate.json'; blocked = root / 'blocked.json'; path = root / 'plan.json'
+            base = {'format': 'AXIOM-FINITE-ASSERTION/0.1', 'claim_id': 'finite-fixture',
+                    'variables': [{'name': 'x', 'min': 0, 'max': 2}], 'assumptions': [],
+                    'conclusion': {'terms': {'x': 1}, 'op': 'le', 'rhs': 1}}
+            gate.write_bytes(encoded(base) + b'\n')
+            good = {**base, 'claim_id': 'blocked-claim'}
+            cases = [b'not json\n', encoded({**base, 'claim_id': 'other-claim'}) + b'\n',
+                     encoded({**good, 'variables': [{'name': 'x', 'min': 0.0, 'max': 2}]}) + b'\n',
+                     encoded({**good, 'variables': [{'name': 'x', 'min': 0, 'max': 10000}]}) + b'\n',
+                     encoded(good) + b' ' * (256 * 1024)]
+            def write_plan(raw, fmt=PLAN_FORMAT_07):
+                blocked.write_bytes(raw)
+                steps = []
+                for name, artifact, claim, status, requires in [
+                    ('finite', gate, 'finite-fixture', 'REJECTED', []),
+                    ('blocked', blocked, 'blocked-claim', 'ACCEPTED',
+                     [{'step_id': 'finite', 'required_status': 'ACCEPTED'}])]:
+                    steps.append({'id': name, 'method': 'check-finite',
+                                  'artifact': {'path': artifact.name, 'sha256': digest(artifact.read_bytes())},
+                                  'schema_sha256': digest(FINITE_SCHEMA.read_bytes()),
+                                  'claim_id': claim, 'expected_status': status, 'requires': requires})
+                path.write_bytes(encoded({'format': fmt, 'plan_id': 'native-finite-preflight', 'steps': steps}) + b'\n')
+                return digest(path.read_bytes())
+            for i, raw in enumerate(cases):
+                with self.subTest(case=i):
+                    pin = write_plan(raw)
+                    with patch('axiom.verification_plan.check_finite', wraps=check_finite) as actual:
+                        with self.assertRaisesRegex(ValueError, 'step blocked preflight'):
+                            run_plan(path, root, pin, plan_schema_sha256=PLAN_PIN)
+                        actual.assert_not_called()
+            pin = write_plan(encoded(good) + b'\n')
+            with patch('axiom.verification_plan.check_finite', wraps=check_finite) as actual:
+                report = run_plan(path, root, pin, plan_schema_sha256=PLAN_PIN)
+                self.assertEqual(report['counts'], {'executed': 1, 'not_run': 1})
+                self.assertEqual(actual.call_count, 1)
+                self.assertEqual(report['steps'][1]['state'], 'NOT_RUN')
+                self.assertIsNone(report['steps'][1]['envelope'])
+                self.assertEqual(report['steps'][0]['envelope']['result']['counterexample']['assignment'], {'x': 2})
+            pin = write_plan(cases[0], PLAN_FORMAT_06)
+            with patch('axiom.verification_plan.check_finite', wraps=check_finite) as actual:
+                legacy = run_plan(path, root, pin)
+                self.assertEqual(legacy['counts'], {'executed': 1, 'not_run': 1})
+                self.assertEqual(actual.call_count, 1)
+
     def test_preflight_even_blocked_and_repinned_forgery(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)/"examples";shutil.copytree(ROOT/"formal-plans",root/"formal-plans")
