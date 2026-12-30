@@ -272,6 +272,12 @@ def run_plan(path, root, expected_sha, compare_report=None, *, plan_schema_sha25
         raise ValueError("plan 0.7 saved report requires independent raw digest")
     if not formal and report_sha256 is not None:
         raise ValueError("raw plan report pin is reserved for 0.7")
+    saved_formal_report = None
+    if formal and compare_report is not None:
+        # The independently pinned aggregate archive is also an input. Refuse an
+        # invalid pin before even preparing a step, not after launching backends.
+        from axiom.plan_receipt import pinned_bytes
+        saved_formal_report = pinned_bytes(compare_report, report_sha256, MAX_FILE_BYTES)
     # Check every path and pin before executing an SMT worker or any other method.
     dependent = plan["format"] in (PLAN_FORMAT_06, PLAN_FORMAT_07)
     steps = dependency_order(plan["steps"]) if dependent else plan["steps"]
@@ -364,9 +370,11 @@ def run_plan(path, root, expected_sha, compare_report=None, *, plan_schema_sha25
         raise ValueError("plan report exceeds local file size limit")
     if compare_report is not None:
         if formal:
-            from axiom.plan_receipt import pinned_bytes
-            saved = pinned_bytes(compare_report, report_sha256, MAX_FILE_BYTES)
-            if saved != (serialized(report) + "\n").encode("utf-8"):
+            # Preserve the final pin check too: changes during a valid replay
+            # must not silently become the received aggregate report.
+            if pinned_bytes(compare_report, report_sha256, MAX_FILE_BYTES) != saved_formal_report:
+                raise ValueError("saved raw report changed during plan 0.7 replay")
+            if saved_formal_report != (serialized(report) + "\n").encode("utf-8"):
                 raise ValueError("saved raw report differs from independently recomputed plan 0.7")
         else:
             saved = load_json(_read_local(compare_report))
