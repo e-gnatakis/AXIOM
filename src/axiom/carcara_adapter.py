@@ -14,6 +14,9 @@ ADD_SEALS = getattr(fcntl, "F_ADD_SEALS", 1033)
 GET_SEALS = getattr(fcntl, "F_GET_SEALS", 1034)
 SEALS = 0x0001 | 0x0002 | 0x0004 | 0x0008
 
+class OutputLimitError(ValueError):
+    """Bounded capture exceeded the aggregate limit."""
+
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -81,7 +84,7 @@ def run_bounded(argv, fds):
                             continue
                         buffers[key.data].extend(data)
                         if sum(map(len,buffers.values())) > MAX_OUTPUT:
-                            raise ValueError("checker output limit")
+                            raise OutputLimitError("checker output limit")
             remain = deadline - time.monotonic()
             if remain <= 0:
                 raise TimeoutError("checker timeout")
@@ -107,8 +110,10 @@ def check(executable, problem, proof, problem_sha256, proof_sha256):
               "scientific_truth_established": False,
               "canonical_promotion_authorized": False}
     fds=[]
+    reason="EXECUTION_ERROR"
     try:
         if not supported_platform():
+            reason="UNSUPPORTED_PLATFORM"
             raise OSError("sealed memfd unavailable")
         fds.append(sealed("carcara", executable, True))
         fds.append(sealed("problem.smt2", problem))
@@ -119,10 +124,16 @@ def check(executable, problem, proof, problem_sha256, proof_sha256):
         verdict = classify(code, stdout, stderr)
         result.update(verdict=verdict, accepted=verdict=="VALID",
                       returncode=code, stdout_sha256=sha(stdout),
-                      stderr_sha256=sha(stderr))
-    except (OSError, TimeoutError, subprocess.TimeoutExpired, ValueError):
+                      stderr_sha256=sha(stderr), stderr_empty=not stderr,
+                      inconclusive_reason="UNEXPECTED_PROCESS_RESULT" if verdict=="INCONCLUSIVE" else None)
+    except (OSError, TimeoutError, subprocess.TimeoutExpired, ValueError) as exc:
+        if isinstance(exc, (TimeoutError, subprocess.TimeoutExpired)):
+            reason="TIMEOUT"
+        elif isinstance(exc, OutputLimitError):
+            reason="OUTPUT_LIMIT"
         result.update(verdict="INCONCLUSIVE", returncode=None,
-                      stdout_sha256=None,stderr_sha256=None)
+                      stdout_sha256=None,stderr_sha256=None,stderr_empty=None,
+                      inconclusive_reason=reason)
     finally:
         for fd in fds:
             os.close(fd)
