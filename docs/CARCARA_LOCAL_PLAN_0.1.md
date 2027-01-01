@@ -22,3 +22,14 @@ The report `AXIOM-CARCARA-LOCAL-REPORT/0.1` records plan/artifact pins, actual c
 | INCONCLUSIVE | Unsupported runtime, timeout, output limit or ambiguous process result; never acceptance. |
 
 Exit 0 requires VALID and matching expectation. Exit 1 means non-accepted or expectation mismatch; exit 2 means invalid preflight or saved report disagreement. Expected HOLEY can match a test without acceptance. Scientific truth, source/producer authentication and canonical promotion always remain false. Doctor lists but does not execute this backend automatically. No third-party proof files, executable, or generated proof evidence are distributed by this profile.
+
+### Opt-in report 0.2 (same plan)
+
+Add `--report-version 0.2` to emit `AXIOM-CARCARA-LOCAL-REPORT/0.2`.
+Specify that same version when replaying a saved 0.2 report. The default 0.1 projection and replay remain unchanged. Version 0.2 adds three fields:
+
+- `stderr_sha256`: SHA-256 of captured stderr, or null if capture did not complete.
+- `stderr_empty`: exact empty-byte comparison for completed capture, otherwise null.
+- `inconclusive_reason`: null for conclusive verdicts; `UNEXPECTED_PROCESS_RESULT` for inconclusive completed capture; otherwise `UNSUPPORTED_PLATFORM`, `TIMEOUT`, `OUTPUT_LIMIT`, or `EXECUTION_ERROR` (no completed capture).
+
+No raw diagnostic bytes are included. These fields enable checking the classification against reported digest/emptiness/returncode but do not authenticate the producer, prove the actual capture occurred, or expand the checker trust boundary. Error categories describe the local attempt, not the truth of a claim. A saved report must match the independently rerun projection exactly.

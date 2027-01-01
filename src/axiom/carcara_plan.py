@@ -8,6 +8,7 @@ from axiom.verification_plan import rooted_path
 from axiom.carcara_adapter import check, EXPECTED_EXECUTABLE_SHA256, EXECUTABLE_SIZE, MAX_INPUT
 PLAN = "AXIOM-CARCARA-LOCAL-PLAN/0.1"
 REPORT = "AXIOM-CARCARA-LOCAL-REPORT/0.1"
+REPORT_V2 = "AXIOM-CARCARA-LOCAL-REPORT/0.2"
 MAX_PLAN = 4096
 MAX_REPORT = 8192
 METHOD = "check-carcara-1.2.0-linux-amd64"
@@ -57,7 +58,8 @@ def prepare(raw, expected, root):
     require(len(data["executable"])==EXECUTABLE_SIZE,"executable size mismatch")
     return doc,data
 
-def execute(plan_raw, plan_sha256, root, *, allow_carcara=False, report_raw=None, report_sha256=None):
+def execute(plan_raw, plan_sha256, root, *, allow_carcara=False, report_raw=None, report_sha256=None, report_version="0.1"):
+    require(type(report_version) is str and report_version in ("0.1","0.2"), "unsupported report version")
     require(allow_carcara is True, "explicit local Carcara execution opt-in required")
     require((report_raw is None)==(report_sha256 is None),"saved report pin must be paired")
     if report_raw is not None:
@@ -75,6 +77,9 @@ def execute(plan_raw, plan_sha256, root, *, allow_carcara=False, report_raw=None
             "returncode":result["returncode"],"stdout_sha256":result["stdout_sha256"],
             "scientific_truth_established":False,"producer_authenticated":False,
             "canonical_promotion_authorized":False,"source_authenticated":False}
+    if report_version=="0.2":
+        report.update(format=REPORT_V2, stderr_sha256=result["stderr_sha256"],
+                      stderr_empty=result["stderr_empty"], inconclusive_reason=result["inconclusive_reason"])
     raw=encoded(report)+b"\n"
     require(len(raw)<=MAX_REPORT,"report byte limit")
     if report_raw is not None:
@@ -87,13 +92,14 @@ def main(argv=None):
     p.add_argument("--root",type=Path,required=True)
     p.add_argument("--plan",type=Path,required=True)
     p.add_argument("--plan-sha256",required=True)
+    p.add_argument("--report-version", choices=("0.1","0.2"), default="0.1")
     p.add_argument("--report",type=Path)
     p.add_argument("--report-sha256")
     a=p.parse_args(argv)
     try:
         require(a.allow_carcara,"explicit local Carcara execution opt-in required")
         saved=read(a.report,MAX_REPORT) if a.report is not None else None
-        raw=execute(read(a.plan,MAX_PLAN),a.plan_sha256,a.root,allow_carcara=a.allow_carcara,report_raw=saved,report_sha256=a.report_sha256)
+        raw=execute(read(a.plan,MAX_PLAN),a.plan_sha256,a.root,allow_carcara=a.allow_carcara,report_raw=saved,report_sha256=a.report_sha256,report_version=a.report_version)
         if saved is not None:
             require(read(a.report,MAX_REPORT)==saved,"saved report changed during replay")
         report=load_json(raw)

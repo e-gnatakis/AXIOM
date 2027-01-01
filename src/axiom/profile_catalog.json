@@ -377,6 +377,14 @@
       ]
     },
     {
+      "format": "AXIOM-CARCARA-LOCAL-REPORT/0.2",
+      "schema": null,
+      "role": "output",
+      "candidate_commands": [
+        "axiom-carcara-plan"
+      ]
+    },
+    {
       "format": "AXIOM-CHECK-PLAN/0.1",
       "schema": "check-plan-0.1.schema.json",
       "role": "input",
