@@ -55,6 +55,16 @@ class Controls(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Annual CSV"):
             compare(raw.replace(b"1980,338.91,0.07", b"1980,338.91,0.08"))
 
+    def test_overlapping_pairs_are_dependent(self):
+        raw = (self.root / "data/noaa-co2/co2_annmean_gl.csv").read_bytes()
+        result = compare(raw)["average_increment"]
+        self.assertEqual(Fraction(result["mean_difference_ppm"]), Fraction(745, 900))
+        self.assertEqual(Fraction(result["annual_errors_uncorrelated_variance_ppm2"]), Fraction(185, 900**2))
+        self.assertEqual(Fraction(result["incorrect_independent_pairs_variance_ppm2"]), Fraction(1653, 900**2))
+        self.assertEqual(result["variance_inflation_ratio"], "1653/185")
+        self.assertEqual(result["axiom_adjacent_with_covariance"]["status"], "ACCEPTED")
+        self.assertEqual(result["axiom_adjacent_omitting_covariance"]["status"], "REJECTED")
+
     def test_equal_month_weight_cross_check(self):
         annual = compare((self.root / "data/noaa-co2/co2_annmean_gl.csv").read_bytes())
         raw = (self.root / "data/noaa-co2/co2_mm_gl.csv").read_bytes()

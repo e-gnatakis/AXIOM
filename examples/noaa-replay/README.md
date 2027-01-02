@@ -21,7 +21,7 @@ local Python modules. Use reviewed code only. Hash checks do not sandbox code.
 | Local directory | Source revision |
 |---|---|
 | AXIOM (base before adding this example) | [8fdfcf9](https://github.com/e-gnatakis/AXIOM/tree/8fdfcf9d5a1edfe2fd7eb614d986e5ca46bf611f) |
-| LibraryOfAlexandriAI | [5204bf0](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/5204bf0d189da9cb8a03dc351935ae4b1476c5f1) |
+| LibraryOfAlexandriAI | [4dfcc51](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/4dfcc512da408ae8d58a2190365e7709ee22fd1c) |
 | KOINON | [e570be3](https://github.com/e-gnatakis/KOINON/tree/e570be3784cd831a1dc625dea8e6f44040753d8b) |
 
 From the AXIOM root on Linux, use CPython 3.12 with jsonschema 4.26.0 available
@@ -101,8 +101,8 @@ P=../noaa-venv/bin/python
 ```
 
 The first replay checks only the data and arithmetic. The last command also
-exports and verifies the Library claim dossier. This Library revision checks both CSVs and result.json against the registry
-without reading EXP-019/020. The exporter alone does no recomputation.
+exports and verifies the Library claim dossier. The strict Library command `scripts/noaa_evidence.py` checks both CSVs and result.json against the registry
+without reading EXP-019/020. The historical generic exporter remains unchanged. Neither exporter recomputes the calculation.
 
 The five installed checks cover the runtime record, explicit selection, isolated execution,
 the exact output, and the graph binding. The registered claim depends on the
@@ -143,4 +143,4 @@ dependency provenance, or independent scientific review.
 Xin Lan, Pieter Tans and Kirk W. Thoning, *Trends in globally-averaged CO₂
 determined from NOAA Global Monitoring Laboratory measurements*, version
 2026-12, [DOI 10.15138/9N0H-ZH07](https://doi.org/10.15138/9N0H-ZH07).
-See the [Library snapshot, citation and limits](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/5204bf0d189da9cb8a03dc351935ae4b1476c5f1/data/noaa-co2).
+See the [Library snapshot, citation and limits](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/4dfcc512da408ae8d58a2190365e7709ee22fd1c/data/noaa-co2).

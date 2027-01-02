@@ -42,6 +42,34 @@ this change in aggregation gives no independent replication. The controls
 check the monthly file digest, all month keys, the exact negative contrast
 and all nine signs. The uncertainty screen below uses the annual file only.
 
+## A propagation error that nearly triples the calculated uncertainty
+
+What if we average the nine differences? Their mean is 149/180 ppm per
+one-year step. The sum telescopes to (410.08 − 388.75) − (352.79 − 338.91)
+= 7.45 ppm. Only four endpoint years remain. This average is sensitive
+to those endpoints and is distinct from a trend fitted through all years.
+
+Even if annual errors are uncorrelated, adjacent changes share the
+middle year with opposite signs. With three annual error variances a, b,
+c, the two changes have covariance −b. Their summed variance is
+(a + b) + (b + c) − 2b = a + c. AXIOM checks this symbolic identity
+and rejects the version omitting covariance with the witness a = c = 0,
+b = 1. In that case the wrong expression gives 2 and the correct one 0.
+
+Applying the printed uncertainty proxies under that same annual model gives
+
+| Propagation for the mean | Variance in ppm² | Standard uncertainty in ppm |
+|---|---:|---:|
+| Combine coefficients by year first | 185 / 900² | 0.01511 |
+| Incorrectly assume nine independent contrasts | 1653 / 900² | 0.04517 |
+
+The second calculation inflates standard uncertainty by √(1653/185) ≈ 2.99.
+The code checks the endpoint calculation against the explicit covariance
+correction across all sixteen interior years. This is a deliberately
+constructed analysis error, with no claim that NOAA made it. The numbers
+are conditional on uncorrelated annual errors. The next section relaxes
+that assumption for the individual rows.
+
 ## What changes with covariance?
 
 Use the annual file's printed Monte Carlo uncertainty column as a proxy
@@ -89,7 +117,7 @@ python -B examples/noaa-replay/controls.py ../LibraryOfAlexandriAI
 ```
 
 [Machine-readable results and witnesses](increments.json) ·
-[Implementation](increments.py) · [Frozen CSV and source credit](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/5204bf0d189da9cb8a03dc351935ae4b1476c5f1/data/noaa-co2)
+[Implementation](increments.py) · [Frozen CSV and source credit](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/4dfcc512da408ae8d58a2190365e7709ee22fd1c/data/noaa-co2)
 
 Data credit belongs to Xin Lan, Pieter Tans and Kirk W. Thoning, NOAA GML,
 version 2026-12, [DOI 10.15138/9N0H-ZH07](https://doi.org/10.15138/9N0H-ZH07).

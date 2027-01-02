@@ -53,7 +53,7 @@ class InstalledChecks(unittest.TestCase):
 
     def test_graph_binding(self):
         # The Library exporter imports reviewed siblings from its scripts folder.
-        export = self.library / "scripts/export_claim_evidence.py"
+        export = self.library / "scripts/noaa_evidence.py"
         raw = self.checked(run(export, "export", CLAIM, isolated=False))
         self.assertEqual(hashlib.sha256(raw).hexdigest(), DOSSIER_SHA)
         dossier = json.loads(raw)

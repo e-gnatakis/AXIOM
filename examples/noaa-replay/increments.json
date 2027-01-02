@@ -1,6 +1,43 @@
 {
   "all_later_increments_larger": false,
   "annual_csv_sha256": "7b40c6d4f208baa44259e6baafaaa3f878c6e51db3dd77b08055379f35ad0d7c",
+  "average_increment": {
+    "annual_errors_uncorrelated_variance_ppm2": "37/162000",
+    "axiom_adjacent_omitting_covariance": {
+      "counterexample": {
+        "assignment": {
+          "a": {
+            "den": 1,
+            "num": 0
+          },
+          "b": {
+            "den": 1,
+            "num": 1
+          },
+          "c": {
+            "den": 1,
+            "num": 0
+          }
+        },
+        "left": {
+          "den": 1,
+          "num": 2
+        },
+        "right": {
+          "den": 1,
+          "num": 0
+        }
+      },
+      "status": "REJECTED"
+    },
+    "axiom_adjacent_with_covariance": {
+      "counterexample": null,
+      "status": "ACCEPTED"
+    },
+    "incorrect_independent_pairs_variance_ppm2": "551/270000",
+    "mean_difference_ppm": "149/180",
+    "variance_inflation_ratio": "1653/185"
+  },
   "counts": {
     "positive": 8,
     "positive_after_rounding_envelope": 8,

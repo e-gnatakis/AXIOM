@@ -18,7 +18,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: e-gnatakis/LibraryOfAlexandriAI
-          ref: 5204bf0d189da9cb8a03dc351935ae4b1476c5f1
+          ref: 4dfcc512da408ae8d58a2190365e7709ee22fd1c
           path: LibraryOfAlexandriAI
           persist-credentials: false
           sparse-checkout: |
