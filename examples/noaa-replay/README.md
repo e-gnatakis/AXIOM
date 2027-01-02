@@ -21,7 +21,8 @@ local Python modules. Use reviewed code only. Hash checks do not sandbox code.
 | KOINON | [b2ab26e](https://github.com/e-gnatakis/KOINON/tree/b2ab26e0968f579a97972809287d605fe55fabc6) |
 
 From the AXIOM root on Linux, use CPython 3.12 with jsonschema 4.26.0 available
-in an isolated environment. The example uses the KOINON source directly.
+in an isolated environment. The source route uses KOINON directly. For wheels, skip to
+[Installed packages and graph check](#installed-packages-and-graph-check).
 To prepare a fresh environment if needed, run the following first. This setup
 step can require network access.
 
@@ -31,7 +32,7 @@ python3.12 -m venv .venv-replay
 python -m pip install jsonschema==4.26.0
 ```
 
-## Run
+## Run from source
 
 ```sh
 export PYTHONPATH="$PWD/src:$PWD/../KOINON/src"
@@ -65,6 +66,68 @@ The 0.001 ppm control tests exact arithmetic on the published values.
 It says nothing about instrument resolution, uncertainty or attribution.
 The two aggregations share underlying observations. No original sensor data
 were independently reproduced.
+
+## Installed packages and graph check
+
+Use this route to test a clean installation. The default route above still
+requires the AXIOM source checkout. Both routes use the same local claims
+and assertions in this example's parent repository.
+
+From the AXIOM root, use a fresh CPython 3.12 virtual environment and the
+trusted sibling checkouts in the table. The first three commands below
+prepare the environment and may need network access for build and runtime
+dependencies. For offline installation, provide a compatible local wheelhouse
+with pip's no-index and find-links options. Keep the environment separate
+from the source trees. These commands do not publish packages.
+
+```sh
+python3.12 -m venv ../noaa-venv
+P=../noaa-venv/bin/python
+"$P" -m pip install . ../KOINON jsonschema==4.26.0
+"$P" -m pip check
+"$P" -I -B examples/noaa-replay/replay.py --installed ../LibraryOfAlexandriAI
+"$P" -I -B examples/noaa-replay/installed_checks.py ../LibraryOfAlexandriAI
+```
+
+The first replay checks only the data and arithmetic. The last command also
+exports and verifies the Library claim dossier. Use a full Library checkout
+for this step. Its exporter checks the registry and evidence for EXP-019 and
+EXP-020 even when selecting the NOAA claim. A sparse checkout containing
+only the NOAA data and analysis can pass the arithmetic but fail this step.
+
+The four installed checks cover explicit selection, isolated execution,
+the exact output, and the graph binding. The registered claim depends on the
+pinned dataset and the archived result supports the claim. The check matches
+the graph's report digest to the recomputed result, verifies the dossier and
+then requires refusal of a copy falsely authorizing promotion. The canonical
+record list for this claim stays empty.
+
+### Interpreting a failure
+
+- Use the virtual environment's interpreter with `-I`. Editable installs and
+  source-path overrides are outside the installed check.
+- The check compares package location, version, and a digest over sorted
+  relative paths and file hashes for Python, JSON, and SMT2 files. Different
+  releases or changed fixtures require a fresh review. Imports happen before
+  these checks. Use trusted code and a trusted environment.
+- A different Library registry snapshot can change the dossier digest even
+  when the underlying numbers agree. Check the cited revisions first.
+
+### Local observation · 2 January 2027
+
+Two builds of each project's package inputs at the specified base revisions
+gave identical wheel bytes per project with a fixed build timestamp. The
+source run and the installed runs, including a separate local build from
+[KOINON v0.3.0 source](https://github.com/e-gnatakis/KOINON/tree/4894fd6ae9fed96d9dc1f9fefd480c0291ace44f),
+all produced the same replay JSON. Its SHA-256 including the final newline is
+`b36fdbd1260b8dc4252b1065693771e34aa6c92d46d9a75dd5d1d078537f7b4c`.
+
+The test used Linux x86-64, CPython 3.12.16 and locally available dependencies
+including jsonschema 4.26.0 and rpds-py 2026.6.3. The older AXIOM receiver
+lock specifies rpds-py 2026.12.2, so the historical locked environment remains
+a separate test. The locally built KOINON wheel differs in archive digest
+from the published asset. This test makes no claim about the release binary,
+dependency provenance, or independent scientific review.
 
 ## Data credit
 

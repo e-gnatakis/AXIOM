@@ -2,11 +2,15 @@
 import argparse
 import hashlib
 import json
+from importlib.metadata import version
 from pathlib import Path
 import subprocess
 import sys
+import sysconfig
 from types import SimpleNamespace
 
+import axiom
+import koinon_commons
 from axiom import annual_claim
 from koinon_commons import evaluate
 
@@ -56,9 +60,39 @@ def check_difference(annual):
     return diff
 
 
-def replay(library):
-    require(annual_claim.MAPPING_SCHEMA.resolve().parent == ROOT / "src/axiom/schemas",
-            "Use AXIOM from this checkout")
+def payload_digest(directory):
+    """Digest the sorted relative names and hashes of package code and fixtures."""
+    hashes = {
+        file.relative_to(directory).as_posix(): hashlib.sha256(file.read_bytes()).hexdigest()
+        for file in directory.rglob("*")
+        if file.is_file() and file.suffix in {".py", ".json", ".smt2"}
+    }
+    return hashlib.sha256(json.dumps(hashes, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
+def check_installation():
+    """Detect accidental version or import drift in a trusted, isolated environment."""
+    require(sys.flags.isolated and sys.prefix != sys.base_prefix,
+            "Installed replay requires a virtual environment and python -I")
+    purelib = Path(sysconfig.get_path("purelib")).resolve()
+    for package, distribution, expected_version, expected_digest in (
+        (axiom, "axiom-verification", "0.1.0",
+         "6e34e6f56ee3ee1e04fd3af92b60012e0d38bd6136653627d21a8bdccf90f8b4"),
+        (koinon_commons, "koinon-agent-commons", "0.3.0",
+         "d6a4f22fb560da31694b6c19dba65672f741c09a65eb00867d782e2f38a9af88"),
+    ):
+        directory = Path(package.__file__).resolve().parent
+        require(directory == purelib / package.__name__, f"Unexpected import path for {distribution}")
+        require(version(distribution) == expected_version, f"Unexpected version of {distribution}")
+        require(payload_digest(directory) == expected_digest, f"Changed package files for {distribution}")
+
+
+def replay(library, *, installed=False):
+    if installed:
+        check_installation()
+    else:
+        require(annual_claim.MAPPING_SCHEMA.resolve().parent == ROOT / "src/axiom/schemas",
+                "Use AXIOM from this checkout or explicitly select --installed with python -I")
     data = library / "data/noaa-co2"
     source = data / "co2_annmean_gl.csv"
     check_source(source.read_bytes())
@@ -107,8 +141,10 @@ def replay(library):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="Trusted LibraryOfAlexandriAI source root")
+    parser.add_argument("--installed", action="store_true", help="Check pinned packages in an isolated venv")
+    args = parser.parse_args()
     try:
-        report = replay(parser.parse_args().library.resolve(strict=True))
-    except (ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
+        report = replay(args.library.resolve(strict=True), installed=args.installed)
+    except (ImportError, ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
         parser.exit(1, f"Replay failed: {exc}\\n")
     print(json.dumps(report, indent=2, sort_keys=True))
