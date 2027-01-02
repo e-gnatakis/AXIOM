@@ -24,6 +24,10 @@ jobs:
           sparse-checkout: |
             registry
             data/noaa-co2
+            data/exp018/selection-manifest-lock.json
+            experiments/exp019-replay
+            experiments/exp020-lean/evidence
+            experiments/exp020-lean/review
             scripts
             tests/test_noaa_artifacts.py
             tests/test_noaa_co2_decades.py
