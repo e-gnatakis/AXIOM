@@ -7,18 +7,22 @@ This example uses existing AXIOM checks, the Library's published-data calculatio
 and KOINON's local tools. Run it from a trusted checkout. It writes no registry
 records and requires no API key or network during execution.
 
+**New research question.** Was every corresponding one-year increment
+larger in the later decade? [See all nine contrasts, the counterexample
+and the covariance sensitivity analysis](INCREMENTS.md).
+
 ## Setup
 
 Use the AXIOM checkout containing this example, with these two sibling checkouts.
-Reference revisions for the original sources are listed below. Keep the original
+Reference revisions for this replay are listed below. Keep the original
 file bytes, including line endings. The runner executes Library code and imports
 local Python modules. Use reviewed code only. Hash checks do not sandbox code.
 
 | Local directory | Source revision |
 |---|---|
 | AXIOM (base before adding this example) | [8fdfcf9](https://github.com/e-gnatakis/AXIOM/tree/8fdfcf9d5a1edfe2fd7eb614d986e5ca46bf611f) |
-| LibraryOfAlexandriAI | [defa1fd](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/defa1fd61e09248b7675fa214a4fd787940f066b) |
-| KOINON | [b2ab26e](https://github.com/e-gnatakis/KOINON/tree/b2ab26e0968f579a97972809287d605fe55fabc6) |
+| LibraryOfAlexandriAI | [5204bf0](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/5204bf0d189da9cb8a03dc351935ae4b1476c5f1) |
+| KOINON | [e570be3](https://github.com/e-gnatakis/KOINON/tree/e570be3784cd831a1dc625dea8e6f44040753d8b) |
 
 From the AXIOM root on Linux, use CPython 3.12 with jsonschema 4.26.0 available
 in an isolated environment. The source route uses KOINON directly. For wheels, skip to
@@ -41,7 +45,7 @@ python -B examples/noaa-replay/controls.py ../LibraryOfAlexandriAI
 ```
 
 A successful replay prints JSON and exits with code 0. Check both verdicts.
-The controls run one positive case and four input-change tests on temporary
+The controls include one positive case and four input-change tests on temporary
 copies, including a one-hundredth change to a published annual mean and removal
 of 12 monthly observations. A changed input causes replay to stop. If that
 happens, compare the input against the cited revision before updating any pins.
@@ -67,6 +71,13 @@ It says nothing about instrument resolution, uncertainty or attribution.
 The two aggregations share underlying observations. No original sensor data
 were independently reproduced.
 
+The source route requires both sibling source imports. Use the same
+PYTHONPATH as above to run the [paired differences](INCREMENTS.md).
+
+Add `--environment` to either replay.py invocation to emit a separate local
+runtime record on stderr. It includes local paths, so review before sharing.
+The replay JSON stays byte-identical. CI logs wheel hashes separately.
+
 ## Installed packages and graph check
 
 Use this route to test a clean installation. The default route above still
@@ -90,12 +101,10 @@ P=../noaa-venv/bin/python
 ```
 
 The first replay checks only the data and arithmetic. The last command also
-exports and verifies the Library claim dossier. Use a full Library checkout
-for this step. Its exporter checks the registry and evidence for EXP-019 and
-EXP-020 even when selecting the NOAA claim. A sparse checkout containing
-only the NOAA data and analysis can pass the arithmetic but fail this step.
+exports and verifies the Library claim dossier. This Library revision checks both CSVs and result.json against the registry
+without reading EXP-019/020. The exporter alone does no recomputation.
 
-The four installed checks cover explicit selection, isolated execution,
+The five installed checks cover the runtime record, explicit selection, isolated execution,
 the exact output, and the graph binding. The registered claim depends on the
 pinned dataset and the archived result supports the claim. The check matches
 the graph's report digest to the recomputed result, verifies the dossier and
@@ -115,7 +124,7 @@ record list for this claim stays empty.
 
 ### Local observation · 2 January 2027
 
-Two builds of each project's package inputs at the specified base revisions
+Two builds of each project's package inputs at the original revisions (Library defa1fd, KOINON b2ab26e)
 gave identical wheel bytes per project with a fixed build timestamp. The
 source run and the installed runs, including a separate local build from
 [KOINON v0.3.0 source](https://github.com/e-gnatakis/KOINON/tree/4894fd6ae9fed96d9dc1f9fefd480c0291ace44f),
@@ -134,4 +143,4 @@ dependency provenance, or independent scientific review.
 Xin Lan, Pieter Tans and Kirk W. Thoning, *Trends in globally-averaged CO₂
 determined from NOAA Global Monitoring Laboratory measurements*, version
 2026-12, [DOI 10.15138/9N0H-ZH07](https://doi.org/10.15138/9N0H-ZH07).
-See the [Library snapshot, citation and limits](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/defa1fd61e09248b7675fa214a4fd787940f066b/data/noaa-co2).
+See the [Library snapshot, citation and limits](https://github.com/e-gnatakis/LibraryOfAlexandriAI/tree/5204bf0d189da9cb8a03dc351935ae4b1476c5f1/data/noaa-co2).

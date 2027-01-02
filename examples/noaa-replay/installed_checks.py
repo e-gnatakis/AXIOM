@@ -29,6 +29,16 @@ class InstalledChecks(unittest.TestCase):
         raw = self.checked(run(EXAMPLE / "replay.py", "--installed", self.library))
         self.assertEqual(hashlib.sha256(raw).hexdigest(), REPORT_SHA)
 
+    def test_separate_runtime_record(self):
+        result = run(EXAMPLE / "replay.py", "--installed", self.library, "--environment")
+        raw = self.checked(result)
+        env = json.loads(result.stderr)
+        self.assertEqual(env["mode"], "installed")
+        self.assertTrue(env["isolated"])
+        self.assertEqual(env["report_sha256"], hashlib.sha256(raw).hexdigest())
+        self.assertEqual(env["report_sha256"], REPORT_SHA)
+        self.assertEqual(set(env["packages"]), {"axiom", "koinon_commons"})
+
     def test_explicit_opt_in(self):
         result = run(EXAMPLE / "replay.py", self.library)
         self.assertNotEqual(result.returncode, 0)
@@ -64,6 +74,9 @@ class InstalledChecks(unittest.TestCase):
             verified = json.loads(self.checked(run(export, "verify", CLAIM, path, isolated=False)))
             self.assertEqual(verified["status"], "MATCHES_LOCAL_SNAPSHOT")
             self.assertIs(verified["truth_established"], False)
+            self.assertIs(verified["artifacts_verified"], True)
+            self.assertIs(verified["calculation_reproduced"], False)
+            self.assertIs(verified["independent_replication_performed"], False)
             dossier["canonical_promotion_authorized"] = True
             path.write_text(json.dumps(dossier), encoding="utf-8")
             refused = run(export, "verify", CLAIM, path, isolated=False)

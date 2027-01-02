@@ -1,0 +1,271 @@
+{
+  "all_later_increments_larger": false,
+  "annual_csv_sha256": "7b40c6d4f208baa44259e6baafaaa3f878c6e51db3dd77b08055379f35ad0d7c",
+  "counts": {
+    "positive": 8,
+    "positive_after_rounding_envelope": 8,
+    "positive_at_least_two_u_all_covariances": 6,
+    "positive_at_least_two_u_diagonal": 8
+  },
+  "pairs": [
+    {
+      "axiom_squared_margin": "ACCEPTED",
+      "counterexample": null,
+      "diagonal_variance_in_0.0001_ppm2": 185,
+      "difference_ppm": "0.67",
+      "early_increment_ppm": "1.20",
+      "late_increment_ppm": "1.87",
+      "positive": true,
+      "positive_after_rounding_envelope": true,
+      "positive_at_least_two_u_all_covariances": true,
+      "positive_at_least_two_u_diagonal": true,
+      "unc_ppm": [
+        "0.07",
+        "0.08",
+        "0.06",
+        "0.06"
+      ],
+      "worst_two_u_ppm": "0.54",
+      "years": [
+        1980,
+        1981,
+        2010,
+        2011
+      ]
+    },
+    {
+      "axiom_squared_margin": "ACCEPTED",
+      "counterexample": null,
+      "diagonal_variance_in_0.0001_ppm2": 158,
+      "difference_ppm": "1.29",
+      "early_increment_ppm": "0.74",
+      "late_increment_ppm": "2.03",
+      "positive": true,
+      "positive_after_rounding_envelope": true,
+      "positive_at_least_two_u_all_covariances": true,
+      "positive_at_least_two_u_diagonal": true,
+      "unc_ppm": [
+        "0.08",
+        "0.03",
+        "0.06",
+        "0.07"
+      ],
+      "worst_two_u_ppm": "0.48",
+      "years": [
+        1981,
+        1982,
+        2011,
+        2012
+      ]
+    },
+    {
+      "axiom_squared_margin": "ACCEPTED",
+      "counterexample": null,
+      "diagonal_variance_in_0.0001_ppm2": 130,
+      "difference_ppm": "1.07",
+      "early_increment_ppm": "1.68",
+      "late_increment_ppm": "2.75",
+      "positive": true,
+      "positive_after_rounding_envelope": true,
+      "positive_at_least_two_u_all_covariances": true,
+      "positive_at_least_two_u_diagonal": true,
+      "unc_ppm": [
+        "0.03",
+        "0.06",
+        "0.07",
+        "0.06"
+      ],
+      "worst_two_u_ppm": "0.44",
+      "years": [
+        1982,
+        1983,
+        2012,
+        2013
+      ]
+    },
+    {
+      "axiom_squared_margin": "REJECTED",
+      "counterexample": {
+        "assignment": {
+          "t": {
+            "den": 1,
+            "num": 1
+          }
+        },
+        "value": {
+          "den": 1,
+          "num": -900
+        }
+      },
+      "diagonal_variance_in_0.0001_ppm2": 157,
+      "difference_ppm": "0.40",
+      "early_increment_ppm": "1.54",
+      "late_increment_ppm": "1.94",
+      "positive": true,
+      "positive_after_rounding_envelope": true,
+      "positive_at_least_two_u_all_covariances": false,
+      "positive_at_least_two_u_diagonal": true,
+      "unc_ppm": [
+        "0.06",
+        "0.07",
+        "0.06",
+        "0.06"
+      ],
+      "worst_two_u_ppm": "0.50",
+      "years": [
+        1983,
+        1984,
+        2013,
+        2014
+      ]
+    },
+    {
+      "axiom_squared_margin": "ACCEPTED",
+      "counterexample": null,
+      "diagonal_variance_in_0.0001_ppm2": 159,
+      "difference_ppm": "0.84",
+      "early_increment_ppm": "1.47",
+      "late_increment_ppm": "2.31",
+      "positive": true,
+      "positive_after_rounding_envelope": true,
+      "positive_at_least_two_u_all_covariances": true,
+      "positive_at_least_two_u_diagonal": true,
+      "unc_ppm": [
+        "0.07",
+        "0.07",
+        "0.06",
+        "0.05"
+      ],
+      "worst_two_u_ppm": "0.50",
+      "years": [
+        1984,
+        1985,
+        2014,
+        2015
+      ]
+    },
+    {
+      "axiom_squared_margin": "ACCEPTED",
+      "counterexample": null,
+      "diagonal_variance_in_0.0001_ppm2": 172,
+      "difference_ppm": "1.99",
+      "early_increment_ppm": "1.43",
+      "late_increment_ppm": "3.42",
+      "positive": true,
+      "positive_after_rounding_envelope": true,
+      "positive_at_least_two_u_all_covariances": true,
+      "positive_at_least_two_u_diagonal": true,
+      "unc_ppm": [
+        "0.07",
+        "0.07",
+        "0.05",
+        "0.07"
+      ],
+      "worst_two_u_ppm": "0.52",
+      "years": [
+        1985,
+        1986,
+        2015,
+        2016
+      ]
+    },
+    {
+      "axiom_squared_margin": "REJECTED",
+      "counterexample": {
+        "assignment": {
+          "t": {
+            "den": 2,
+            "num": 1
+          }
+        },
+        "value": {
+          "den": 1,
+          "num": -480
+        }
+      },
+      "diagonal_variance_in_0.0001_ppm2": 247,
+      "difference_ppm": "0.44",
+      "early_increment_ppm": "1.71",
+      "late_increment_ppm": "2.15",
+      "positive": true,
+      "positive_after_rounding_envelope": true,
+      "positive_at_least_two_u_all_covariances": false,
+      "positive_at_least_two_u_diagonal": true,
+      "unc_ppm": [
+        "0.07",
+        "0.10",
+        "0.07",
+        "0.07"
+      ],
+      "worst_two_u_ppm": "0.62",
+      "years": [
+        1986,
+        1987,
+        2016,
+        2017
+      ]
+    },
+    {
+      "axiom_squared_margin": "REJECTED",
+      "counterexample": {
+        "assignment": {
+          "t": {
+            "den": 1,
+            "num": 0
+          }
+        },
+        "value": {
+          "den": 1,
+          "num": -907
+        }
+      },
+      "diagonal_variance_in_0.0001_ppm2": 247,
+      "difference_ppm": "-0.09",
+      "early_increment_ppm": "2.48",
+      "late_increment_ppm": "2.39",
+      "positive": false,
+      "positive_after_rounding_envelope": false,
+      "positive_at_least_two_u_all_covariances": false,
+      "positive_at_least_two_u_diagonal": false,
+      "unc_ppm": [
+        "0.10",
+        "0.07",
+        "0.07",
+        "0.07"
+      ],
+      "worst_two_u_ppm": "0.62",
+      "years": [
+        1987,
+        1988,
+        2017,
+        2018
+      ]
+    },
+    {
+      "axiom_squared_margin": "ACCEPTED",
+      "counterexample": null,
+      "diagonal_variance_in_0.0001_ppm2": 198,
+      "difference_ppm": "0.84",
+      "early_increment_ppm": "1.63",
+      "late_increment_ppm": "2.47",
+      "positive": true,
+      "positive_after_rounding_envelope": true,
+      "positive_at_least_two_u_all_covariances": true,
+      "positive_at_least_two_u_diagonal": true,
+      "unc_ppm": [
+        "0.07",
+        "0.06",
+        "0.07",
+        "0.08"
+      ],
+      "worst_two_u_ppm": "0.56",
+      "years": [
+        1988,
+        1989,
+        2018,
+        2019
+      ]
+    }
+  ],
+  "scope": "Exploratory annual-mean differences. Conditional sensitivity using printed unc as marginal standard uncertainty. Separate rounding scenario. No probability, NOAA growth-rate product, independent replication or long-term acceleration estimate."
+}

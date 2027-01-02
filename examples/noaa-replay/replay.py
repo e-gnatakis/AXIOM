@@ -1,6 +1,7 @@
 """Recompute the archived NOAA comparison locally with three trusted checkouts."""
 import argparse
 import hashlib
+import platform
 import json
 from importlib.metadata import version
 from pathlib import Path
@@ -87,12 +88,34 @@ def check_installation():
         require(payload_digest(directory) == expected_digest, f"Changed package files for {distribution}")
 
 
+def check_sources():
+    require(annual_claim.MAPPING_SCHEMA.resolve().parent == ROOT / "src/axiom/schemas",
+            "Use AXIOM from this checkout or explicitly select --installed with python -I")
+    expected = ROOT.parent / "KOINON/src/koinon_commons"
+    require(Path(koinon_commons.__file__).resolve().parent == expected,
+            "Use KOINON from the sibling source checkout for source replay")
+
+
+def environment(installed, report_bytes):
+    """Separate local observation so the scientific result stays portable."""
+    return {"mode": "installed" if installed else "source", "isolated": bool(sys.flags.isolated),
+            "python": platform.python_version(), "system": platform.system(), "machine": platform.machine(),
+            "dependencies": {key: version(key) for key in ("jsonschema", "attrs", "referencing",
+                             "rpds-py", "jsonschema-specifications")},
+            "packages": {mod.__name__: {
+                "origin": str(Path(mod.__file__).resolve()),
+                "version": version(dist) if installed else None,
+                "payload_sha256": payload_digest(Path(mod.__file__).resolve().parent)}
+                for mod, dist in ((axiom, "axiom-verification"), (koinon_commons, "koinon-agent-commons"))},
+            "report_sha256": hashlib.sha256(report_bytes).hexdigest(),
+            "analysis_sha256": ANALYSIS, "annual_sha256": SOURCE, "archived_result_sha256": RESULT}
+
+
 def replay(library, *, installed=False):
     if installed:
         check_installation()
     else:
-        require(annual_claim.MAPPING_SCHEMA.resolve().parent == ROOT / "src/axiom/schemas",
-                "Use AXIOM from this checkout or explicitly select --installed with python -I")
+        check_sources()
     data = library / "data/noaa-co2"
     source = data / "co2_annmean_gl.csv"
     check_source(source.read_bytes())
@@ -142,9 +165,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("library", type=Path, help="Trusted LibraryOfAlexandriAI source root")
     parser.add_argument("--installed", action="store_true", help="Check pinned packages in an isolated venv")
+    parser.add_argument("--environment", action="store_true", help="Write local runtime metadata to stderr")
     args = parser.parse_args()
     try:
         report = replay(args.library.resolve(strict=True), installed=args.installed)
+        raw = (json.dumps(report, indent=2, sort_keys=True) + "\n").encode()
+        if args.environment:
+            print(json.dumps(environment(args.installed, raw), sort_keys=True), file=sys.stderr)
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or b"").decode(errors="replace").strip()[:500]
+        parser.exit(1, f"Replay failed: {detail or exc}\n")
     except (ImportError, ValueError, KeyError, OSError, subprocess.SubprocessError) as exc:
-        parser.exit(1, f"Replay failed: {exc}\\n")
-    print(json.dumps(report, indent=2, sort_keys=True))
+        parser.exit(1, f"Replay failed: {exc}\n")
+    sys.stdout.buffer.write(raw)
