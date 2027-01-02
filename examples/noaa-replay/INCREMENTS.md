@@ -33,6 +33,15 @@ at most 0.020 ppm in total. The negative difference stays within
 [−0.11, −0.07] under rounding alone. Measurement uncertainty is a
 separate question. The negative sign does not establish a physical slowdown.
 
+### Cross-check using all 240 monthly means
+
+A separate calculation gives every month equal weight within each year.
+All nine signs agree. For 1988 versus 2018, the contrast is −101/1200 ppm
+(about −0.08417 ppm). The two series share measurements. Agreement under
+this change in aggregation gives no independent replication. The controls
+check the monthly file digest, all month keys, the exact negative contrast
+and all nine signs. The uncertainty screen below uses the annual file only.
+
 ## What changes with covariance?
 
 Use the annual file's printed Monte Carlo uncertainty column as a proxy

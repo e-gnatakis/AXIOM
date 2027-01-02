@@ -1,5 +1,8 @@
 """Integration controls against trusted local source trees. Writes temporary copies only."""
 import argparse
+import csv
+from fractions import Fraction
+from hashlib import sha256
 from pathlib import Path
 import shutil
 import subprocess
@@ -51,6 +54,27 @@ class Controls(unittest.TestCase):
         self.assertEqual(rows[7]["early_increment_ppm"], "2.48")
         with self.assertRaisesRegex(ValueError, "Annual CSV"):
             compare(raw.replace(b"1980,338.91,0.07", b"1980,338.91,0.08"))
+
+    def test_equal_month_weight_cross_check(self):
+        annual = compare((self.root / "data/noaa-co2/co2_annmean_gl.csv").read_bytes())
+        raw = (self.root / "data/noaa-co2/co2_mm_gl.csv").read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),
+                         "d6621deed45dd49827e479b3b243ec7f13fb3f8ae2caec8d428a65cb5fdf150b")
+        rows = csv.DictReader(line for line in raw.decode().splitlines() if not line.startswith("#"))
+        years = set(range(1980, 1990)) | set(range(2010, 2020))
+        values = {}
+        for row in rows:
+            key = int(row["year"]), int(row["month"])
+            if key[0] in years:
+                self.assertNotIn(key, values)
+                values[key] = Fraction(row["average"])
+        self.assertEqual(set(values), {(y, m) for y in years for m in range(1, 13)})
+        means = {y: sum(values[y, m] for m in range(1, 13)) / 12 for y in years}
+        contrasts = [(means[y+30] - means[y+29]) - (means[y] - means[y-1])
+                     for y in range(1981, 1990)]
+        self.assertEqual(contrasts[7], Fraction(-101, 1200))
+        for monthly, pair in zip(contrasts, annual["pairs"], strict=True):
+            self.assertGreater(monthly * Fraction(pair["difference_ppm"]), 0)
 
     def test_signed_margin_boundary(self):
         for delta, expected in ((8, True), (7, False), (-8, False), (0, False)):
